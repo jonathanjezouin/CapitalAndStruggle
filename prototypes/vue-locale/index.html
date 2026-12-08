@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vue locale de Kettleford</title>
+<meta name="claude:search" content="Maquette interactive d'une vue locale de dessus, à l'échelle des bâtiments : le centre d'une ville industrielle anglaise fictive de 1750 à 1850. Chaque maison, rangée ouvrière, filature, église, gazomètre, arbre et champ est un objet daté avec son toit et son ombre ; on fait défiler les années et on voit la ville se construire. Fumées, péniches et trains animés, infobulles sur les bâtiments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atelier de cartographe, précis et calme ; la ville parle, l'interface se tait.
+   IDEA: un plan cadastral vivant vu du ciel, où chaque toit a une date de construction.
+   PICTURE: la vue de dessus elle-même, pleine largeur, l'année en grand dans son coin.
+   COLOUR and TYPE: couleurs de matériaux (chaume, tuile, ardoise, brique, herbe, eau) ; IM Fell English pour les titres, Source Sans 3 pour le reste.
+   LAYOUT: vue à gauche (dominante), panneau étroit à droite ; empilé sous 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf7,#121518);--ink:light-dark(#1c2228,#e7e5de);--mute:light-dark(#5b636b,#9fa6ad);--line:light-dark(#dedbd1,#2a3035);--panel:light-dark(#ffffff,#181c20);--acc:light-dark(#245f93,#86b9e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{padding:18px max(2vw,16px) 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font:400 clamp(26px,3.2vw,36px)/1.05 "IM Fell English",Georgia,serif;margin:0;text-wrap:balance}
+.note{color:var(--mute);font-size:14px;margin:0}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 330px;border-top:1px solid var(--line)}
+.mapwrap{position:relative;height:min(82vh,860px);min-height:440px;background:#6f8a4a;overflow:hidden;touch-action:none}
+.mapwrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.mapwrap canvas.drag{cursor:grabbing}
+.year{position:absolute;left:16px;top:10px;font:400 clamp(40px,6vw,64px)/1 "IM Fell English",Georgia,serif;color:#fff;text-shadow:0 1px 8px #000a;pointer-events:none}
+.tools{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+.seg{display:flex;background:#fffffff0;border:1px solid #0003;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px #0003}
+.seg button{font:600 14px "Source Sans 3",sans-serif;border:0;background:none;color:#1c2228;padding:0 12px;min-height:40px;cursor:pointer}
+.seg button+button{border-left:1px solid #0002}
+.seg button[aria-pressed=true]{background:#1c2228;color:#fff}
+.bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center;background:#fffffff0;border:1px solid #0003;border-radius:10px;padding:6px 12px;box-shadow:0 1px 4px #0003;color:#1c2228}
+.bar input[type=range]{flex:1;accent-color:#1c2228;height:32px}
+.bar select{font:14px "Source Sans 3",sans-serif;min-height:36px;border-radius:6px;border:1px solid #0003;background:#fff;color:#1c2228}
+.play{font:700 15px "Source Sans 3",sans-serif;min-width:44px;min-height:40px;border-radius:8px;border:0;background:#1c2228;color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f6fa3;outline-offset:2px}
+.tip{position:absolute;pointer-events:none;background:#fffffff5;color:#1c2228;border:1px solid #0003;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 2px 10px #0003;max-width:280px;display:none;z-index:3}
+.tip b{font-size:14px}.tip .k{color:#5b636b}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:14px 16px 24px;overflow:auto;height:min(82vh,860px);min-height:440px}
+aside h2{font:400 21px/1.1 "IM Fell English",Georgia,serif;margin:18px 0 8px}
+aside h2:first-child{margin-top:2px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--acc)}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:13px}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend i{width:16px;height:12px;border-radius:2px;flex:none;border:1px solid #0003}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.stats span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.ev{list-style:none;margin:0;padding:0;font-size:14px}
+.ev li{padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer;display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px}
+.ev li.fut{color:var(--mute);opacity:.6}.ev li b{font-variant-numeric:tabular-nums}
+.ev li:hover{color:var(--acc)}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.mapwrap{height:68vh;min-height:380px}aside{height:auto;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){.seg button{padding:0 8px;font-size:13px}.bar{gap:6px;padding:4px 8px}.year{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Kettleford, 1750–1850 : la ville maison par maison</h1>
+<p class="note">Maquette : plan généré par procédure à partir de la courbe de population de la ville. Aucun dessin à la main.</p>
+</header>
+<div class="app">
+<div class="mapwrap" id="wrap">
+ <canvas id="map" aria-label="Vue de dessus du centre de Kettleford"></canvas>
+ <div class="year" id="year">1750</div>
+ <div class="tools"><div class="seg" id="zoom" role="group" aria-label="Niveau de zoom"><button data-z="ville" aria-pressed="true">Ville entière</button><button data-z="quartier">Quartier</button><button data-z="maisons">Maisons</button></div></div>
+ <div class="bar"><button class="play" id="play" aria-label="Lecture">▶</button><input type="range" id="slider" min="1750" max="1850" value="1750" aria-label="Année"><select id="speed" aria-label="Vitesse"><option value="500">Lent</option><option value="220" selected>Normal</option><option value="90">Rapide</option></select></div>
+ <div class="tip" id="tip"></div>
+</div>
+<aside>
+ <h2>Affichage</h2>
+ <div class="opts" id="opts">
+  <label><input type="checkbox" id="anim" checked> Animation : fumées, péniches, trains</label>
+  <label><input type="checkbox" id="lab" checked> Noms des lieux</label>
+ </div>
+ <h2>Dans le cadre</h2>
+ <div class="stats" id="stats"></div>
+ <h2>Ce qu'on reconnaît</h2>
+ <div class="legend">
+  <span><i style="background:#a08a56"></i>Chaume (avant 1780)</span><span><i style="background:#9c513a"></i>Tuile, brique</span>
+  <span><i style="background:#5c626b"></i>Ardoise (après 1820)</span><span><i style="background:#4b5058"></i>Filature, entrepôt</span>
+  <span><i style="background:#707780"></i>Église, gare</span><span><i style="background:#6c7076;border-radius:50%"></i>Gazomètre</span>
+  <span><i style="background:#9a917f"></i>Cours, arrière-cours</span><span><i style="background:#b9a27b"></i>Champ, rotation des cultures</span>
+ </div>
+ <h2>Chronique</h2>
+ <p class="small">Cliquer sur une ligne pour s'y rendre.</p>
+ <ul class="ev" id="ev"></ul>
+ <h2>Comment c'est fait</h2>
+ <p class="small">Chaque objet a une date de construction et, le cas échéant, de démolition. Le front d'urbanisation avance au rythme de la population de Kettleford, plus vite le long des routes. Les styles suivent l'époque : cottages en chaume, puis rangées en brique et tuile, puis rangées en ardoise et maisons dos à dos près des filatures ; villas à l'ouest, au vent des fumées. Le chemin de fer de 1840 fait démolir ce qui se trouve sur son tracé. Dans le jeu, ce plan serait généré à la volée, à partir des données des hexagones, pour la seule zone regardée.</p>
+</aside>
+</div>
+<script>
+{
+/* ---------- outils ---------- */
+const Y0=1750,Y1=1850,XW=1300,YH=950;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+let seed=1834;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=(a,b)=>a+(b-a)*rnd(),RI=(a,b)=>Math.floor(R(a,b+1));
+const hash=(x,y,s)=>{let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1442695041))|0;h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return(h>>>0)/4294967296};
+const vn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+const chaikin=(p,n)=>{for(let k=0;k<n;k++){const q=[p[0]];for(let i=0;i<p.length-1;i++){const[a,b]=p[i],[c,d]=p[i+1];q.push([a*.75+c*.25,b*.75+d*.25],[a*.25+c*.75,b*.25+d*.75])}q.push(p[p.length-1]);p=q}return p};
+const meander=(p,amp,it,n)=>{let q=p;for(let k=0;k<it;k++){const r=[q[0]];for(let i=0;i<q.length-1;i++){const[a,b]=q[i],[c,d]=q[i+1],L=Math.hypot(c-a,d-b)||1,o=(rnd()-.5)*L*amp;r.push([(a+c)/2-(d-b)/L*o,(b+d)/2+(c-a)/L*o],q[i+1])}q=r}return chaikin(q,n)};
+const segD=(x,y,a,b,c,d)=>{const dx=c-a,dy=d-b,l=dx*dx+dy*dy,t=l?clamp(((x-a)*dx+(y-b)*dy)/l,0,1):0;return Math.hypot(x-a-t*dx,y-b-t*dy)};
+const polyD=(x,y,p)=>{let m=1e9;for(let i=0;i<p.length-1;i++)m=Math.min(m,segD(x,y,p[i][0],p[i][1],p[i+1][0],p[i+1][1]));return m};
+const polyDir=(x,y,p)=>{let m=1e9,a=0;for(let i=0;i<p.length-1;i++){const d=segD(x,y,p[i][0],p[i][1],p[i+1][0],p[i+1][1]);if(d<m){m=d;a=Math.atan2(p[i+1][1]-p[i][1],p[i+1][0]-p[i][0])}}return a};
+const lens=p=>{const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return L};
+const at=(p,L,s)=>{s=clamp(s,0,L[L.length-1]);let i=1;while(i<L.length-1&&L[i]<s)i++;const f=(s-L[i-1])/((L[i]-L[i-1])||1);return[p[i-1][0]+(p[i][0]-p[i-1][0])*f,p[i-1][1]+(p[i][1]-p[i-1][1])*f,Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0])]};
+
+/* ---------- croissance : front d'urbanisation ---------- */
+const POP=t=>{const L=y=>1/(1+Math.exp(-(y-1822)/13)),L0=L(1750);return 14000+331000*(L(t)-L0)/(1-L0)};
+const RAD=[];for(let t=Y0;t<=Y1;t++)RAD.push(1000*Math.sqrt(POP(t)/(Math.PI*32000)));
+const ROADS=[
+ {n:'route de Halsbury',p:[[0,0],[-250,-10],[-600,-40],[-1000,-60],[-1450,-90]]},{n:'route de Moorcross',p:[[0,0],[300,-30],[700,-70],[1100,-100],[1450,-140]]},
+ {n:'route d’Ashby',p:[[0,0],[40,150],[80,320],[120,600],[160,1050]]},{n:'route d’Oakhurst',p:[[0,0],[-20,-250],[-40,-600],[-70,-1050]]},
+ {n:'route de Thornley',p:[[0,0],[-200,-220],[-500,-550],[-850,-1050]]},{n:'route de Wexham',p:[[0,0],[200,180],[450,450],[800,1050]]}];
+ROADS.forEach(r=>{r.p=meander(r.p,.08,3,3);r.L=lens(r.p)});
+const roadD=(x,y)=>Math.min(...ROADS.map(r=>polyD(x,y,r.p)));
+function UY(x,y){const r=Math.hypot(x,y),an=Math.atan2(y,x),re=r*(1+.16*Math.sin(2.7*an+.8)+.22*(vn(x/400,y/400,3)-.5))*(1-.25*Math.exp(-roadD(x,y)/120));
+ for(let k=0;k<RAD.length;k++)if(RAD[k]>=re)return k===0?1700:Y0+k;return 9999}
+
+/* ---------- eau, canal, rail ---------- */
+const RIVER=meander([[-1450,330],[-900,280],[-400,300],[0,250],[400,210],[900,240],[1450,160]],.22,4,3);
+const CANALS=[{y:1776,n:'Canal de la Wend',p:chaikin([[-1450,40],[-800,70],[-330,110],[-245,124]],2)},{y:1798,n:'Canal des Moors',p:chaikin([[-135,126],[300,92],[800,30],[1450,-60]],2)}];
+CANALS.forEach(c=>c.L=lens(c.p));
+const RAILS=[{y:1830,p:chaikin([[-1450,-330],[-900,-285],[-560,-240],[-360,-222]],3)},{y:1840,p:chaikin([[-360,-222],[-120,-250],[200,-275],[600,-320],[1000,-420],[1450,-520]],3)}];
+RAILS.forEach(r=>r.L=lens(r.p));
+
+/* ---------- occupation du sol (grille de 4 m) ---------- */
+const GS=4,GX=Math.ceil(3000/GS),GY=Math.ceil(2300/GS),occ=new Uint8Array(GX*GY),railY=new Int16Array(GX*GY);
+const gi=(x,y)=>{const i=Math.floor((x+1500)/GS),j=Math.floor((y+1150)/GS);return i<0||j<0||i>=GX||j>=GY?-1:j*GX+i};
+function markLine(p,hw,arr,val){for(let k=0;k<p.length-1;k++){const[a,b]=p[k],[c,d]=p[k+1];const x0=Math.min(a,c)-hw,x1=Math.max(a,c)+hw,y0=Math.min(b,d)-hw,y1=Math.max(b,d)+hw;
+ for(let y=y0;y<=y1;y+=GS)for(let x=x0;x<=x1;x+=GS)if(segD(x,y,a,b,c,d)<=hw){const i=gi(x,y);if(i>=0&&!arr[i])arr[i]=val}}}
+markLine(RIVER,30,occ,1);CANALS.forEach(c=>markLine(c.p,13,occ,1));ROADS.forEach(r=>markLine(r.p,5.6,occ,1));RAILS.forEach(r=>markLine(r.p,12,railY,r.y));
+const corners=(x,y,w,d,a,e=0)=>{const c=Math.cos(a),s=Math.sin(a),hw=w/2+e,hd=d/2+e;return[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[x+u*c-v*s,y+u*s+v*c])};
+function scan(x,y,w,d,a,e,f){const c=Math.cos(a),s=Math.sin(a);for(let u=-w/2-e;u<=w/2+e+.01;u+=2.5)for(let v=-d/2-e;v<=d/2+e+.01;v+=2.5)if(f(x+u*c-v*s,y+u*s+v*c)===false)return false;return true}
+const free=(x,y,w,d,a,e=1)=>scan(x,y,w,d,a,e,(X,Y)=>{const i=gi(X,Y);return i>=0&&!occ[i]});
+const railHit=(x,y,w,d,a)=>{let m=0;scan(x,y,w,d,a,1,(X,Y)=>{const i=gi(X,Y);if(i>=0&&railY[i])m=m?Math.min(m,railY[i]):railY[i]});return m};
+const mark=(x,y,w,d,a,e=1)=>scan(x,y,w,d,a,e,(X,Y)=>{const i=gi(X,Y);if(i>=0)occ[i]=1});
+
+/* ---------- objets ---------- */
+const B=[],TR=[],GRD=[],FLD=[],STR=[],CH=[],GH=[],EV=[],SMK=[];
+const MAT={chaume:'#a08a56',tuile:'#9c513a',ardoise:'#5c626b',plomb:'#707780',usine:'#4b5058',pierre:'#8b857a'};
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);return`rgb(${clamp(((n>>16)&255)*f,0,255)|0},${clamp(((n>>8)&255)*f,0,255)|0},${clamp((n&255)*f,0,255)|0})`};
+const LX=-.7071,LY=-.7071;
+function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+ for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function bld(o){const{x,y,w,d,a,h}=o,c=Math.cos(a),s=Math.sin(a),T=(u,v)=>[x+u*c-v*s,y+u*s+v*c],hw=w/2,hd=d/2,col=o.col||MAT[o.mat],tint=.9+.2*rnd();
+ const F=corners(x,y,w,d,a),off=h*.42;o.c=c;o.s=s;o.F=F;o.sh=hull(F.concat(F.map(([X,Y])=>[X+off,Y+off])));o.r=Math.hypot(hw,hd)+off;
+ const lit=(nx,ny)=>shade(col,tint*(1+.3*(nx*LX+ny*LY)));o.fac=[];
+ if(o.roof==='hip'){const hi=Math.min(hd,hw);o.fac.push({p:[T(-hw,-hd),T(hw,-hd),T(hw-hi,0),T(-hw+hi,0)],c:lit(s,-c)},{p:[T(-hw,hd),T(hw,hd),T(hw-hi,0),T(-hw+hi,0)],c:lit(-s,c)},{p:[T(-hw,-hd),T(-hw+hi,0),T(-hw,hd)],c:lit(-c,-s)},{p:[T(hw,-hd),T(hw-hi,0),T(hw,hd)],c:lit(c,s)});o.rid=[T(-hw+hi,0),T(hw-hi,0)]}
+ else if(o.roof==='flat'){o.fac.push({p:F,c:shade(col,tint)})}
+ else{o.fac.push({p:[T(-hw,-hd),T(hw,-hd),T(hw,0),T(-hw,0)],c:lit(s,-c)},{p:[T(-hw,0),T(hw,0),T(hw,hd),T(-hw,hd)],c:lit(-s,c)});o.rid=[T(-hw,0),T(hw,0)]}
+ o.ch=[];if(o.chim)for(let u=-hw+o.chim/2;u<hw;u+=o.chim)o.ch.push(T(u,0));
+ if(o.party)o.pw=[...Array(Math.max(0,Math.round(w/o.party)-1))].map((_,k)=>{const u=-hw+(k+1)*o.party;return[T(u,-hd),T(u,hd)]});
+ o.y1??=9999;B.push(o);return o}
+function ground(p,col,y0,y1=9999){GRD.push({p,col,y0,y1,x:p[0][0],y:p[0][1]})}
+function tree(x,y,r,y0=1700,y1=9999){TR.push({x,y,r,y0,y1,v:RI(0,7)})}
+const ev=(y,txt,x,yy)=>EV.push({y,txt,x,y2:yy});
+ev(1750,'Kettleford, bourg de marché d’environ 14 000 habitants',0,0);
+
+/* place du marché, église, auberge */
+markLine([[0,0],[0,0.1]],44,occ,1);
+GRD.push({circle:[0,0,42],col:'#9b958a',y0:1700,y1:9999,x:0,y:0});
+bld({x:0,y:0,w:22,d:11,a:.05,h:7,roof:'hip',mat:'tuile',y0:1700,name:'Halle du marché',info:'Halle couverte sur piliers'});
+{const cx=-28,cy=-92,a=.04;ground(corners(cx+6,cy,78,48,a),'#6f8a4c',1700);for(let k=0;k<9;k++)tree(cx+R(-36,40),cy+R(-22,22),R(3.5,5.5));
+ bld({x:cx+6,y:cy,w:34,d:12,a,h:14,roof:'gable',mat:'plomb',y0:1700,name:'Église Saint-Michel',info:'Église paroissiale médiévale'});
+ bld({x:cx-15,y:cy,w:9,d:9,a,h:28,roof:'hip',mat:'plomb',y0:1700,name:'Clocher de Saint-Michel',info:'Tour du XVᵉ siècle'});mark(cx+6,cy,78,48,a,0)}
+bld({x:46,y:-30,w:20,d:12,a:-.6,h:9,roof:'gable',mat:'tuile',y0:1700,chim:10,name:'Auberge du Cerf blanc',info:'Relais de diligences'});mark(46,-30,20,12,-.6,2);
+
+/* bassin du canal et entrepôts */
+{const bx=-190,by=130;GRD.push({p:corners(bx,by,120,40,.12),col:'#3f6a82',y0:1776,y1:9999,x:bx,y:by,water:1});GRD.push({p:corners(bx,by,150,70,.12),col:'#a49b88',y0:1776,y1:9999,x:bx,y:by,under:1});
+ mark(bx,by,150,70,.12,4);ev(1776,'Ouverture du canal de la Wend et de son bassin',bx,by);
+ [[-40,-33,1777],[30,-33,1783],[-40,33,1790],[35,34,1805]].forEach(([u,v,y],k)=>{const c=Math.cos(.12),s=Math.sin(.12);bld({x:bx+u*c-v*s,y:by+u*s+v*c,w:44,d:16,a:.12,h:15,roof:'gable',mat:'usine',y0:y,name:'Entrepôt du bassin n° '+(k+1),info:'Entrepôt de coton et de grain, 5 niveaux'})})}
+
+/* filatures */
+const MN=['Holt & Cie','Barlow frères','Crossley','Haworth & fils','Pilling','Entwistle','Ormerod & Cie','Kershaw','Rushton','Nuttall frères','Lomax','Whittaker','Schofield','Bentley','Marsden & fils','Openshaw','Greenhalgh','Sutcliffe'];
+const mills=[];
+for(let tries=0;tries<900&&mills.length<18;tries++){const useC=rnd()<.62,line=useC?CANALS[rnd()<.5?0:1]:{p:RIVER,y:1750,L:lens(RIVER)},Lt=line.L||lens(line.p);
+ const[x,y,a]=at(line.p,Lt,R(0,Lt[Lt.length-1]));if(Math.abs(x)>1220||Math.abs(y)>880||Math.hypot(x,y)<170)continue;
+ const w=R(60,95),d=R(16,21),side=rnd()<.5?-1:1,off=(useC?14:31)+d/2+R(6,12),nx=-Math.sin(a)*side,ny=Math.cos(a)*side,cx=x+nx*off,cy=y+ny*off;
+ if(!free(cx,cy,w+24,d+8,a,1)||railHit(cx,cy,w+24,d+8,a))continue;mark(cx,cy,w+28,d+16,a,1);mills.push({x:cx,y:cy,w,d,a,nx,ny,ly:line.y,dist:Math.hypot(cx+190,cy-130)+R(0,500)})}
+mills.sort((p,q)=>p.dist-q.dist).forEach((m,k)=>{m.y0=Math.max(1787+Math.round(k*60/mills.length+R(-2,2)),m.ly+3);const c=Math.cos(m.a),s=Math.sin(m.a),T=(u,v)=>[m.x+u*c-v*s,m.y+u*s+v*c];
+ const nm=MN[k%MN.length],st=m.y0<1800?5:m.y0<1825?6:7;
+ ground(corners(m.x,m.y,m.w+26,m.d+24,m.a),'#7c766c',m.y0-1);
+ bld({x:m.x,y:m.y,w:m.w,d:m.d,a:m.a,h:3.2*st,roof:'gable',mat:'usine',y0:m.y0,name:'Filature '+nm,info:`Filature à vapeur, ${st} étages, ${fmt(Math.round(m.w*m.d*st/12)*1)} broches environ`});
+ const[ex,ey]=T(m.w/2+7,m.d*.15);bld({x:ex,y:ey,w:12,d:10,a:m.a,h:12,roof:'gable',mat:'usine',y0:m.y0,name:'Salle des machines '+nm,info:'Machine à vapeur à balancier'});
+ const[cx,cy]=T(m.w/2+8,-m.d/2-6);CH.push({x:cx,y:cy,r:2.4,h:48,y0:m.y0,name:'Cheminée '+nm});
+ const[hx,hy]=T(m.w/2+4,m.d/2+7);GRD.push({heap:1,x:hx,y:hy,r:5,y0:m.y0,y1:9999,col:'#2a2724'});
+ if(k===0)ev(m.y0,'Première filature à vapeur : '+nm,m.x,m.y);if(k===8)ev(m.y0,'Neuvième filature dans le quartier du canal',m.x,m.y)});
+
+/* usine à gaz, gare, églises, école */
+function place(tx,ty,w,d,a,e,tries=60){for(let k=0;k<tries;k++){const x=tx+R(-1,1)*k*4,y=ty+R(-1,1)*k*4;if(free(x,y,w,d,a,e)&&!railHit(x,y,w,d,a)){mark(x,y,w,d,a,e);return[x,y]}}return null}
+{const p=place(380,40,110,70,-.1,3);if(p){const[x,y]=p;ground(corners(x,y,110,70,-.1),'#857e72',1824);GH.push({x:x-25,y:y-6,r:16,y0:1825},{x:x+14,y:y-6,r:16,y0:1834});
+ bld({x:x+8,y:y+24,w:50,d:12,a:-.1,h:10,roof:'gable',mat:'usine',y0:1825,name:'Usine à gaz',info:'Fours à cornue : le gaz d’éclairage des rues et des filatures'});CH.push({x:x+38,y:y+24,r:1.8,h:30,y0:1825,name:'Cheminée de l’usine à gaz'});ev(1825,'Usine à gaz : premiers becs de gaz dans les rues',x,y)}}
+{const[x,y,a]=at(RAILS[0].p,RAILS[0].L,RAILS[0].L[RAILS[0].L.length-1]-60);const nx=-Math.sin(a),ny=Math.cos(a);
+ bld({x,y,w:110,d:26,a,h:12,roof:'gable',mat:'plomb',y0:1830,name:'Gare de Kettleford',info:'Halle voyageurs du chemin de fer de Halsbury'});
+ ground(corners(x+nx*28,y+ny*28,90,26,a),'#9b958a',1830);bld({x:x+nx*30-60*Math.cos(a),y:y+ny*30-60*Math.sin(a),w:44,d:16,a,h:9,roof:'gable',mat:'usine',y0:1831,name:'Halle aux marchandises',info:'Transbordement du coton vers les filatures'});
+ mark(x,y,120,40,a,8);ev(1830,'Le chemin de fer arrive : gare de Kettleford',x,y)}
+[[520,360,1836,'Église Saint-Jean','Église des quartiers ouvriers, consacrée en 1836',30,12,26],[-520,420,1815,'Chapelle méthodiste','Chapelle non conformiste',18,12,0],[560,-150,1845,'École de Saint-Jean','École nationale pour 400 enfants',28,10,0]].forEach(([tx,ty,y0,n,info,w,d,tw])=>{const a=R(-.3,.3),p=place(tx,ty,w+20,d+24,a,2);if(!p)return;const[x,y]=p;
+ ground(corners(x,y,w+20,d+24,a),y0===1845?'#9b958a':'#6f8a4c',y0-1);bld({x,y,w,d,a,h:y0===1836?14:9,roof:'gable',mat:y0===1836?'plomb':'ardoise',y0,name:n,info});
+ if(tw)bld({x:x-w/2-4*Math.cos(a),y:y-w/2*Math.sin(a)-4*Math.sin(a),w:8,d:8,a,h:tw,roof:'hip',mat:'plomb',y0,name:n,info:'Clocher'});ev(y0,n,x,y)});
+ev(1798,'Le canal des Moors prolonge la voie d’eau vers l’est',300,92);
+ev(1840,'Prolongement du chemin de fer vers l’est : des rangées entières sont démolies',200,-275);
+
+/* le vieux bourg : maisons sur rue */
+ROADS.forEach(r=>{const Lt=r.L[r.L.length-1];for(const side of[-1,1]){let s=48;while(s<620&&s<Lt){const f=R(7,13),d=R(9,14);const[x,y,a]=at(r.p,r.L,s+f/2),nx=-Math.sin(a)*side,ny=Math.cos(a)*side,off=6.5+d/2,cx=x+nx*off,cy=y+ny*off;
+ s+=f+(s<300?R(0,.6):R(0,7));const old=s<330;if(rnd()<(old?.03:.3))continue;let y0=old?1700:Math.max(1700,UY(cx,cy)-RI(0,4));if(y0>1850)continue;
+ if(!free(cx,cy,f-.4,d,a,0)||railHit(cx,cy,f,d,a))continue;mark(cx,cy,f-.4,d,a,0);
+ const mat=y0<1760&&s>170&&rnd()<.55?'chaume':'tuile';let y1=9999;
+ if(s<420&&rnd()<.42){y1=RI(1798,1845);bld({x:cx-nx*1,y:cy-ny*1,w:f,d:d+2,a,h:12,roof:'gable',mat:'ardoise',y0:y1,chim:f/2,name:'Boutique et logements',info:`Immeuble de trois étages sur la ${r.n}, rebâti en ${y1}`})}
+ bld({x:cx,y:cy,w:f,d,a,h:mat==='chaume'?6:8,roof:'gable',mat,y0,y1,chim:f,name:mat==='chaume'?'Chaumière':'Maison du bourg',info:`Sur la ${r.n}, ${y0<1750?'avant 1750':'bâtie en '+y0}${y1<9999?', démolie en '+y1:''}`});
+ if(old&&rnd()<.7){const bw=R(5,f),bd=R(6,9),bx=cx+nx*(d/2+bd/2+R(1,3)),by=cy+ny*(d/2+bd/2+R(1,3));if(free(bx,by,bw,bd,a,0)){mark(bx,by,bw,bd,a,0);bld({x:bx,y:by,w:bw,d:bd,a:a+R(-.05,.05),h:7,roof:'gable',mat:mat==='chaume'?'tuile':mat,y0,y1:9999,chim:bw/2,name:'Maison de cour',info:'Logement bâti en fond de cour, typique du vieux centre'})}}
+ else if(rnd()<.5){const bx=cx+nx*(d/2+5),by=cy+ny*(d/2+5);if(free(bx,by,5,4,a,.5)){mark(bx,by,5,4,a,.5);bld({x:bx,y:by,w:5,d:4,a,h:4,roof:'gable',mat,y0,y1,name:'Dépendance',info:'Atelier ou écurie en fond de parcelle'})}}
+ if(rnd()<.35)tree(cx+nx*(d/2+12),cy+ny*(d/2+12),R(3,5),1700,old?1810:Math.min(9999,y0+60))}}});
+
+/* le vieux bourg : cœurs d’îlots (cours, ateliers, maisons d’artisans) */
+for(let k=0;k<5200;k++){const cx=R(-380,380),cy=R(-300,300),r=Math.hypot(cx*.9,cy);if(r>360||rnd()<r/420)continue;
+ const rr=ROADS.reduce((p,q)=>polyD(cx,cy,p.p)<polyD(cx,cy,q.p)?p:q),rd=polyD(cx,cy,rr.p);if(rd>75)continue;
+ const a=polyDir(cx,cy,rr.p)+(rnd()<.3?Math.PI/2:0)+R(-.06,.06),w=R(6,12),d=R(6,10);
+ if(!free(cx,cy,w,d,a,.5)||railHit(cx,cy,w,d,a))continue;mark(cx,cy,w,d,a,.5);
+ const old=r<230||rnd()<.5,y0=old?1700:Math.max(1755,UY(cx,cy)-RI(0,6));if(y0>1850)continue;const mat=rnd()<(y0<1760?.3:0)?'chaume':rnd()<.8?'tuile':'ardoise';
+ const shop=rnd()<.18,name=shop?'Atelier':'Maison de cour';
+ bld({x:cx,y:cy,w,d,a,h:shop?6:R(6,9),roof:rnd()<.85?'gable':'hip',mat,y0,chim:shop?0:w/2,name,info:shop?'Atelier d’artisan (forge, tannerie, tissage à domicile) en cœur d’îlot':`Logement en fond de cour, ${y0<1750?'avant 1750':y0}`});
+ if(rnd()<.12&&r>150)tree(cx+R(-8,8),cy+R(-8,8),R(3,5),1700,old?RI(1780,1840):9999)}
+
+/* fermes */
+const FARMS=[];
+for(let k=0,n=0;k<400&&n<13;k++){const x=R(-XW,XW),y=R(-YH,YH),r=Math.hypot(x,y);if(r<560)continue;const a=R(0,3.14),y1=UY(x,y)-2;
+ if(!free(x,y,46,40,a,2)||railHit(x,y,46,40,a)&&y1>1830)continue;n++;const c=Math.cos(a),s=Math.sin(a),T=(u,v)=>[x+u*c-v*s,y+u*s+v*c],mat=rnd()<.5?'chaume':'tuile';
+ ground(corners(x,y,40,34,a),'#9c8f72',1700,y1);const parts=[[0,-12,15,7,'Ferme',7],[-14,4,8,22,'Grange',8],[8,10,16,6,'Étable',5]];
+ parts.forEach(([u,v,w,d,nm,h])=>{const[X,Y]=T(u,v);bld({x:X,y:Y,w,d,a:nm==='Grange'?a:a,h,roof:'gable',mat:nm==='Grange'?'tuile':mat,y0:1700,y1,chim:nm==='Ferme'?7:0,name:nm,info:`Exploitation agricole${y1<1850?', absorbée par la ville en '+y1:''}`})});
+ const[px,py]=T(12,-2);GRD.push({circle:[px,py,5],col:'#4c6f7e',y0:1700,y1,x:px,y:py});for(let j=0;j<7;j++)tree(x+R(-40,40),y+R(-40,40),R(3,6),1700,y1);
+ FARMS.push({x,y,r:30,y1})}
+
+/* lotissements */
+const TILE=210;let rows=0;
+for(let ty=-YH-40;ty<YH+40;ty+=TILE)for(let tx=-XW-40;tx<XW+40;tx+=TILE){const cx=tx+TILE/2,cy=ty+TILE/2;if(Math.hypot(cx,cy)<230)continue;
+ let a=polyDir(cx,cy,ROADS.reduce((p,q)=>polyD(cx,cy,p.p)<polyD(cx,cy,q.p)?p:q).p);if(rnd()<.5)a+=Math.PI/2;const c=Math.cos(a),s=Math.sin(a),T=(u,v)=>[cx+u*c-v*s,cy+u*s+v*c];
+ const villa=cx<-200&&cy<-60&&Math.hypot(cx,cy)>380;
+ if(villa){for(const sv of[-100,0,100]){const sy=Math.max(1795,UY(...T(0,sv)));if(sy<1850)STR.push({p:[T(-105,sv),T(105,sv)],w:7,y0:sy,col:'#a39b8c'})}
+  for(const pu of[-78,-26,26,78])for(const pv of[-75,-25,25,75]){const[x,y]=T(pu,pv),y0=Math.max(1795,UY(x,y))+RI(2,16);if(y0>1850||rnd()<.25)continue;
+   if(!free(x,y,48,46,a,0)||railHit(x,y,48,46,a))continue;mark(x,y,48,46,a,0);ground(corners(x,y,48,46,a),'#6d8c48',y0-1);
+   const vw=R(13,17),vd=R(10,13),side=pv>0?-1:1;bld({x:x-s*side*4,y:y+c*side*4,w:vw,d:vd,a,h:10,roof:'hip',mat:'ardoise',y0,chim:vw/2,name:'Villa',info:`Maison de maître d’un négociant ou d’un filateur, ${y0}`});
+   for(let k=0;k<RI(2,5);k++)tree(x+R(-20,20),y+R(-20,20),R(3,6),y0-1)}
+  continue}
+ const S=44;for(let sv=-88;sv<=88;sv+=S){let sMin=9999;
+  for(const side of[-1,1])for(const[u0,u1]of[[-107,-55],[-45,45],[55,107]]){const uc=(u0+u1)/2,L=u1-u0,vc=sv+side*9;const[x,y]=T(uc,vc);const uy=UY(x,y);let y0=uy<=1700?1700:Math.max(1768,uy)+RI(0,3);if(y0>1850)continue;
+   if(!free(x,y,L,8,a,.6))continue;const rh=railHit(x,y,L,8,a);let y1=9999;if(rh){if(y0<rh)y1=rh-1;else continue}
+   for(const f of FARMS)if(Math.hypot(x-f.x,y-f.y)<f.r+L/2&&f.y1>=y0)y0=f.y1+1;if(y0>1850||y0>=y1)continue;
+   mark(x,y,L,8,a,.6);sMin=Math.min(sMin,y0);const[gx,gy]=T(uc,sv+side*17.5);ground(corners(gx,gy,L,9.5,a),'#9a917f',y0-1,y1);
+   const era=y0<1790?0:y0<1820?1:2,nHouse=Math.round(L/5);
+   if(era===0){let ry=y1;if(y1===9999&&rnd()<.6){ry=RI(1812,1846);const ch2=Math.ceil(nHouse/6);for(let k=0;k<ch2;k++){const a0=u0+k*L/ch2,w=L/ch2,[X,Y]=T(a0+w/2,vc);bld({x:X,y:Y,w:w-.2,d:8,a,h:8,roof:'gable',mat:'ardoise',y0:ry+(k>>1),chim:10,party:5,name:'Rangée ouvrière',info:`${Math.round(w/5)} maisons en brique, toits d’ardoise, ${ry+(k>>1)}, à la place de cottages démolis`})}}
+    let u=u0;while(u<u1-6){const w=R(9,15);if(u+w>u1)break;const[X,Y]=T(u+w/2,vc),old=y0<1750;bld({x:X,y:Y,w,d:7,a,h:6,roof:'gable',mat:rnd()<(old?.6:.4)?'chaume':'tuile',y0,y1:ry,chim:w/2,name:old?'Maisons du vieux bourg':'Cottages de tisserands',info:(old?'Maisons d’artisans, avant 1750':`Cottages mitoyens à étage d’atelier, ${y0}`)+(ry<9999?`, démolis en ${ry}`+(y1<9999?' pour le chemin de fer':' et remplacés par une rangée'):'')});u+=w+R(old?1:3,old?3:8)}}
+   else{const chunks=Math.ceil(nHouse/6);for(let k=0;k<chunks;k++){const a0=u0+k*L/chunks,w=L/chunks,[X,Y]=T(a0+w/2,vc);
+    bld({x:X,y:Y,w:w-.2,d:8,a,h:8,roof:'gable',mat:era===1?'tuile':'ardoise',y0:y0+(k>>1),y1,chim:10,party:5,name:era===1?'Rangée de maisons ouvrières':'Rangée ouvrière',info:`${Math.round(w/5)} maisons ${era===1?'en brique, toits de tuile':'en brique, toits d’ardoise'}, ${y0+(k>>1)}`+(y1<9999?`, démolies en ${y1} pour le chemin de fer`:''),row:side})}}
+   rows++}
+  if(sMin<9999)STR.push({p:[T(-108,sv),T(108,sv)],w:8,y0:sMin-1,col:'#8f897e'})}
+ for(const cu of[-50,50]){const[x,y]=T(cu,0),y0=Math.max(1768,UY(x,y));if(y0<1850)STR.push({p:[T(cu,-105),T(cu,105)],w:8,y0,col:'#8f897e'})}}
+
+/* champs, haies, arbres de berge */
+const FG=150,fx0=-XW-150,fy0=-YH-150,FNX=Math.ceil((2*XW+300)/FG)+1,FNY=Math.ceil((2*YH+300)/FG)+1,FP=[];
+for(let j=0;j<=FNY;j++)for(let i=0;i<=FNX;i++)FP.push([fx0+i*FG+R(-35,35),fy0+j*FG+R(-35,35)]);
+for(let j=0;j<FNY;j++)for(let i=0;i<FNX;i++){const p=[FP[j*(FNX+1)+i],FP[j*(FNX+1)+i+1],FP[(j+1)*(FNX+1)+i+1],FP[(j+1)*(FNX+1)+i]],cx=p.reduce((s,q)=>s+q[0],0)/4,cy=p.reduce((s,q)=>s+q[1],0)/4;
+ if(Math.hypot(cx,cy)<260)continue;const y1=UY(cx,cy)-1,id=RI(0,99),past=rnd()<.3;FLD.push({p,x:cx,y:cy,y1,id,past,a:R(0,3.14)});
+ for(let k=0;k<4;k++)if(rnd()<.55){const[a,b]=p[k],[c,d]=p[(k+1)%4],f=rnd();tree(a+(c-a)*f,b+(d-b)*f,R(3.5,6.5),1700,y1)}}
+{const L=lens(RIVER);for(let s=0;s<L[L.length-1];s+=R(14,40)){const[x,y,a]=at(RIVER,L,s),side=rnd()<.5?-1:1;const X=x-Math.sin(a)*side*R(22,30),Y=y+Math.cos(a)*side*R(22,30);tree(X,Y,R(3,5.5),1700,UY(X,Y)+6)}}
+/* arbres : abattus quand un bâtiment les recouvre */
+{const BK=new Map(),key=(x,y)=>Math.floor(x/50)+','+Math.floor(y/50);B.forEach((b,k)=>{const r=Math.hypot(b.w,b.d)/2;for(let x=b.x-r;x<=b.x+r+50;x+=50)for(let y=b.y-r;y<=b.y+r+50;y+=50){const kk=key(x,y);if(!BK.has(kk))BK.set(kk,[]);BK.get(kk).push(b)}});
+ const inside=(b,x,y)=>{const c=Math.cos(b.a),s=Math.sin(b.a),dx=x-b.x,dy=y-b.y,u=dx*c+dy*s,v=-dx*s+dy*c;return Math.abs(u)<b.w/2+2&&Math.abs(v)<b.d/2+2};
+ TR.forEach(t=>{for(const b of BK.get(key(t.x,t.y))||[])if(inside(b,t.x,t.y)&&b.y0<t.y1&&b.y1>t.y0)t.y1=Math.max(t.y0,b.y0-1)});
+ const gi2=(x,y)=>{const i=gi(x,y);return i>=0&&occ[i]};TR.forEach(t=>{if(t.y0<1800&&railY[gi(t.x,t.y)])t.y1=Math.min(t.y1,railY[gi(t.x,t.y)]-1)})}
+EV.sort((a,b)=>a.y-b.y);
+
+/* ---------- sprites ---------- */
+const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const TREES=[...Array(8)].map((_,k)=>{const c=mkC(96,96),g=c.getContext('2d'),hue=[[58,92,40],[46,78,34],[72,98,46],[62,86,38],[52,84,44],[80,104,50],[44,70,30],[66,96,52]][k];
+ g.fillStyle='rgba(20,30,15,.35)';g.beginPath();g.ellipse(54,54,30,27,0,0,7);g.fill();
+ for(let j=0;j<7;j++){const a=j*.9+k,rr=j?14:24,x=40+Math.cos(a)*(j?13:0),y=40+Math.sin(a)*(j?13:0),gr=g.createRadialGradient(x-rr*.35,y-rr*.35,1,x,y,rr);
+  gr.addColorStop(0,`rgb(${hue[0]+40},${hue[1]+40},${hue[2]+20})`);gr.addColorStop(1,`rgb(${hue[0]-15},${hue[1]-20},${hue[2]-10})`);g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,7);g.fill()}return c});
+const GRASS=(()=>{const c=mkC(256,256),g=c.getContext('2d'),im=g.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){const n=.5*vn(x/24,y/24,1)+.3*vn(x/7,y/7,2)+.2*hash(x,y,3),k=(y*256+x)*4;
+ im.data[k]=92+n*40;im.data[k+1]=120+n*40;im.data[k+2]=58+n*22;im.data[k+3]=255}g.putImageData(im,0,0);return c})();
+const STRIPE=(()=>{const c=mkC(16,16),g=c.getContext('2d');g.fillStyle='rgba(0,0,0,.10)';g.fillRect(0,0,16,4);g.fillRect(0,8,16,3);return c})();
+
+/* ---------- rendu ---------- */
+const cv=document.getElementById('map'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap'),tip=document.getElementById('tip');
+const st={year:Y0,vx:0,vy:0,s:.4,anim:true,lab:true,play:false};let cw=0,ch=0,dpr=1;
+const stat=mkC(1,1),sc=stat.getContext('2d');let key='';
+const gp=sc.createPattern(GRASS,'repeat'),spat=sc.createPattern(STRIPE,'repeat');
+const CROP=[['blé','#c2aa64'],['orge','#b3a25e'],['navets','#6f8a44'],['trèfle','#86a050'],['jachère labourée','#8c7552']];
+const alive=(o,t)=>o.y0<=t&&t<o.y1;
+const poly=(g,p)=>{g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath()};
+const line=(g,p,w,c,dash)=>{g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.lineWidth=w;g.strokeStyle=c;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])};
+function drawStatic(){const t=st.year,s=st.s,g=sc,px=1/s,vb=[st.vx-cw/2/s-80,st.vy-ch/2/s-80,st.vx+cw/2/s+80,st.vy+ch/2/s+80],vis=o=>o.x>vb[0]-(o.r||200)&&o.x<vb[2]+(o.r||200)&&o.y>vb[1]-(o.r||200)&&o.y<vb[3]+(o.r||200);
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cw,ch);g.setTransform(dpr*s,0,0,dpr*s,dpr*(cw/2-st.vx*s),dpr*(ch/2-st.vy*s));g.lineCap='round';g.lineJoin='round';
+ gp.setTransform(new DOMMatrix().scale(.25));g.fillStyle=gp;g.fillRect(vb[0],vb[1],vb[2]-vb[0],vb[3]-vb[1]);
+ FLD.forEach(f=>{if(t>=f.y1||!vis(f))return;const cr=f.past?['pâture','#7a9548']:CROP[(f.id+t)%5];poly(g,f.p);g.fillStyle=cr[1];g.fill();
+  if(!f.past&&s>.35){spat.setTransform(new DOMMatrix().translate(f.x,f.y).rotate(f.a*57.3).scale(.35));g.fillStyle=spat;g.fill()}
+  g.lineWidth=Math.max(2.4,px*1.2);g.strokeStyle='#3d5a2a';g.stroke()});
+ GRD.forEach(o=>{if(!alive(o,t)||!vis(o)||o.heap)return;g.fillStyle=o.col;if(o.circle){g.beginPath();g.arc(o.circle[0],o.circle[1],o.circle[2],0,7);g.fill()}else if(o.under){poly(g,o.p);g.fill()}});
+ GRD.forEach(o=>{if(!alive(o,t)||!vis(o)||o.circle||o.under||o.heap||o.water)return;poly(g,o.p);g.fillStyle=o.col;g.fill()});
+ line(g,RIVER,40,'#5d6e4a');line(g,RIVER,34,'#4b7890');if(s>.8)line(g,RIVER,26,'#5585a0');
+ CANALS.forEach(c=>{if(t<c.y)return;line(g,c.p,17,'#b8ad90');line(g,c.p,10,'#3f6a82')});GRD.forEach(o=>{if(o.water&&alive(o,t)){poly(g,o.p);g.fillStyle=o.col;g.fill()}});
+ ROADS.forEach(r=>{line(g,r.p,11,'#7b6a50');line(g,r.p,9.5,t<1800?'#b9a27b':'#a29b8e')});
+ STR.forEach(o=>{if(t<o.y0)return;line(g,o.p,o.w,o.col)});
+ RAILS.forEach(r=>{if(t<r.y)return;line(g,r.p,9,'#837d73');if(s>1.2)line(g,r.p,5.5,'#4a3b2e',[.6,1.4]);line(g,r.p,3.2,'#262626');line(g,r.p,1.8,'#837d73')});
+ GRD.forEach(o=>{if(o.heap&&alive(o,t)&&vis(o)){g.fillStyle='#1f1d1b';g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.fill();g.fillStyle='#3a3734';g.beginPath();g.arc(o.x-1.5,o.y-1.5,o.r*.55,0,7);g.fill()}});
+ const live=B.filter(b=>alive(b,t)&&vis(b));
+ g.fillStyle='rgba(18,24,14,.26)';live.forEach(b=>{poly(g,b.sh);g.fill()});
+ GH.forEach(o=>{if(t<o.y0||!vis(o))return;g.fillStyle='rgba(18,24,14,.34)';g.beginPath();g.arc(o.x+6,o.y+6,o.r,0,7);g.fill()});
+ CH.forEach(o=>{if(t<o.y0||!vis(o))return;line(g,[[o.x,o.y],[o.x+o.h*.55,o.y+o.h*.55]],o.r*2,'rgba(18,24,14,.34)')});
+ live.forEach(b=>{b.fac.forEach(f=>{poly(g,f.p);g.fillStyle=f.c;g.fill()});
+  if(b.rid&&s>.3)line(g,b.rid,Math.max(.35,px*.6),'rgba(0,0,0,.35)');
+  if(b.pw&&s>.9)b.pw.forEach(p=>line(g,p,.35,'rgba(0,0,0,.25)'));
+  if(s>2.2&&b.roof==='gable'&&b.mat!=='chaume'){g.save();g.translate(b.x,b.y);g.rotate(b.a);g.strokeStyle='rgba(0,0,0,.13)';g.lineWidth=.12;g.beginPath();for(let v=-b.d/2+.6;v<b.d/2;v+=.6){if(Math.abs(v)<.3)continue;g.moveTo(-b.w/2,v);g.lineTo(b.w/2,v)}g.stroke();g.restore()}
+  else if(s>2.2&&b.mat==='chaume'){g.save();g.translate(b.x,b.y);g.rotate(b.a);g.strokeStyle='rgba(60,40,10,.18)';g.lineWidth=.25;g.beginPath();for(let u=-b.w/2+.5;u<b.w/2;u+=.9){g.moveTo(u,-b.d/2);g.lineTo(u+.2,b.d/2)}g.stroke();g.restore()}
+  if(s>.7)b.ch.forEach(([x,y])=>{g.fillStyle='rgba(18,24,14,.3)';g.fillRect(x-.2,y-.2,2.4,2.4);g.fillStyle='#5a3a2e';g.fillRect(x-.8,y-.8,1.6,1.6)})});
+ GH.forEach(o=>{if(t<o.y0||!vis(o))return;const gr=g.createRadialGradient(o.x-o.r*.4,o.y-o.r*.4,2,o.x,o.y,o.r);gr.addColorStop(0,'#8c9096');gr.addColorStop(1,'#4f5359');g.fillStyle=gr;g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.fill();
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=.5;for(let k=1;k<4;k++){g.beginPath();g.arc(o.x,o.y,o.r*k/4,0,7);g.stroke()}});
+ CH.forEach(o=>{if(t<o.y0||!vis(o))return;g.fillStyle='#6b4a3a';g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.fill();g.fillStyle='#1b1714';g.beginPath();g.arc(o.x,o.y,o.r*.55,0,7);g.fill()});
+ TR.forEach(o=>{if(!alive(o,t)||!vis(o))return;const d=o.r*2*96/60;g.drawImage(TREES[o.v],o.x-d*40/96,o.y-d*40/96,d,d)});
+ g.setTransform(dpr,0,0,dpr,0,0);
+ if(st.lab){g.textAlign='center';g.font='15px "IM Fell English",Georgia,serif';g.lineJoin='round';
+  const L=[[0,-52,'Place du marché',1700]];CANALS.forEach((c,k)=>{if(t>=c.y)L.push([k?400:-700,k?72:62,c.n,c.y])});L.push([-190,95,'Bassin',1776]);if(t>=1830)L.push([-330,-250,'Gare',1830]);L.push([-900,330,'La Wend',1700]);
+  if(t>=1800)L.push([-700,-480,'Quartier des villas',1800]);
+  L.forEach(([x,y,n])=>{const X=(x-st.vx)*s+cw/2,Y=(y-st.vy)*s+ch/2;g.lineWidth=4;g.strokeStyle='#14181cb0';g.strokeText(n,X,Y);g.fillStyle='#fff';g.fillText(n,X,Y)})}
+ const m=s>2?20:s>.8?50:s>.35?100:200;g.fillStyle='#fffffff0';g.fillRect(12,ch-92,m*s+16,30);g.fillStyle='#1c2228';g.fillRect(20,ch-72,m*s,4);g.font='13px "Source Sans 3",sans-serif';g.textAlign='left';g.fillText(m+' m',20,ch-77)}
+const BARGES=[0,.3,.55,.8].map(f=>({f,c:Math.floor(f*10)%2})),TRAIN=[{r:0,f:0},{r:1,f:.5}],CARTS=ROADS.map((r,k)=>({r,f:k/6}));
+function dyn(time){const t=st.year,s=st.s;ctx.setTransform(dpr*s,0,0,dpr*s,dpr*(cw/2-st.vx*s),dpr*(ch/2-st.vy*s));
+ CANALS.forEach((c,ci)=>{if(t<c.y)return;BARGES.forEach((b,k)=>{const Lt=c.L[c.L.length-1],ph=((time*.000012*(k%2?1:-1)+b.f+ci*.17)%1+1)%1,[x,y,a]=at(c.p,c.L,ph*Lt);ctx.save();ctx.translate(x,y);ctx.rotate(a);
+  ctx.fillStyle='#4a3424';ctx.fillRect(-10,-1.6,20,3.2);ctx.fillStyle=k%2?'#2a2a2a':'#d8cdb4';ctx.fillRect(-7,-1.1,12,2.2);ctx.restore();
+  const[hx,hy]=at(c.p,c.L,clamp(ph*Lt+(k%2?28:-28),0,Lt));ctx.fillStyle='#6b4a32';ctx.fillRect(hx-1.2+6,hy-.6,2.4,1.2)})});
+ RAILS.forEach((r,ri)=>{if(t<r.y)return;const Lt=r.L[r.L.length-1],ph=((time*.00003+ri*.5)%1),head=ri?ph*Lt:(1-ph)*Lt;for(let k=0;k<7;k++){const[x,y,a]=at(r.p,r.L,head+(ri?-1:1)*k*11);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=k?'#6a3a2a':'#1a1a1a';ctx.fillRect(-5,-1.5,10,3);ctx.restore()}
+  const[sx,sy]=at(r.p,r.L,head);puff(sx,sy,time,9,.5)});
+ CARTS.forEach((c,k)=>{const Lt=c.r.L[c.r.L.length-1],ph=((time*.000025*(k%2?1:-1)+c.f)%1+1)%1,[x,y,a]=at(c.r.p,c.r.L,ph*Lt);ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#5a4030';ctx.fillRect(-2.5,-1.2+2,5,2.4);ctx.fillStyle='#3b2a1f';ctx.fillRect(3,-.5+2,2.5,1);ctx.restore()});
+
+ CH.forEach(o=>{if(t<o.y0)return;puff(o.x,o.y,time+o.x*37,o.h>40?16:10,1)})}
+function puff(x,y,time,n,k){for(let j=0;j<n;j++){const ph=(((time*.00018*k+j/n+x*.013)%1)+1)%1,d=ph*90*k,r=3+ph*16*k;ctx.globalAlpha=(1-ph)*.33;ctx.fillStyle='#6c6a66';ctx.beginPath();ctx.arc(x+d+Math.sin(ph*9+j)*4,y-d*.25+Math.cos(ph*7+j)*3,r,0,7);ctx.fill()}ctx.globalAlpha=1}
+function frame(time){const k=[st.year,st.vx.toFixed(1),st.vy.toFixed(1),st.s.toFixed(4),cw,ch,st.lab].join();if(k!==key){key=k;drawStatic()}
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(stat,0,0);if(st.anim)dyn(time||0);if(st.anim)requestAnimationFrame(frame);else raf=0}
+let raf=0;const req=()=>{if(st.anim){if(!raf){raf=1;requestAnimationFrame(frame)}}else requestAnimationFrame(frame)};
+function resize(){const r=wrap.getBoundingClientRect();dpr=devicePixelRatio||1;cw=r.width;ch=r.height;cv.width=cw*dpr;cv.height=ch*dpr;stat.width=cw*dpr;stat.height=ch*dpr;key='';req()}
+new ResizeObserver(resize).observe(wrap);
+
+/* ---------- panneau ---------- */
+const $=id=>document.getElementById(id);
+function panel(){const t=st.year;let houses=0,mill=0,trees=0;B.forEach(b=>{if(!alive(b,t))return;if(b.party)houses+=Math.round(b.w/5);else if(/Cottage|Chaumière|Maison|Boutique|Villa|Ferme/.test(b.name))houses+=b.name==='Boutique et logements'?3:1;if(/^Filature/.test(b.name))mill++});
+ TR.forEach(o=>{if(alive(o,t))trees++});const fl=FLD.filter(f=>t<f.y1).length;
+ $('stats').innerHTML=[['Logements',fmt(houses)],['Habitants (estimation)',fmt(houses*5.5)],['Filatures en activité',mill],['Arbres',fmt(trees)],['Champs encore cultivés',fl],['Population de Kettleford',fmt(Math.round(POP(t)/100)*100)]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+ $('ev').querySelectorAll('li').forEach(li=>li.classList.toggle('fut',+li.dataset.y>t));$('year').textContent=t;$('slider').value=t}
+$('ev').innerHTML=EV.map((e,k)=>`<li data-y="${e.y}" data-k="${k}"><b>${e.y}</b><span>${e.txt}</span></li>`).join('');
+const press=z=>document.querySelectorAll('#zoom button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.z===z));
+$('ev').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const E=EV[+li.dataset.k];st.year=E.y;st.vx=E.x;st.vy=E.y2;st.s=Math.max(st.s,1.4);press('');panel();req()});
+const setYear=y=>{st.year=clamp(y,Y0,Y1);panel();req()};
+$('slider').addEventListener('input',e=>setYear(+e.target.value));
+$('opts').addEventListener('change',()=>{st.anim=$('anim').checked;st.lab=$('lab').checked;req()});
+const fit=()=>Math.min(cw/(2*XW),ch/(2*YH));
+$('zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;if(z==='ville'){st.vx=0;st.vy=0;st.s=fit()}else if(z==='quartier'){st.vx=-120;st.vy=60;st.s=Math.max(cw,ch)/650}else{st.vx=20;st.vy=-20;st.s=Math.max(cw,ch)/190}press(z);req()});
+let timer=0;function play(on){st.play=on;$('play').textContent=on?'❚❚':'▶';$('play').setAttribute('aria-label',on?'Pause':'Lecture');clearInterval(timer);if(on){if(st.year>=Y1)setYear(Y0);timer=setInterval(()=>{if(st.year>=Y1)return play(false);setYear(st.year+1)},+$('speed').value)}}
+$('play').addEventListener('click',()=>play(!st.play));$('speed').addEventListener('change',()=>st.play&&play(true));
+
+/* ---------- navigation et infobulle ---------- */
+const pts=new Map();let moved=0,last=null,pinch=0;
+const zoomAt=(mx,my,f)=>{const ns=clamp(st.s*f,fit()*.8,8),X=(mx-cw/2)/st.s+st.vx,Y=(my-ch/2)/st.s+st.vy;st.vx=X-(mx-cw/2)/ns;st.vy=Y-(my-ch/2)/ns;st.s=ns;press('');req()};
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*.0015))},{passive:false});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
+ if(pts.has(e.pointerId)){pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,d/pinch);pinch=d;moved=9;return}
+  const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY];st.vx-=dx/st.s;st.vy-=dy/st.s;if(moved>3){tip.style.display='none';press('')}req();return}
+ if(e.pointerType==='mouse')showTip(e.clientX-r.left,e.clientY-r.top)});
+cv.addEventListener('pointerup',e=>{pts.delete(e.pointerId);pinch=0;cv.classList.remove('drag');if(moved<4){const r=cv.getBoundingClientRect();showTip(e.clientX-r.left,e.clientY-r.top)}});
+cv.addEventListener('pointerleave',()=>{if(!pts.size)tip.style.display='none'});
+function showTip(mx,my){const X=(mx-cw/2)/st.s+st.vx,Y=(my-ch/2)/st.s+st.vy,t=st.year;let h='';
+ for(let k=B.length-1;k>=0;k--){const b=B[k];if(!alive(b,t))continue;const c=Math.cos(b.a),s=Math.sin(b.a),dx=X-b.x,dy=Y-b.y,u=dx*c+dy*s,v=-dx*s+dy*c;if(Math.abs(u)<=b.w/2&&Math.abs(v)<=b.d/2){h=`<b>${b.name}</b><br>${b.info}`;break}}
+ if(!h)for(const o of GH)if(t>=o.y0&&Math.hypot(X-o.x,Y-o.y)<o.r){h=`<b>Gazomètre</b><br>Cloche de stockage du gaz, ${o.y0}`;break}
+ if(!h)for(const f of FLD){if(t>=f.y1)continue;let ins=false;for(let i=0,j=3;i<4;j=i++){const[a,b]=f.p[i],[c,d]=f.p[j];if((b>Y)!==(d>Y)&&X<(c-a)*(Y-b)/(d-b)+a)ins=!ins}if(ins){const cr=f.past?['pâture']:CROP[(f.id+t)%5];h=`<b>Champ enclos</b><br>${cr[0]==='pâture'?'Pâture':'Culture de l’année : '+cr[0]}${f.y1<1850?`<br><span class="k">Loti en ${f.y1+1}</span>`:''}`;break}}
+ if(!h){tip.style.display='none';return}tip.innerHTML=h;tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=clamp(mx+14,4,cw-tw-4)+'px';tip.style.top=clamp(my+14,4,ch-th-60)+'px'}
+panel();
+requestAnimationFrame(()=>{resize();st.s=fit();req()});
+document.fonts&&document.fonts.ready.then(()=>{key='';req()});
+}
+</script>
+</body>
+</html>
