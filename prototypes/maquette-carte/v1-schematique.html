@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette de carte 1750–1850</title>
+<meta name="claude:search" content="Maquette interactive d'une carte de simulation historique : une région anglaise fictive découpée en parcelles d'un kilomètre, de 1750 à 1850. On fait défiler les années, on zoome de la région à la ville, on change de calque (usage du sol, densité, classes, rente, accès au marché) et de grille (hexagones ou carrés). Rendu inspiré des relevés topographiques anciens, proche d'une carte de jeu de stratégie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atelier de cartographe, précis et calme ; la carte parle, l'interface se tait.
+   IDEA: un relevé topographique de comté (type Ordnance Survey) qu'on feuillette année par année.
+   PICTURE: la carte elle-même, pleine largeur, avec l'année en grand dans son coin.
+   COLOUR and TYPE: couleurs de carte (champs paille, haies vertes, brique, eau bleue), interface blanche ou nuit ; IM Fell English pour les titres, Source Sans 3 pour le reste.
+   LAYOUT: carte à gauche (dominante), panneau étroit à droite ; empilé sous 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf7,#121518);--ink:light-dark(#1c2228,#e7e5de);--mute:light-dark(#5b636b,#9fa6ad);--line:light-dark(#dedbd1,#2a3035);--panel:light-dark(#ffffff,#181c20);--acc:light-dark(#245f93,#86b9e6);--sea:#8fb7cc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{padding:18px max(2vw,16px) 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font:400 clamp(26px,3.2vw,36px)/1.05 "IM Fell English",Georgia,serif;margin:0;text-wrap:balance}
+.note{color:var(--mute);font-size:14px;margin:0}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;border-top:1px solid var(--line)}
+.mapwrap{position:relative;height:min(82vh,860px);min-height:440px;background:var(--sea);overflow:hidden;touch-action:none}
+.mapwrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.mapwrap canvas.drag{cursor:grabbing}
+.year{position:absolute;left:16px;top:10px;font:400 clamp(40px,6vw,64px)/1 "IM Fell English",Georgia,serif;color:#1c2228;text-shadow:0 0 6px #fff,0 0 2px #fff;pointer-events:none}
+.tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.seg{display:flex;background:#fffffff0;border:1px solid #0003;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px #0002}
+.seg button{font:600 14px "Source Sans 3",sans-serif;border:0;background:none;color:#1c2228;padding:0 12px;min-height:40px;cursor:pointer}
+.seg button+button{border-left:1px solid #0002}
+.seg button[aria-pressed=true]{background:#1c2228;color:#fff}
+.bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center;background:#fffffff0;border:1px solid #0003;border-radius:10px;padding:6px 12px;box-shadow:0 1px 4px #0002;color:#1c2228}
+.bar input[type=range]{flex:1;accent-color:#1c2228;height:32px}
+.bar select{font:14px "Source Sans 3",sans-serif;min-height:36px;border-radius:6px;border:1px solid #0003;background:#fff;color:#1c2228}
+.play{font:700 15px "Source Sans 3",sans-serif;min-width:44px;min-height:40px;border-radius:8px;border:0;background:#1c2228;color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f6fa3;outline-offset:2px}
+.tip{position:absolute;pointer-events:none;background:#fffffff5;color:#1c2228;border:1px solid #0003;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 2px 10px #0003;max-width:270px;display:none;z-index:3}
+.tip b{font-size:14px}.tip .k{color:#5b636b}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:14px 16px 24px;overflow:auto;height:min(82vh,860px);min-height:440px}
+aside h2{font:400 21px/1.1 "IM Fell English",Georgia,serif;margin:18px 0 8px}
+aside h2:first-child{margin-top:2px}
+.layers label{display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer}
+.layers input{width:18px;height:18px;accent-color:var(--acc)}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;font-size:13px}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend i{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid #0002}
+.ramp{height:12px;border-radius:3px;grid-column:1/-1}.rampl{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--mute)}
+.stat{font-size:14px;color:var(--mute);margin:4px 0 8px}
+.town{display:grid;grid-template-columns:92px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.town div{height:10px;background:var(--line);border-radius:3px;overflow:hidden}.town div i{display:block;height:100%;background:#a8492f}
+.town span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ev{list-style:none;margin:0;padding:0;font-size:14px}
+.ev li{padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer;display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px}
+.ev li.fut{color:var(--mute);opacity:.6}.ev li b{font-variant-numeric:tabular-nums}
+.ev li:hover{color:var(--acc)}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.mapwrap{height:68vh;min-height:380px}aside{height:auto;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){.seg button{padding:0 9px;font-size:13px}.bar{gap:6px;padding:4px 8px}.year{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Wendale, 1750–1850 : une région en parcelles d'un kilomètre</h1>
+<p class="note">Maquette : terrain fictif, règles factices. Elle sert à juger l'échelle et la lecture de la carte, pas l'économie.</p>
+</header>
+<div class="app">
+<div class="mapwrap" id="wrap">
+ <canvas id="map" aria-label="Carte de la région"></canvas>
+ <div class="year" id="year">1750</div>
+ <div class="tools">
+  <div class="seg" id="zoom" role="group" aria-label="Niveau de zoom"><button data-z="region" aria-pressed="true">Région</button><button data-z="district">District</button><button data-z="ville">Ville</button></div>
+  <div class="seg" id="grid" role="group" aria-label="Forme de la grille"><button data-g="hex" aria-pressed="true">Hexagones</button><button data-g="sq">Carrés</button></div>
+ </div>
+ <div class="bar"><button class="play" id="play" aria-label="Lecture">▶</button><input type="range" id="slider" min="1750" max="1850" value="1750" aria-label="Année"><select id="speed" aria-label="Vitesse"><option value="400">Lent</option><option value="180" selected>Normal</option><option value="70">Rapide</option></select></div>
+ <div class="tip" id="tip"></div>
+</div>
+<aside>
+ <h2>Calque</h2>
+ <div class="layers" id="layers">
+  <label><input type="radio" name="l" value="usage" checked> Usage du sol</label>
+  <label><input type="radio" name="l" value="densite"> Densité de population</label>
+  <label><input type="radio" name="l" value="classe"> Classe dominante</label>
+  <label><input type="radio" name="l" value="rente"> Rente foncière</label>
+  <label><input type="radio" name="l" value="acces"> Coût d'accès au marché</label>
+  <label><input type="checkbox" id="net" checked> Réseau de transport</label>
+  <label><input type="checkbox" id="est" checked> Établissements</label>
+ </div>
+ <h2>Légende</h2>
+ <div class="legend" id="legend"></div>
+ <h2>Population</h2>
+ <p class="stat" id="stat"></p>
+ <div id="towns"></div>
+ <h2>Chronique</h2>
+ <p class="small">Cliquer sur une ligne pour s'y rendre.</p>
+ <ul class="ev" id="ev"></ul>
+ <h2>Comment lire la maquette</h2>
+ <p class="small">Chaque cellule est une parcelle d'environ 1 km². En zoomant (molette, pincement ou boutons), le détail apparaît : lanières des champs ouverts, haies des enclos, îlots bâtis de 200 m (dessinés à partir de la densité interpolée), usines. Survoler une parcelle affiche son contenu. La forme de la grille ne change ici que le dessin. Les noms et la géographie sont inventés ; les dates des canaux et du rail s'inspirent du Lancashire.</p>
+</aside>
+</div>
+<script>
+{
+const W=150,H=100,N=W*H,Y0=1750,Y1=1850,HK=Math.sqrt(3)/2;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+let seed=1750;
+const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hash=(x,y,s)=>{let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1442695041))|0;h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return(h>>>0)/4294967296};
+const vn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const fbm=(x,y,s)=>{let t=0,a=.5,f=1;for(let o=0;o<4;o++){t+=a*vn(x*f,y*f,s+o*13);a*=.5;f*=2}return t/.9375};
+const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+
+/* ---------- terrain ---------- */
+const elev=new Float32Array(N),water=new Uint8Array(N),coal=new Uint8Array(N),cr=new Float32Array(N),agri=new Uint8Array(N),coastX=[];
+for(let y=0;y<H;y++){coastX[y]=6+8*fbm(.3,y/13,3);for(let x=0;x<W;x++){const i=y*W+x;
+ elev[i]=clamp(.1+.62*sm(66,142,x)+.3*(fbm(x/24,y/24,1)-.5)+.12*(fbm(x/7,y/7,5)-.5),0,1);
+ if(x<coastX[y]||(x<31&&Math.abs(y-54.5)<(31-x)*.3))water[i]=1;
+ cr[i]=.7+.6*hash(x,y,9);
+ if(((x-95)/14)**2+((y-64)/8)**2<1&&fbm(x/5,y/5,11)>.4)coal[i]=1;}}
+const raster=(p,f)=>{for(let k=0;k<p.length-1;k++){const[a,b]=p[k],[c,d]=p[k+1],n=Math.ceil(Math.hypot(c-a,d-b)/.2);for(let j=0;j<=n;j++){const x=Math.floor(a+(c-a)*j/n),y=Math.floor(b+(d-b)*j/n);if(x>=0&&y>=0&&x<W&&y<H)f(y*W+x)}}};
+const RIVERS=[[[140,29],[124,35],[112,42],[100,46],[88,49],[78,52.4],[72,53.4],[62,55.4],[50,56.4],[38,55.4],[30,54.6]],[[125,67],[110,62],[96,58],[84,55],[78,52.6]],[[112,10],[104,21],[96,32],[90,42],[88,48.6]],[[134,52],[121,50],[108,47],[100,46.2]]];
+RIVERS.forEach(r=>raster(r,i=>{if(!water[i])water[i]=2}));
+const TOWNS=[
+ {n:'Kettleford',x:72,y:51,p0:14000,p1:345000,tm:1822,k:13,R:18},
+ {n:'Halsbury',x:24,y:50,p0:18000,p1:255000,tm:1818,k:17,R:16},
+ {n:'Moorcross',x:111,y:40,p0:3500,p1:44000,tm:1828,k:11,R:9},
+ {n:'Wexham',x:86,y:68,p0:900,p1:26000,tm:1832,k:10,R:8},
+ {n:'Ashby',x:60,y:80,p0:4000,p1:15000,tm:1830,k:15,R:7},
+ {n:'Thornley',x:45,y:30,p0:900,p1:2000},{n:'Bramwell',x:98,y:28,p0:700,p1:4200,tm:1800,k:12},
+ {n:'Netherby',x:40,y:70,p0:800,p1:1600},{n:'Oakhurst',x:70,y:20,p0:900,p1:1900},
+ {n:'Saltby',x:14,y:30,p0:700,p1:1500},{n:'Fellside',x:125,y:25,p0:500,p1:1400},
+ {n:'Coldbeck',x:120,y:59,p0:500,p1:3600,tm:1795,k:10},{n:'Ridgeway',x:130,y:80,p0:600,p1:1300}];
+TOWNS.forEach(t=>{t.tm??=1810;t.k??=30;t.R??=4;t.L0=1/(1+Math.exp(-(Y0-t.tm)/t.k));t.P=y=>t.p0+(t.p1-t.p0)*(1/(1+Math.exp(-(y-t.tm)/t.k))-t.L0)/(1-t.L0);
+ t.c=[];t.d=[];for(let y=Math.max(0,t.y-t.R);y<=Math.min(H-1,t.y+t.R);y++)for(let x=Math.max(0,t.x-t.R);x<=Math.min(W-1,t.x+t.R);x++){const d=Math.hypot(x-t.x,y-t.y);if(d<=t.R&&water[y*W+x]!==1){t.c.push(y*W+x);t.d.push(d)}}t.w=new Float32Array(t.c.length)});
+for(let i=0;i<N;i++){if(water[i]===1)continue;const x=i%W,y=i/W|0,e=elev[i];
+ const near=Math.min(...TOWNS.slice(0,5).map(t=>Math.hypot(x-t.x,y-t.y)));
+ agri[i]=e>.6?3:(fbm(x/9,y/9,21)>.64?4:(x<coastX[y]+5&&e<.12&&fbm(x/4,y/4,31)>.45?2:(e<.44?(hash(x,y,3)<.12+.5*sm(9,2,near)?6:5):7)));}
+const INFRA=[
+ {t:'route',y:1750,p:[[24,50],[36,48],[48,50],[60,49],[72,51]]},{t:'route',y:1750,p:[[72,51],[84,46],[98,42],[111,40]]},
+ {t:'route',y:1750,p:[[72,51],[68,62],[64,72],[60,80]]},{t:'route',y:1750,p:[[72,51],[60,40],[45,30]]},
+ {t:'route',y:1750,p:[[72,51],[71,35],[70,20],[69,0]]},{t:'route',y:1750,p:[[24,50],[18,40],[14,30],[12,0]]},
+ {t:'route',y:1750,p:[[60,80],[50,75],[40,70],[33,62],[33,57]]},{t:'route',y:1750,p:[[111,40],[118,32],[125,25],[150,18]]},
+ {t:'route',y:1750,p:[[111,40],[104,34],[98,28]]},{t:'route',y:1750,p:[[72,51],[80,60],[86,68],[104,64],[120,59]]},
+ {t:'route',y:1750,p:[[60,80],[80,82],[105,81],[130,80],[150,78]]},{t:'route',y:1750,p:[[60,80],[58,100]]},
+ {t:'canal',y:1761,n:'Ouverture du canal de Wexham : le charbon arrive à Kettleford à moitié prix',p:[[86,68],[82,62],[77,57],[73,52]]},
+ {t:'canal',y:1776,n:'Canal de la Wend : Kettleford reliée au port de Halsbury',p:[[72,51],[62,53],[50,53.6],[38,52.6],[25,51]]},
+ {t:'canal',y:1798,n:'Canal des Moors, avec ses écluses, jusqu’à Moorcross',p:[[73,51],[88,45],[100,43],[111,41]]},
+ {t:'rail',y:1830,n:'Chemin de fer Halsbury–Kettleford',p:[[24,50],[40,49.6],[56,49.6],[72,50]]},
+ {t:'rail',y:1840,n:'Ligne des Moors vers l’est',p:[[72,50],[92,44],[111,40],[130,32],[150,28]]},
+ {t:'rail',y:1845,n:'Ligne du Sud par Ashby',p:[[72,51],[66,66],[60,80],[57,100]]},
+ {t:'rail',y:1848,n:'Embranchement minier de Wexham',p:[[70,58],[86,68],[102,72]]}];
+INFRA.forEach(f=>{f.cells=[];raster(f.p,i=>f.cells.push(i))});
+const COST={route:.45,canal:.2,rail:.07};
+const epochs={};
+function epoch(t){let ey=Y0;INFRA.forEach(f=>{if(f.y<=t&&f.y>ey)ey=f.y});if(epochs[ey])return epochs[ey];
+ const c=new Float32Array(N),inf=new Uint8Array(N);
+ for(let i=0;i<N;i++)c[i]=water[i]===1?.6:1.3+2.2*elev[i];
+ INFRA.forEach(f=>{if(f.y<=ey)f.cells.forEach(i=>{c[i]=Math.min(c[i],COST[f.t]);inf[i]=1})});
+ const D=new Float64Array(N).fill(1e9),hp=[];
+ const push=(d,i)=>{hp.push([d,i]);let k=hp.length-1;while(k){const p=(k-1)>>1;if(hp[p][0]<=hp[k][0])break;[hp[p],hp[k]]=[hp[k],hp[p]];k=p}};
+ const pop=()=>{const top=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m===k)break;[hp[m],hp[k]]=[hp[k],hp[m]];k=m}}return top};
+ TOWNS.slice(0,5).forEach(t=>{const i=t.y*W+t.x;D[i]=0;push(0,i)});
+ while(hp.length){const[d,i]=pop();if(d>D[i])continue;const x=i%W,y=i/W|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X,nd=d+(c[i]+c[j])*.5*(dx&&dy?1.414:1);if(nd<D[j]){D[j]=nd;push(nd,j)}}}
+ const di=new Uint8Array(N).fill(30);let q=[];for(let i=0;i<N;i++)if(inf[i]){di[i]=0;q.push(i)}
+ for(let r=1;r<30&&q.length;r++){const nq=[];for(const i of q){const x=i%W,y=i/W|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(di[j]>r){di[j]=r;nq.push(j)}}}q=nq}
+ return epochs[ey]={acc:D,dinf:di};}
+
+/* ---------- simulation factice ---------- */
+const NAMES=['Barlow','Holt','Pickering','Crossley','Haworth','Sutcliffe','Tattersall','Pilling','Entwistle','Duckworth','Openshaw','Hindle','Marsden','Nuttall','Rushton','Schofield','Bentley','Greenhalgh','Kershaw','Lomax','Ormerod','Rothwell','Whittaker','Hargreave'];
+const KIND={moulin:'Moulin hydraulique',filature:'Filature à vapeur',forge:'Forge'};
+const F=[],M=[],EV=[],S=[],pop=new Float32Array(N),mineY=new Int16Array(N),poll=new Float32Array(N);
+const ruralBase=[0,0,10,4,8,55,42,22];
+const pick=(c,w)=>{let s=0;for(const v of w)s+=v;if(!s)return -1;let r=rnd()*s;for(let k=0;k<c.length;k++){r-=w[k];if(r<=0)return c[k]}return c[c.length-1]};
+const nb=(i,f)=>{const x=i%W,y=i/W|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H)f(Y*W+X)}};
+const ev=(y,txt,i)=>EV.push({y,txt,i});
+INFRA.forEach(f=>f.n&&ev(f.y,f.n,f.cells[f.cells.length>>1]));
+const millSites=[],coalSites=[],ironSites=[];
+for(let i=0;i<N;i++){if(water[i]===1)continue;let r=0;nb(i,j=>{if(water[j]===2)r=1});const x=i%W;if((r||water[i]===2)&&x>84&&elev[i]>.32)millSites.push(i);if(coal[i])coalSites.push(i);if(coal[i]&&x>96)ironSites.push(i)}
+const ctr=t=>t.y*W+t.x;
+const dTo=(i,t)=>Math.hypot(i%W-t.x,(i/W|0)-t.y);
+let acc=0,accM=0,accF=0,firsts={};
+function addFactory(i,kind,t){const town=TOWNS.reduce((a,b)=>dTo(i,a)<dTo(i,b)?a:b);F.push({i,kind,y:t,close:0,name:NAMES[F.length*7%NAMES.length]+(rnd()<.4?' & fils':rnd()<.5?' & Cie':''),town:town.n});
+ if(!firsts[kind]){firsts[kind]=1;ev(t,kind==='moulin'?'Premier moulin hydraulique sur un torrent des Moors, près de '+town.n:kind==='filature'?'Première filature à vapeur à '+town.n:'Première forge au coke près de '+town.n,i)}
+ if(kind==='moulin'){pop[i]+=260;nb(i,j=>{if(water[j]!==1)pop[j]+=40})}}
+let tP={};
+for(let t=Y0;t<=Y1;t++){
+ const E=epoch(t),as=i=>Math.exp(-E.acc[i]/14);
+ if(t>Y0){const base=.004+.034*Math.exp(-(((t-1795)/22)**2));const old=agri.slice();
+  for(let i=0;i<N;i++){const a=old[i];if(a===5){let n=0;nb(i,j=>{if(old[j]===6)n++});if(rnd()<base*(1+.35*n)*(.5+as(i)))agri[i]=6}
+   else if(a===3&&t>1785&&elev[i]<.7&&rnd()<.004)agri[i]=7;else if(a===4&&rnd()<.0015+.01*(pop[i]>800||mineY[i]>0))agri[i]=7}}
+ accM+=t<1761?.15:t<1830?.35:.8;while(accM>=1){accM--;const w=coalSites.map(i=>mineY[i]||pop[i]>1500?0:as(i)*(1+(mineY[i-1]>0)+(mineY[i+1]>0)));const i=pick(coalSites,w);if(i>=0){mineY[i]=t;M.push({i,y:t,n:M.length+1});if(M.length===1)ev(t,'Premier puits de mine profond du bassin de Wexham',i)}}
+ if(t>=1771&&t<=1815){acc+=.5;while(acc>=1){acc--;const w=millSites.map(i=>F.some(f=>f.i===i)?0:elev[i]**2);const i=pick(millSites,w);if(i>=0)addFactory(i,'moulin',t)}}
+ if(t>=1786){accF+=t<1800?.3:t<1820?.8:t<1835?1.5:2;
+  while(accF>=1){accF--;const T=TOWNS[rnd()<.66?0:rnd()<.45?2:rnd()<.5?3:1],P=T.P(t),Rt=.25+Math.sqrt(P)/400;
+   const w=T.c.map((i,k)=>{const d=T.d[k];return d>7?0:Math.exp(-E.dinf[i]/1.2)*(water[i]===2||water[i-1]===2||water[i+1]===2?1.8:1)*(1+.8*Math.min(3,poll[i]))*Math.exp(-(((d-1.3*Rt)/1.1)**2)/2)});
+   const i=pick(T.c,w);if(i>=0)addFactory(i,'filature',t)}}
+ if(t>=1790&&rnd()<.18){const i=pick(ironSites,ironSites.map(i=>as(i)));if(i>=0)addFactory(i,'forge',t)}
+ if(t>=1825)F.forEach(f=>{if(f.kind==='moulin'&&!f.close&&rnd()<.035){f.close=t;if(!firsts.close){firsts.close=1;ev(t,'Fermeture du moulin '+f.name+' : la vapeur l’emporte sur la force hydraulique',f.i)}}});
+ poll.fill(0);F.forEach(f=>{if(f.y>t||(f.close&&f.close<=t))return;const w=f.kind==='moulin'?.25:f.kind==='forge'?1.6:1,fx=f.i%W,fy=f.i/W|0;
+  for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const X=fx+dx,Y=fy+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const d2=dx*dx+dy*dy;if(d2>20)continue;poll[Y*W+X]+=w*(dx>0?1.5:.7)/(1+d2*.5)}});
+ const cap=8000+150*(t-Y0);
+ TOWNS.forEach(T=>{const P=T.P(t);let rem=t===Y0?P:P-tP[T.n];tP[T.n]=P;const Rt=.25+Math.sqrt(P)/400;
+  for(let it=0;it<5&&rem>1;it++){let s=0;for(let k=0;k<T.c.length;k++){const i=T.c[k],fr=cap-pop[i];T.w[k]=fr<=0?0:Math.exp(-T.d[k]/Rt)*(1+1.8*Math.exp(-E.dinf[i]/1.3))*(1+.5*Math.min(2,poll[i]))*cr[i]*(1-.9*sm(.35,.72,elev[i]))*((i%W)<T.x?1.12:1)*fr/cap;s+=T.w[k]}
+   if(!s)break;let u=0;for(let k=0;k<T.c.length;k++){if(!T.w[k])continue;const i=T.c[k];const a=Math.min(rem*T.w[k]/s,cap-pop[i]);pop[i]+=a;u+=a}rem-=u}});
+ F.forEach(f=>{if(f.kind==='moulin'&&f.y<t&&(!f.close||f.close>t))pop[f.i]+=5});
+ const lu=new Uint8Array(N),ps=new Uint16Array(N),cl=new Uint8Array(N),re=new Uint8Array(N),ind=new Uint8Array(N);
+ F.forEach(f=>{if(f.kind!=='moulin'&&f.y<=t)ind[f.i]++});
+ const big=TOWNS.map(T=>({T,P:T.P(t),Rt:.4+Math.sqrt(T.P(t))/120}));
+ for(let i=0;i<N;i++){if(water[i]===1){lu[i]=0;continue}const tot=pop[i]+ruralBase[agri[i]];ps[i]=Math.min(65535,Math.round(tot));const x=i%W,a=as(i);
+  lu[i]=mineY[i]?11:ind[i]>=2?10:tot>=6000?9:tot>=1500?8:agri[i];
+  if(tot>=1500||ind[i]){let b=big[0],bs=-1;for(const o of big){const s=Math.exp(-dTo(i,o.T)/o.Rt)*o.P;if(s>bs){bs=s;b=o}}const dc=dTo(i,b.T);
+   const r=28+62*Math.exp(-dc/(b.Rt*.9))-24*Math.min(1,poll[i])+(x<b.T.x?7:0)+12*a;re[i]=clamp(r,0,100);
+   cl[i]=dc<1&&b.P>8000?1:poll[i]>9||ind[i]>=2?4:r>44&&poll[i]<5&&x<=b.T.x?2:poll[i]>5.5||ind[i]?4:3}
+  else{cl[i]=5;re[i]=clamp(5+22*(1-elev[i])+18*a+(agri[i]===6?6:0),0,100)}}
+ S.push({lu,ps,cl,re,acc:E.acc});
+ [[50000,0],[100000,0],[250000,0],[100000,1]].forEach(([v,k])=>{const T=TOWNS[k];if(T.P(t)>=v&&T.P(t-1)<v)ev(t,T.n+' dépasse '+fmt(v)+' habitants',ctr(T))});}
+EV.sort((a,b)=>a.y-b.y);
+
+/* ---------- rendu ---------- */
+const LU=[['Mer','#8fb7cc'],['Rivière','#5b90b4'],['Marais','#9db4a2'],['Lande','#ab9a82'],['Forêt','#4d7748'],['Champs ouverts','#ddd293'],['Champs enclos','#a9c27f'],['Pâture','#c6d59c'],['Habitat lâche','#dba78a'],['Habitat dense','#ab5038'],['Industrie','#4b4b53'],['Mine','#5b5249']];
+const CL=[['',''],['Centre, commerce','#7a4f9a'],['Bourgeois','#3f6aa6'],['Artisans, mixte','#e0a94f'],['Ouvriers','#b03f33'],['Rural','#d9d3b6']];
+const RAMPS={densite:['#f6f1df','#efd08a','#e09a52','#c25a35','#7a1f22','#3d0d18'],rente:['#f3f4ee','#c9dcc0','#7fb08f','#3d7f78','#1d4f63','#10283c'],acces:['#141c40','#2f3b7a','#5e5aa6','#9d8cc4','#d7c6e0','#f4efe6']};
+const RL={densite:['1 hab./km²','40 000'],rente:['faible','élevée'],acces:['bon marché','cher']};
+const hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+const ramp=(r,t)=>{t=clamp(t,0,1)*(r.length-1);const k=Math.min(r.length-2,Math.floor(t)),f=t-k,a=hx(r[k]),b=hx(r[k+1]);return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(',')})`};
+const cv=document.getElementById('map'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap'),tip=document.getElementById('tip');
+const st={year:Y0,layer:'usage',hex:true,net:true,est:true,vx:75,vy:50,s:6,play:false};
+const wx=(x,y)=>st.hex?x+.5+(y&1)*.5:x+.5,wy=y=>st.hex?(y+.5)*HK:y+.5,pp=(x,y)=>[x+(st.hex?.25:0),st.hex?y*HK:y];
+let cw=0,ch=0;
+const toS=(X,Y)=>[(X-st.vx)*st.s+cw/2,(Y-st.vy)*st.s+ch/2];
+function cellPath(cx,cy,s,g){ctx.beginPath();if(!st.hex){ctx.rect(cx-s/2-g,cy-s/2-g,s+2*g,s+2*g);return}const r=s/Math.sqrt(3)+g;for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-90);k?ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}ctx.closePath()}
+function color(Sn,i){const l=Sn.lu[i];if(l<1)return LU[0][1];
+ if(st.layer==='usage')return LU[l][1];if(st.layer==='classe')return CL[Sn.cl[i]][1];
+ if(st.layer==='densite')return ramp(RAMPS.densite,Math.log10(Sn.ps[i]+1)/4.6);
+ if(st.layer==='rente')return ramp(RAMPS.rente,Sn.re[i]/100);return ramp(RAMPS.acces,Sn.acc[i]/40)}
+function detail(Sn,i,cx,cy,s){const l=Sn.lu[i],x=i%W,y=i/W|0,h=k=>hash(x,y,k),L=cx-s/2,T=cy-s/2;
+ if(l===5){ctx.save();ctx.translate(cx,cy);ctx.rotate(h(1)<.5?0:Math.PI/2);for(let k=0;k<9;k++){ctx.fillStyle=k%2?'#cdbf78':'#e6dca2';ctx.fillRect(-s*.6+k*s*.135,-s*.6,s*.135,s*1.2)}ctx.restore()}
+ else if(l===6||l===7){ctx.strokeStyle='#5f7f4399';ctx.lineWidth=Math.max(.8,s/60);ctx.beginPath();const n=l===6?3:1;for(let k=0;k<n;k++){const a=L+s*(.2+.6*h(10+k)),b=T+s*(.2+.6*h(20+k));ctx.moveTo(a,T-2);ctx.lineTo(a+s*.06,T+s+2);ctx.moveTo(L-2,b);ctx.lineTo(L+s+2,b+s*.05)}ctx.stroke();ctx.fillStyle='#4c6d38';for(let k=0;k<(s>50?5:2);k++){ctx.beginPath();ctx.arc(L+s*h(30+k),T+s*h(40+k),s*.03,0,7);ctx.fill()}}
+ else if(l===4){for(let k=0;k<22;k++){const a=L+s*h(50+k),b=T+s*h(80+k);ctx.fillStyle='#3a6136';ctx.beginPath();ctx.arc(a,b,s*.07,0,7);ctx.fill();ctx.fillStyle='#6a9a5c';ctx.beginPath();ctx.arc(a-s*.02,b-s*.02,s*.03,0,7);ctx.fill()}}
+ else if(l===3){ctx.strokeStyle='#8a7a68';ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<10;k++){const a=L+s*h(60+k),b=T+s*h(70+k);ctx.moveTo(a-s*.03,b);ctx.lineTo(a,b-s*.04);ctx.lineTo(a+s*.03,b)}ctx.stroke()}
+ else if(l>=8&&l<=10){ctx.fillStyle=l===10?'#8c8a86':'#b3c584';ctx.fillRect(L,T,s,s)}
+ else if(l===11){ctx.fillStyle='#3a3a3a';ctx.beginPath();ctx.arc(cx+s*.12,cy+s*.1,s*.22,Math.PI,0);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=Math.max(1,s/30);ctx.beginPath();ctx.moveTo(cx-s*.25,cy+s*.15);ctx.lineTo(cx-s*.15,cy-s*.25);ctx.lineTo(cx-s*.05,cy+s*.15);ctx.stroke()}}
+const densAt=(Sn,X,Y)=>{const gy=(st.hex?Y/HK:Y)-.5,y0=clamp(Math.floor(gy),0,H-2),fy=clamp(gy-y0,0,1),gx=X-.5-(st.hex&&(y0&1)?.5:0),x0=clamp(Math.floor(gx),0,W-2),fx=clamp(gx-x0,0,1),p=(x,y)=>water[y*W+x]===1?0:Sn.ps[y*W+x];
+ return(p(x0,y0)*(1-fx)+p(x0+1,y0)*fx)*(1-fy)+(p(x0,y0+1)*(1-fx)+p(x0+1,y0+1)*fx)*fy};
+function blocks(Sn,i,cx,cy,s){const x=i%W,y=i/W|0,n=s>=40?5:3,bw=s/n,g=Math.max(.6,bw*.12),L=cx-s/2,T=cy-s/2,c=Sn.cl[i];
+ for(let a=0;a<n;a++)for(let b=0;b<n;b++){const bx=L+(a+.5)*bw,by=T+(b+.5)*bw,X=(bx-cw/2)/st.s+st.vx,Y=(by-ch/2)/st.s+st.vy,d=densAt(Sn,X,Y),hh=hash(x*7+a,y*7+b,5);
+  if(d<900+2600*hh)continue;ctx.fillStyle='#dccfbd';ctx.fillRect(L+a*bw,T+b*bw,bw+.5,bw+.5);
+  ctx.fillStyle=Sn.lu[i]===10?'#55555e':d>9000?(c===4?'#7f3628':'#8f4532'):c===2?'#bb8f78':c===1?'#7b4a3c':d>4000?'#a35a43':'#c08065';
+  if(d>4000||c===4)ctx.fillRect(L+a*bw+g,T+b*bw+g,bw-2*g,bw-2*g);else{ctx.fillRect(L+a*bw+g,T+b*bw+g,bw*.45,bw*.45);ctx.fillRect(L+a*bw+bw*.55,T+b*bw+bw*.55,bw*.45-g,bw*.45-g)}
+  if(s>90&&d>9000){ctx.strokeStyle='#0003';ctx.lineWidth=1;ctx.beginPath();for(let r=1;r<4;r++){const yy=T+b*bw+g+r*(bw-2*g)/4;ctx.moveTo(L+a*bw+g,yy);ctx.lineTo(L+(a+1)*bw-g,yy)}ctx.stroke()}}}
+function line(p,w,c,dash){ctx.beginPath();p.forEach(([x,y],k)=>{const[X,Y]=pp(x,y),[a,b]=toS(X,Y);k?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.lineWidth=w;ctx.strokeStyle=c;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])}
+function draw(){const Sn=S[st.year-Y0],s=st.s;ctx.fillStyle=LU[0][1];ctx.fillRect(0,0,cw,ch);
+ const x0=Math.max(0,Math.floor(st.vx-cw/2/s)-1),x1=Math.min(W-1,Math.ceil(st.vx+cw/2/s)+1),k=st.hex?HK:1,y0=Math.max(0,Math.floor((st.vy-ch/2/s)/k)-1),y1=Math.min(H-1,Math.ceil((st.vy+ch/2/s)/k)+1);
+ const det=st.layer==='usage'&&s>=16;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x,[cx,cy]=toS(wx(x,y),wy(y));ctx.fillStyle=color(Sn,i);
+  if(!st.hex&&!det)ctx.fillRect(cx-s/2,cy-s/2,s+.7,s+.7);else{cellPath(cx,cy,s,.5);ctx.fill();if(det&&Sn.lu[i]>0){ctx.save();cellPath(cx,cy,s,0);ctx.clip();detail(Sn,i,cx,cy,s);if(Sn.ps[i]>500||Sn.lu[i]>=8)blocks(Sn,i,cx,cy,s);ctx.restore()}}
+  if(s>=28&&st.layer==='usage'&&Sn.lu[i]<8&&Sn.ps[i]<900){ctx.strokeStyle='#0000001a';ctx.lineWidth=1;cellPath(cx,cy,s,0);ctx.stroke()}}
+ RIVERS.forEach((r,k)=>line(r,Math.max(1.3,s*(k?.09:.16)),'#5b90b4'));
+ if(st.net){INFRA.forEach(f=>{if(f.y>st.year)return;if(f.t==='route')line(f.p,Math.max(1,s*.07),'#7a5a3a');else if(f.t==='canal')line(f.p,Math.max(1.5,s*.11),'#2a62a0');else{line(f.p,Math.max(2,s*.11),'#111');if(s>=8)line(f.p,Math.max(1,s*.05),'#fff',[s*.25,s*.25])}})}
+ if(st.est){F.forEach(f=>{if(f.y>st.year)return;const x=f.i%W,y=f.i/W|0,[cx,cy]=toS(wx(x,y),wy(y)),closed=f.close&&f.close<=st.year;ctx.globalAlpha=closed?.35:1;
+  const j=hash(x,y,F.indexOf(f)),ox=(j-.5)*s*.5,oy=(hash(y,x,7)-.5)*s*.5;
+  if(s<10){ctx.fillStyle=f.kind==='moulin'?'#1f5f99':'#1b1b1b';ctx.beginPath();ctx.arc(cx+ox,cy+oy,Math.max(1.6,s*.22),0,7);ctx.fill()}
+  else if(f.kind==='moulin'){ctx.fillStyle='#e8e1cf';ctx.fillRect(cx+ox-s*.14,cy+oy-s*.1,s*.28,s*.2);ctx.strokeStyle='#1f5f99';ctx.lineWidth=Math.max(1.2,s*.03);ctx.beginPath();ctx.arc(cx+ox+s*.18,cy+oy,s*.09,0,7);ctx.stroke()}
+  else{const bw=s*.3,bh=s*.16;ctx.fillStyle='#2b2b30';ctx.fillRect(cx+ox-bw/2,cy+oy-bh/2,bw,bh);ctx.fillRect(cx+ox+bw*.3,cy+oy-bh/2-s*.2,s*.05,s*.2);if(s>=40&&!closed){ctx.fillStyle='#7779';ctx.beginPath();ctx.arc(cx+ox+bw*.32+s*.06,cy+oy-bh/2-s*.26,s*.05,0,7);ctx.arc(cx+ox+bw*.32+s*.13,cy+oy-bh/2-s*.3,s*.06,0,7);ctx.fill()}}
+  ctx.globalAlpha=1})}
+ ctx.textAlign='center';ctx.lineJoin='round';
+ TOWNS.forEach(T=>{const P=T.P(st.year);if(s<5&&P<3000)return;const fs=Math.round(clamp(10+5*Math.log10(P/500),11,26)),[a,b]=toS(...pp(T.x+.5,T.y+.5));ctx.font=`${fs}px "IM Fell English",Georgia,serif`;const txt=s>=8?T.n+' · '+fmt(Math.round(P/100)*100):T.n;
+  ctx.lineWidth=4;ctx.strokeStyle='#fffffff0';ctx.strokeText(txt,a,b-fs*.6);ctx.fillStyle='#1c2228';ctx.fillText(txt,a,b-fs*.6)});
+ const km=s>60?1:s>15?5:10,px=km*s;ctx.fillStyle='#fffffff0';ctx.fillRect(12,ch-92,px+16,30);ctx.fillStyle='#1c2228';ctx.fillRect(20,ch-72,px,4);ctx.font='13px "Source Sans 3",sans-serif';ctx.textAlign='left';ctx.fillText(km+' km',20,ch-77)}
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+function resize(){const r=wrap.getBoundingClientRect(),d=devicePixelRatio||1;cw=r.width;ch=r.height;cv.width=cw*d;cv.height=ch*d;ctx.setTransform(d,0,0,d,0,0);req()}
+new ResizeObserver(resize).observe(wrap);
+
+/* ---------- panneau ---------- */
+const $=id=>document.getElementById(id);
+function legend(){const l=st.layer;let h='';
+ if(l==='usage')h=LU.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i style="background:#1b1b1b;border-radius:50%"></i>Filature, forge</span><span><i style="background:#1f5f99;border-radius:50%"></i>Moulin hydraulique</span>';
+ else if(l==='classe')h=CL.slice(1).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('');
+ else h=`<div class="ramp" style="background:linear-gradient(90deg,${RAMPS[l].join(',')})"></div><div class="rampl"><span>${RL[l][0]}</span><span>${RL[l][1]}</span></div>`;
+ if(st.net)h+='<span><i style="background:#7a5a3a"></i>Route</span><span><i style="background:#2a62a0"></i>Canal</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 4px,#fff 4px 8px)"></i>Chemin de fer</span>';
+ $('legend').innerHTML=h}
+function panel(){const t=st.year,Sn=S[t-Y0];let tot=0,urb=0;for(let i=0;i<N;i++){tot+=Sn.ps[i];if(Sn.lu[i]>=8&&Sn.lu[i]<=10)urb+=Sn.ps[i]}
+ const nf=F.filter(f=>f.y<=t&&(!f.close||f.close>t)).length,nm=M.filter(m=>m.y<=t).length;
+ $('stat').textContent=`Région : ${fmt(tot)} habitants, dont ${Math.round(100*urb/tot)} % en ville · ${nf} usines et moulins en activité · ${nm} puits`;
+ $('towns').innerHTML=TOWNS.map(T=>[T.n,T.P(t)]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,p])=>`<div class="town"><span>${n}</span><div><i style="width:${(100*p/345000).toFixed(1)}%"></i></div><span>${fmt(Math.round(p/100)*100)}</span></div>`).join('');
+ $('ev').querySelectorAll('li').forEach(li=>li.classList.toggle('fut',+li.dataset.y>t));
+ $('year').textContent=t;$('slider').value=t}
+$('ev').innerHTML=EV.map((e,k)=>`<li data-y="${e.y}" data-k="${k}"><b>${e.y}</b><span>${e.txt}</span></li>`).join('');
+$('ev').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const E=EV[+li.dataset.k],x=E.i%W,y=E.i/W|0;st.year=E.y;st.vx=wx(x,y);st.vy=wy(y);if(st.s<14)setZoom(20,false);panel();req()});
+function setYear(y){st.year=clamp(y,Y0,Y1);panel();req()}
+$('slider').addEventListener('input',e=>setYear(+e.target.value));
+$('layers').addEventListener('change',e=>{if(e.target.name==='l')st.layer=e.target.value;st.net=$('net').checked;st.est=$('est').checked;legend();req()});
+const fit=()=>Math.min(cw/W,ch/(H*(st.hex?HK:1)))*1.02;
+function setZoom(s,center){st.s=s;if(center){const K=TOWNS[0];st.vx=wx(K.x,K.y);st.vy=wy(K.y)}req()}
+$('zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;
+ if(z==='region'){st.vx=W/2;st.vy=H*(st.hex?HK:1)/2;setZoom(fit(),false)}else setZoom(z==='district'?Math.max(cw,ch)/45:Math.max(cw,ch)/11,true);
+ document.querySelectorAll('#zoom button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=st.hex;st.hex=b.dataset.g==='hex';if(was!==st.hex)st.vy=st.hex?st.vy*HK:st.vy/HK;document.querySelectorAll('#grid button').forEach(x=>x.setAttribute('aria-pressed',x===b));req()});
+let timer=0;
+function play(on){st.play=on;$('play').textContent=on?'❚❚':'▶';$('play').setAttribute('aria-label',on?'Pause':'Lecture');clearInterval(timer);if(on){if(st.year>=Y1)setYear(Y0);timer=setInterval(()=>{if(st.year>=Y1)return play(false);setYear(st.year+1)},+$('speed').value)}}
+$('play').addEventListener('click',()=>play(!st.play));$('speed').addEventListener('change',()=>st.play&&play(true));
+
+/* ---------- navigation et infobulle ---------- */
+const pts=new Map();let moved=0,last=null,pinch=0;
+function cellAt(mx,my){const X=(mx-cw/2)/st.s+st.vx,Y=(my-ch/2)/st.s+st.vy;if(!st.hex){const x=Math.floor(X),y=Math.floor(Y);return x<0||y<0||x>=W||y>=H?-1:y*W+x}
+ const r=Math.floor(Y/HK);let best=-1,bd=9;for(let y=r-1;y<=r+1;y++){if(y<0||y>=H)continue;const c=Math.round(X-.5-(y&1)*.5);for(let x=c-1;x<=c+1;x++){if(x<0||x>=W)continue;const d=(wx(x,y)-X)**2+(wy(y)-Y)**2;if(d<bd){bd=d;best=y*W+x}}}return best}
+const zoomAt=(mx,my,f)=>{const ns=clamp(st.s*f,2,160),X=(mx-cw/2)/st.s+st.vx,Y=(my-ch/2)/st.s+st.vy;st.vx=X-(mx-cw/2)/ns;st.vy=Y-(my-ch/2)/ns;st.s=ns;document.querySelectorAll('#zoom button').forEach(x=>x.setAttribute('aria-pressed',false));req()};
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*.0015))},{passive:false});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();
+ if(pts.has(e.pointerId)){pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,d/pinch);pinch=d;moved=9;return}
+  const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY];st.vx-=dx/st.s;st.vy-=dy/st.s;if(moved>3){tip.style.display='none';document.querySelectorAll('#zoom button').forEach(x=>x.setAttribute('aria-pressed',false))}req();return}
+ if(e.pointerType==='mouse')showTip(e.clientX-r.left,e.clientY-r.top)});
+cv.addEventListener('pointerup',e=>{pts.delete(e.pointerId);pinch=0;cv.classList.remove('drag');if(moved<4){const r=cv.getBoundingClientRect();showTip(e.clientX-r.left,e.clientY-r.top)}});
+cv.addEventListener('pointerleave',()=>{if(!pts.size)tip.style.display='none'});
+function showTip(mx,my){const i=cellAt(mx,my);if(i<0){tip.style.display='none';return}const Sn=S[st.year-Y0],x=i%W,y=i/W|0,l=Sn.lu[i];
+ let h=`<b>${LU[l][0]}</b> <span class="k">· parcelle ${x}, ${y}</span>`;
+ if(water[i]===2)h+=`<br><span class="k">Traversée par une rivière</span>`;if(l>0){h+=`<br><span class="k">Population</span> ${fmt(Sn.ps[i])} hab.`;if(Sn.cl[i]&&Sn.cl[i]!==5)h+=`<br><span class="k">Classe dominante</span> ${CL[Sn.cl[i]][0]}`;
+  h+=`<br><span class="k">Rente foncière</span> ${Sn.re[i]} / 100<br><span class="k">Coût d'accès au marché</span> ${Sn.acc[i].toFixed(1)}`;
+  if(coal[i])h+=`<br><span class="k">Sous-sol</span> charbon`;if(mineY[i]&&mineY[i]<=st.year)h+=`<br><span class="k">Puits</span> ouvert en ${mineY[i]}`;
+  F.filter(f=>f.i===i&&f.y<=st.year).forEach(f=>{h+=`<br>${KIND[f.kind]} ${f.name}, ${f.y}${f.close&&f.close<=st.year?' (fermé en '+f.close+')':''}`})}
+ tip.innerHTML=h;tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=clamp(mx+14,4,cw-tw-4)+'px';tip.style.top=clamp(my+14,4,ch-th-60)+'px'}
+legend();panel();
+requestAnimationFrame(()=>{resize();st.s=fit();st.vx=W/2;st.vy=H*HK/2;req()});
+document.fonts&&document.fonts.ready.then(req);
+}
+</script>
+</body>
+</html>
