@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kettleford, la ville qui pousse champ par champ</title>
+<style>
+:root{--ink:#1f2421;--mut:#5d655f;--line:#dcdbd0;--bg:#f7f6f0;--acc:#1f2421}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+header{padding:14px 24px 10px}
+h1{font:600 27px/1.15 Georgia,"Times New Roman",serif;margin:0}
+header p{margin:4px 0 0;color:var(--mut);max-width:80ch}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0;border-top:1px solid var(--line)}
+#wrap{position:relative;overflow:hidden;background:#7d9455;touch-action:none;cursor:grab}
+#wrap.drag{cursor:grabbing}
+#wrap canvas{position:absolute;left:0;top:0}
+#yr{position:absolute;left:18px;top:10px;font:600 46px/1 Georgia,serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);pointer-events:none}
+.seg{position:absolute;right:12px;top:12px;display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 12px;font:13px system-ui;cursor:pointer;color:var(--ink);border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--acc);color:#fff}
+#modes{top:56px}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.94);border-radius:10px;padding:8px 12px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#bar button{width:40px;height:36px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-size:16px;cursor:pointer}
+#bar input[type=range]{flex:1;accent-color:#1f2421}
+#bar .lab{font:13px system-ui;color:var(--mut);white-space:nowrap}
+#tip{position:absolute;pointer-events:none;background:rgba(255,255,255,.97);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:8px 10px;font-size:13px;max-width:330px;display:none;line-height:1.4}
+#tip b{font-family:Georgia,serif;font-size:14px}
+#tip .h{color:var(--mut);margin-top:4px}
+#tip .h div{padding-left:10px;text-indent:-10px}
+aside{overflow:auto;padding:12px 18px 24px;border-left:1px solid var(--line)}
+aside h2{font:600 19px/1.2 Georgia,serif;margin:16px 0 8px}
+aside h2:first-child{margin-top:4px}
+#stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-variant-numeric:tabular-nums}
+#stats span:nth-child(even){text-align:right;font-weight:600}
+#leg{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:12.5px}
+#leg i{display:inline-block;width:14px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+#leg .ramp{grid-column:1/3;height:12px;border-radius:3px;background:linear-gradient(90deg,#5b2c1a,#a8502c,#d99a3c,#f2dc84,#fdf7d0)}
+#leg .rl{grid-column:1/3;display:flex;justify-content:space-between;color:var(--mut);margin-top:-3px}
+#ev{font-size:13px}
+#ev div{display:grid;grid-template-columns:42px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#ev div:hover{background:#efeee6}
+#ev b{font-variant-numeric:tabular-nums}
+.note{color:var(--mut);font-size:13px}
+ol.proc{padding-left:18px;margin:6px 0;font-size:13.5px}
+ol.proc li{margin-bottom:6px}
+label.ck{display:block;margin:4px 0;cursor:pointer}
+@media (max-width:900px){main{grid-template-columns:1fr;grid-template-rows:70vh auto}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Kettleford, 1750–1850 : la ville pousse champ par champ</h1>
+<p>Maquette du processus. Aucun carreau : la ville naît d’un relief, de chemins, de champs qui ont chacun un propriétaire. Survolez un champ ou une maison pour lire son histoire.</p>
+</header>
+<main>
+<div id="wrap">
+ <canvas id="cv"></canvas><canvas id="dy"></canvas>
+ <div id="yr">1750</div>
+ <div class="seg" id="zoom"><button data-z="ville" class="on">Ville entière</button><button data-z="quartier">Quartier</button><button data-z="maisons">Maisons</button></div>
+ <div class="seg" id="modes"><button data-m="paysage" class="on">Paysage</button><button data-m="owners">Propriétaires</button><button data-m="age">Âge du lotissement</button></div>
+ <div id="bar"><button id="play" aria-label="Lecture">▶</button><input id="year" type="range" min="1750" max="1850" value="1750" step="1"><span class="lab" id="ylab">1750</span></div>
+ <div id="tip"></div>
+</div>
+<aside>
+ <h2>Affichage</h2>
+ <label class="ck"><input type="checkbox" id="anim" checked> Animation : fumées, trains</label>
+ <label class="ck"><input type="checkbox" id="lab" checked> Noms des lieux et des champs</label>
+ <h2>Dans le cadre</h2>
+ <div id="stats"></div>
+ <h2 id="legt">Légende</h2>
+ <div id="leg"></div>
+ <h2>Comment elle pousse</h2>
+ <ol class="proc">
+  <li><b>Relief et chemins.</b> Les chemins sont tracés sur les limites des champs, évitent les pentes et les prés inondables, et passent la rivière au pont ou au gué.</li>
+  <li><b>Des champs et leurs propriétaires.</b> Chaque champ appartient à quelqu’un : le lord d’Ashby Hall, la paroisse, les communaux, une trentaine de petits propriétaires.</li>
+  <li><b>La demande de logements</b> monte avec la population. Chaque année, on lotit le champ le mieux placé dont le propriétaire accepte de vendre : proche du centre et des filatures, desservi, peu pentu.</li>
+  <li><b>Le lotissement se fait dans les limites du champ.</b> Le type dépend du propriétaire et de l’époque : cottages, dos-à-dos, rangées, villas du domaine.</li>
+  <li><b>La ville garde la trace de son passé.</b> Les haies entre deux champs lotis deviennent des rues. Les cours du vieux bourg se densifient. Les communaux sont clos en 1797 et le chemin de fer rase ce qui le gêne.</li>
+ </ol>
+ <p class="note">Ce qui reste factice : la courbe de population et les dates des filatures sont écrites d’avance. Dans le jeu, elles viendront de la simulation économique.</p>
+ <h2>Chronique</h2>
+ <p class="note" style="margin-top:-4px">Cliquer sur une ligne pour s’y rendre.</p>
+ <div id="ev"></div>
+</aside>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+/* ---------- hasard déterministe, bruit ---------- */
+let SEED=1750;
+function rnd(){SEED=SEED+0x6D2B79F5|0;let t=Math.imul(SEED^SEED>>>15,1|SEED);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const R=(a,b)=>a+(b-a)*rnd(),RI=(a,b)=>Math.floor(a+(b-a+1)*rnd()),pick=a=>a[Math.floor(rnd()*a.length)];
+function h2(i,j,s){let h=Math.imul(i|0,374761393)^Math.imul(j|0,668265263)^Math.imul(s|0,982451653);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
+function vn(x,y,s){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=h2(i,j,s),b=h2(i+1,j,s),c=h2(i,j+1,s),d=h2(i+1,j+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,s){let v=0,a=.5,f=1,n=0;for(let i=0;i<4;i++){v+=a*vn(x*f,y*f,s+i*13);n+=a;a*=.5;f*=2.03}return v/n}
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const XW=1200,YH=900;
+const ry=x=>205+85*Math.sin(x/430+.6)+32*Math.sin(x/165+2.1);
+const HT=(x,y)=>{const dv=Math.abs(y-ry(x));return 3+Math.min(dv,700)*.045+34*fbm(x/600+5,y/600+9,3)+(y<-350?(-350-y)*.04:0)};
+/* déformation douce de tout le plan : rien n’est parfaitement droit */
+const W=(x,y)=>[x+17*(vn(x/330,y/330,11)*2-1)+3.2*(vn(x/85,y/85,12)*2-1),y+17*(vn(x/330,y/330,17)*2-1)+3.2*(vn(x/85,y/85,18)*2-1)];
+function invW(x,y){let a=x,b=y;for(let k=0;k<8;k++){const q=W(a,b);a+=x-q[0];b+=y-q[1]}return[a,b]}
+
+/* ---------- géométrie : polygones convexes et demi-plans ---------- */
+function clip(P,nx,ny,c,tag){const o=[],n=P.length;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],dp=nx*p.x+ny*p.y-c,dq=nx*q.x+ny*q.y-c;
+ if(dp<=0){o.push(p);if(dq>0){const k=dp/(dp-dq);o.push({x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k,t:tag})}}
+ else if(dq<=0){const k=dp/(dp-dq);o.push({x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k,t:p.t})}}
+ return o.length>2?o:[]}
+function area(P){let a=0;for(let i=0,n=P.length;i<n;i++){const p=P[i],q=P[(i+1)%n];a+=p.x*q.y-q.x*p.y}return a/2}
+const aabs=P=>P.length?Math.abs(area(P)):0;
+function cen(P){let x=0,y=0,a=0;for(let i=0,n=P.length;i<n;i++){const p=P[i],q=P[(i+1)%n],k=p.x*q.y-q.x*p.y;a+=k;x+=(p.x+q.x)*k;y+=(p.y+q.y)*k}return a?[x/(3*a),y/(3*a)]:[P[0].x,P[0].y]}
+function frame(P,i){const n=P.length,p=P[i],q=P[(i+1)%n],L=Math.hypot(q.x-p.x,q.y-p.y)||1e-9,ux=(q.x-p.x)/L,uy=(q.y-p.y)/L,sg=area(P)>0?1:-1,nx=-uy*sg,ny=ux*sg;return{ux,uy,nx,ny,c:nx*p.x+ny*p.y,s0:ux*p.x+uy*p.y,L,tag:p.t}}
+const dOf=(F,x,y)=>F.nx*x+F.ny*y-F.c,sOf=(F,x,y)=>F.ux*x+F.uy*y;
+const xyOf=(F,s,d)=>[F.ux*s+F.nx*(d+F.c),F.uy*s+F.ny*(d+F.c)];
+function bandD(P,F,a,b,tag){let Q=P;if(Q.length&&b<1e8)Q=clip(Q,F.nx,F.ny,F.c+b,tag);if(Q.length&&a>-1e8)Q=clip(Q,-F.nx,-F.ny,-(F.c+a),tag);return Q}
+function bandS(P,F,a,b,tag){let Q=P;if(Q.length)Q=clip(Q,F.ux,F.uy,b,tag);if(Q.length)Q=clip(Q,-F.ux,-F.uy,-a,tag);return Q}
+function rng(P,f){let a=1e9,b=-1e9;for(const v of P){const k=f(v);if(k<a)a=k;if(k>b)b=k}return[a,b]}
+function inset(P,ds){let Q=P;for(let i=0;i<P.length&&Q.length;i++){if(!ds[i])continue;const F=frame(P,i);Q=clip(Q,-F.nx,-F.ny,-(F.c+ds[i]),P[i].t)}return Q}
+function longest(P){let b=null;for(let i=0;i<P.length;i++){const F=frame(P,i);if(!b||F.L>b.L)b=F}return b}
+function rect(cx,cy,w,d,ux,uy){const nx=-uy,ny=ux,P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>({x:cx+ux*w/2*a+nx*d/2*b,y:cy+uy*w/2*a+ny*d/2*b,t:null}));return{P,F:{ux,uy,nx,ny,c:nx*cx+ny*cy-d/2}}}
+function pip(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>y)!==(b.y>y)&&x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
+function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let k=l?((px-ax)*dx+(py-ay)*dy)/l:0;k=Math.max(0,Math.min(1,k));return Math.hypot(px-ax-dx*k,py-ay-dy*k)}
+function lineD(x,y,L){let m=1e9;for(let i=0;i<L.length-1;i++)m=Math.min(m,segD(x,y,L[i][0],L[i][1],L[i+1][0],L[i+1][1]));return m}
+
+/* ---------- 1. les champs : un pavage irrégulier, plus fin près du bourg ---------- */
+const rr=(x,y)=>44+96*sm(130,1000,Math.hypot(x*.95,y*1.12));
+const SD=[],SG=new Map(),GS=50;
+function sgAdd(i){const[x,y]=SD[i],k=Math.floor(x/GS)+','+Math.floor(y/GS);if(!SG.has(k))SG.set(k,[]);SG.get(k).push(i)}
+function sgNear(x,y,r){const o=[],i0=Math.floor((x-r)/GS),i1=Math.floor((x+r)/GS),j0=Math.floor((y-r)/GS),j1=Math.floor((y+r)/GS);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=SG.get(i+','+j);if(a)for(const k of a){const dx=SD[k][0]-x,dy=SD[k][1]-y;if(dx*dx+dy*dy<r*r)o.push(k)}}return o}
+SD.push([0,0]);sgAdd(0);
+for(let k=0;k<60000;k++){const x=R(-XW+6,XW-6),y=R(-YH+6,YH-6),r=rr(x,y)*R(.82,1.12);if(sgNear(x,y,r).length)continue;SD.push([x,y]);sgAdd(SD.length-1)}
+const BT={k:'b'},ST={k:'s'},ZT={k:'z'},PT={k:'p'},RT={k:'r'},HG={k:'h'};
+const C=SD.map(([sx,sy],i)=>{let P=[{x:-XW,y:-YH,t:BT},{x:XW,y:-YH,t:BT},{x:XW,y:YH,t:BT},{x:-XW,y:YH,t:BT}];
+ const nb=sgNear(sx,sy,400).filter(j=>j!==i).sort((a,b)=>Math.hypot(SD[a][0]-sx,SD[a][1]-sy)-Math.hypot(SD[b][0]-sx,SD[b][1]-sy));
+ for(const j of nb){const[tx,ty]=SD[j];P=clip(P,tx-sx,ty-sy,(tx*tx+ty*ty-sx*sx-sy*sy)/2,{k:'c',nb:j});if(!P.length)break}
+ const[cx,cy]=cen(P);return{id:i,sx,sy,P,cx,cy,A:aabs(P),nb:[],ps:[]}});
+const MKT=0;
+const cellAt=(x,y)=>{let b=0,bd=1e18;for(const k of sgNear(x,y,300)){const d=(SD[k][0]-x)**2+(SD[k][1]-y)**2;if(d<bd){bd=d;b=k}}return b};
+/* graphe des limites : sommets fusionnés, arêtes partagées entre deux champs */
+const VX=[],VG=new Map();
+function vid(x,y){const i=Math.round(x*2),j=Math.round(y*2);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=VG.get((i+a)+','+(j+b));if(l)for(const v of l){if(Math.abs(VX[v][0]-x)<.3&&Math.abs(VX[v][1]-y)<.3)return v}}const v=VX.length;VX.push([x,y]);const k=i+','+j;if(!VG.has(k))VG.set(k,[]);VG.get(k).push(v);return v}
+const K=(a,b)=>a<b?a*8192+b:b*8192+a;
+const EM=new Map();
+C.forEach(c=>{const P=c.P;for(let i=0;i<P.length;i++){vid(P[i].x,P[i].y);const t=P[i].t;if(t.k!=='c')continue;const q=P[(i+1)%P.length],j=t.nb;if(!c.nb.includes(j))c.nb.push(j);if(!C[j].nb.includes(c.id))C[j].nb.push(c.id);const key=K(c.id,j);if(EM.has(key))continue;const va=vid(P[i].x,P[i].y),vb=vid(q.x,q.y);if(va===vb)continue;EM.set(key,{key,c1:c.id,c2:j,a:[P[i].x,P[i].y],b:[q.x,q.y],va,vb,len:Math.hypot(q.x-P[i].x,q.y-P[i].y)})}});
+const ED=[...EM.values()];
+const ADJ=VX.map(()=>[]);ED.forEach(e=>{ADJ[e.va].push(e);ADJ[e.vb].push(e)});
+const crossR=(a,b)=>(a[1]-ry(a[0]))*(b[1]-ry(b[0]))<0;
+C.forEach(c=>{c.meadow=c.P.some(v=>Math.abs(v.y-ry(v.x))<24)||Math.sign(c.sy-ry(c.sx))!==Math.sign(c.cy-ry(c.cx));c.slope=Math.hypot(HT(c.cx+20,c.cy)-HT(c.cx-20,c.cy),HT(c.cx,c.cy+20)-HT(c.cx,c.cy-20))/40});
+ED.forEach(e=>{e.slope=Math.abs(HT(...e.a)-HT(...e.b))/e.len;e.cross=crossR(e.a,e.b);e.nz=h2(e.c1,e.c2,5);if(e.cross)C[e.c1].meadow=C[e.c2].meadow=true});
+const nearestE=(x,y,f)=>{let b=null,bd=1e9;for(const e of ED){if(!f(e))continue;const d=Math.hypot((e.a[0]+e.b[0])/2-x,(e.a[1]+e.b[1])/2-y);if(d<bd){bd=d;b=e}}return b};
+const BRIDGE=nearestE(40,ry(40),e=>e.cross),FORD=nearestE(860,ry(860),e=>e.cross);
+
+/* ---------- 2. les chemins : plus courts chemins sur les limites de champs ---------- */
+function dijk(srcs,cost){const n=VX.length,D=new Float64Array(n).fill(Infinity),PE=new Array(n),hp=[];
+ const push=(v,d)=>{hp.push([d,v]);let i=hp.length-1;while(i>0){const p=(i-1)>>1;if(hp[p][0]<=hp[i][0])break;[hp[p],hp[i]]=[hp[i],hp[p]];i=p}};
+ const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hp.length&&hp[l][0]<hp[m][0])m=l;if(r<hp.length&&hp[r][0]<hp[m][0])m=r;if(m===i)break;[hp[m],hp[i]]=[hp[i],hp[m]];i=m}}return top};
+ for(const s of srcs){D[s]=0;push(s,0)}
+ while(hp.length){const[d,v]=pop();if(d>D[v])continue;for(const e of ADJ[v]){const w=e.va===v?e.vb:e.va,nd=d+cost(e);if(nd<D[w]){D[w]=nd;PE[w]=e;push(w,nd)}}}
+ return{D,PE}}
+function trace(r,v){const o=[];let g=0;while(r.PE[v]&&g++<5000){const e=r.PE[v];o.push(e);v=e.va===v?e.vb:e.va}return o}
+const ecost=e=>e.len*(1+16*e.slope)*(e.cross?(e===BRIDGE?1.2:e===FORD?3.5:600):1)*((C[e.c1].meadow||C[e.c2].meadow)?1.7:1)*(e.road?(e.road==='main'?.4:.55):1)*(.8+.4*e.nz);
+const ROADT=new Map();
+const mktV=C[MKT].P.map(v=>vid(v.x,v.y));
+const bnd=VX.map((v,i)=>i).filter(i=>Math.abs(VX[i][0])>XW-.5||Math.abs(VX[i][1])>YH-.5);
+const DEST=[[-160,-YH,'Haslow'],[820,-YH,'Rawcliffe'],[XW,-170,'Thornley'],[XW,640,'Moorside'],[120,YH,'Brindle'],[-XW,560,'Clayworth'],[-XW,-250,'Ashby']];
+DEST.forEach(([x,y,n])=>{let b=bnd[0],bd=1e9;for(const v of bnd){const d=Math.hypot(VX[v][0]-x,VX[v][1]-y);if(d<bd){bd=d;b=v}}const r=dijk(mktV,ecost);trace(r,b).forEach(e=>{e.road='main';e.rn=n;ROADT.set(e.key,'main')})});
+function addLane(cellId,maxLen=700){const c=C[cellId];if(c.P.some((v,i)=>v.t.k==='c'&&ROADT.has(K(cellId,v.t.nb))))return;const src=[];ED.forEach(e=>{if(e.road){src.push(e.va,e.vb)}});const r=dijk([...new Set(src)],ecost);let bv=-1,bd=Infinity;for(const v of c.P){const id=vid(v.x,v.y);if(r.D[id]<bd){bd=r.D[id];bv=id}}if(bv<0)return;const path=trace(r,bv);if(path.reduce((s,e)=>s+e.len,0)>maxLen)return;path.forEach(e=>{if(!e.road){e.road='lane';ROADT.set(e.key,'lane')}});
+ // le chemin dessert le champ par une de ses limites
+ let be=null;for(let i=0;i<c.P.length;i++){const t=c.P[i].t;if(t.k!=='c')continue;const e=EM.get(K(cellId,t.nb));if(e&&(e.va===bv||e.vb===bv)&&!e.cross){be=e;break}}if(be&&!be.road){be.road='lane';ROADT.set(be.key,'lane')}}
+const RL=[[XW+10,-330],[760,-215],[430,-128],[262,-86]];
+const nearRail=P=>P.some(v=>lineD(v.x,v.y,RL)<10)||lineD(...cen(P),RL)<10;
+
+/* ---------- 3. propriétaires ---------- */
+const O=[];
+function owner(name,kind,color,reluct){O.push({id:O.length,name,kind,color,reluct});return O.length-1}
+const KIND={yeoman:'petit propriétaire',lord:'grand propriétaire',builder:'entrepreneur en bâtiment',mill:'filateur',church:'paroisse',commune:'terres communes',bourg:'marchands du bourg',rail:'compagnie de chemin de fer'};
+const LORD=owner('Lord Ashby','lord','#7a5aa6',0),CHURCH=owner('La paroisse Saint-Michel','church','#d1ad2e',Infinity),COMM=owner('Communaux de Moor End','commune','#c4b77c',Infinity),BOURG=owner('Marchands et artisans du bourg','bourg','#b9785a',60),RAILCO=owner('Compagnie du chemin de fer','rail','#444',Infinity);
+const YN=['J. Ogden','W. Kenyon','T. Hargreaves','R. Wild','J. Barlow','S. Taylor','E. Ashworth','J. Holden','T. Crompton','W. Fielding','R. Pilling','J. Schofield','H. Butterworth','A. Whitworth','J. Lees','T. Mellor','W. Haworth','R. Duckworth','J. Ramsbottom','S. Greenhalgh','J. Tattersall','W. Howarth','E. Collinge','T. Entwistle','J. Heap','R. Scholes','J. Clegg','W. Wolstenholme','T. Brierley','J. Kershaw','M. Sutcliffe','G. Hindle'];
+const YO=YN.map(n=>owner(n,'yeoman',`hsl(${Math.round(R(70,210))},${Math.round(R(22,40))}%,${Math.round(R(50,66))}%)`,rnd()<.16?R(450,900):R(0,240)));
+const BU=['J. Whitehead','R. Bentley','T. Shaw & fils','W. Rigby','G. Lomax','H. Openshaw'].map(n=>owner(n,'builder','#de8a35',0));
+const MO=['Holt & Cie','Ogden frères','Barlow & fils','Kenyon et Lees','Fielding & Cie','Crompton frères','Ashworth & Holt','Whittaker & Cie','Schofield','Clegg & Mellor','Brierley frères','Heap & Cie','Pilling & fils','Tattersall','Greenhalgh & Cie','Duckworth'].map(n=>owner(n,'mill','#9b3a32',Infinity));
+const FN1=['Long','Broad','Far','Near','Little','Great','Upper','Lower','Old','New','Hob','Stony','Sour','Rough','Ox','Calf','Kiln','Cross','Pinfold','Hollin','Thorny','Rushy','Windmill','Clough','Bent','Lime','Barn','Gorsey','Marled','Pighill'],FN2=['Croft','Field','Acre','Close','Flatt','Hey','Butts','Leys','Riddings','Shaw','Piece','Bank'],FN3=['Ing','Holme','Meadow','Ings'];
+const fname=m=>pick(FN1)+' '+pick(m?FN3:FN2);
+const PA=[];const CD=new Float64Array(C.length).fill(9999);
+function newParcel(cell,P,use,o,y0,name){const[cx,cy]=cen(P);const p={id:PA.length,cell,P,use,own:[{y:y0,o}],y0,y1:9999,cx,cy,A:aabs(P),devs:[],devY:9999,hist:[],name,nz:rnd(),farm:null,farmT:null};PA.push(p);C[cell].ps.push(p.id);return p}
+const ownerAt=(p,t)=>{let o=p.own[0].o;for(const e of p.own)if(e.y<=t)o=e.o;return o};
+// affectation
+const asg=new Int32Array(C.length).fill(-1),use=new Array(C.length).fill(null);
+const near=(x,y,n,f)=>C.filter(c=>asg[c.id]<0&&(!f||f(c))).sort((a,b)=>Math.hypot(a.sx-x,a.sy-y)-Math.hypot(b.sx-x,b.sy-y)).slice(0,n);
+asg[MKT]=BOURG;use[MKT]='place';
+const CHC=C[MKT].nb.slice().sort((a,b)=>Math.hypot(C[a].cx-5,C[a].cy+80)-Math.hypot(C[b].cx-5,C[b].cy+80))[0];asg[CHC]=CHURCH;use[CHC]='church';
+const HALL=cellAt(-640,-470);asg[HALL]=LORD;use[HALL]='park';
+near(-640,-470,5).forEach(c=>{asg[c.id]=LORD;use[c.id]=c.meadow?'meadow':'park'});
+near(-560,-420,56,c=>Math.hypot(c.cx,c.cy)>330).forEach(c=>{asg[c.id]=LORD});
+near(160,-300,3,c=>Math.hypot(c.cx,c.cy)>230&&!c.meadow).forEach(c=>{asg[c.id]=CHURCH;use[c.id]='pasture'});
+const MOOR=near(700,430,2,c=>!c.meadow&&c.cy>ry(c.cx)+40);MOOR.forEach(c=>{asg[c.id]=YO[3]});
+near(640,600,22,c=>!c.meadow&&c.cy>ry(c.cx)+60).forEach(c=>{asg[c.id]=COMM;use[c.id]='heath'});
+C.forEach(c=>{if(asg[c.id]<0&&Math.hypot(c.cx,c.cy)<300)asg[c.id]=BOURG});
+{const order=C.map(c=>c.id).sort(()=>rnd()-.5);let yi=0;for(const s of order){if(asg[s]>=0)continue;const o=YO[yi++%YO.length],sz=RI(2,6),q=[s];asg[s]=o;let n=1;while(q.length&&n<sz){const c=q.shift();for(const j of C[c].nb)if(asg[j]<0&&n<sz){asg[j]=o;q.push(j);n++}}}}
+/* les grands blocs de la campagne sont découpés en champs allongés, orientés selon un champ de directions lent */
+const splitCell=c=>{const d=Math.hypot(c.cx,c.cy);if(use[c.id]||c.meadow||d<240||c.A<7000)return[c.P];const th=(vn(c.cx/520,c.cy/520,31)*2-1)*2.4+(vn(c.cx/150,c.cy/150,33)-.5)*.5,F={nx:Math.cos(th),ny:Math.sin(th),c:0},[d0,d1]=rng(c.P,v=>dOf(F,v.x,v.y)),k=Math.max(1,Math.min(5,Math.round((d1-d0)/R(42,75))));if(k<2)return[c.P];
+ const cuts=[];for(let i=1;i<k;i++)cuts.push(d0+(d1-d0)*(i+R(-.25,.25))/k);let lo=-1e9;const out=[];for(let i=0;i<=cuts.length;i++){const hi=i<cuts.length?cuts[i]:1e9,Q=bandD(c.P,F,lo,hi,HG);lo=hi;if(Q.length&&aabs(Q)>300)out.push(Q)}return out.length?out:[c.P]};
+C.forEach(c=>splitCell(c).forEach((Q,qi)=>{const u=use[c.id]||(c.meadow?'meadow':rnd()<.58?'arable':'pasture');const p=newParcel(c.id,Q,u,asg[c.id],1700,c.id===MKT?'Place du marché':c.id===CHC?'Cimetière Saint-Michel':fname(u==='meadow'));
+ const ow=O[asg[c.id]];p.hist.push({y:1700,t:`avant 1750 : ${u==='heath'?'lande commune où l’on mène les bêtes':u==='meadow'?'pré de fauche au bord de la Wend':u==='park'?'parc d’Ashby Hall':u==='place'?'place du marché':u==='church'?'église et cimetière':'terre '+(ow.kind==='lord'?'louée à un fermier du domaine Ashby':ow.kind==='bourg'?'d’un marchand du bourg':ow.kind==='church'?'de la paroisse (glèbe)':'de '+ow.name)}`});
+ if(['place','church','park','meadow'].includes(u))p.noDev=true}));
+const STC=cellAt(262,-86);PA.filter(p=>p.cell===STC).forEach(p=>p.reserved=1834);
+
+/* ---------- 4. les formes de lotissement ---------- */
+const OB=[],TR=[],LB=[],EV=[];let HC=0;const ADDAT=new Float64Array(1900);
+function addO(o){o.id=OB.length;if(o.y1===undefined)o.y1=9999;OB.push(o);return o}
+function bld(rec,poly,F,ridge,o){const b=addO(Object.assign({k:'b',poly,F,ridge,roof:'gable',cnt:0},o));rec.objs.push(b.id);return b}
+function gnd(rec,poly,col,y0,y1){if(!poly||!poly.length)return null;const g=addO({k:'g',poly,col,y0,y1});rec.objs.push(g.id);return g}
+function tree(x,y,r,y0,y1,rec){const t={x,y,r,y0,y1:y1===undefined?9999:y1,c:rnd()};TR.push(t);if(rec)rec.trees.push(t);return t}
+function edgeInfo(p,tg,t){if(!tg)return{front:false,inset:0};
+ if(tg.k==='s')return{front:true,inset:0,kind:'street'};
+ if(tg.k==='c'){const rt=ROADT.get(K(p.cell,tg.nb));if(rt)return{front:true,inset:rt==='main'?5:3.2,kind:rt};
+  if(tg.nb===MKT)return{front:true,inset:1,kind:'place'};
+  if(CD[tg.nb]<=t)return{front:true,inset:3.2,kind:'street'};
+  return{front:false,inset:3}}
+ if(tg.k==='h')return{front:false,inset:3};
+ return{front:false,inset:0}}
+const access=(p,t)=>p.P.some(v=>edgeInfo(p,v.t,t).front);
+function zones(B,p,t){const fr=[];for(let i=0;i<B.length;i++){const ei=edgeInfo(p,B[i].t,t);if(!ei.front)continue;const F=frame(B,i);if(F.L<3)continue;F.kind=ei.kind;fr.push(F)}
+ return fr.map(F=>{let z=B;for(const G of fr)if(G!==F&&z.length)z=clip(z,F.nx-G.nx,F.ny-G.ny,F.c-G.c,ZT);return{z,F}}).filter(o=>o.z.length>2&&aabs(o.z)>8)}
+function rowPlots(z,F,w){const[a,b]=rng(z,v=>sOf(F,v.x,v.y)),n=Math.max(1,Math.round((b-a)/w)),ww=(b-a)/n,o=[];
+ for(let k=0;k<n;k++){const pl=bandS(z,F,a+k*ww,a+(k+1)*ww,PT);if(pl.length&&aabs(pl)>4&&rng(pl,v=>dOf(F,v.x,v.y))[0]<1.2)o.push({pl,a:a+k*ww,b:a+(k+1)*ww})}return o}
+function blocks(base,P,sw,cross){const F=longest(base),[dmin,dmax]=rng(base,v=>dOf(F,v.x,v.y)),span=dmax-dmin,nb=Math.round(span/P);let out=[];
+ if(nb<1)out=[base];else{const Pp=span/nb;let lo=-1e9;for(let k=0;k<nb;k++){const sd=dmin+(k+.5)*Pp;out.push(bandD(base,F,lo,sd-sw/2,ST));lo=sd+sw/2}out.push(bandD(base,F,lo,1e9,ST))}
+ const o2=[];for(const b of out){if(!b.length)continue;const[s0,s1]=rng(b,v=>sOf(F,v.x,v.y)),n=Math.round((s1-s0)/cross);if(n<2){o2.push(b);continue}const st=(s1-s0)/n;let lo=-1e9;for(let k=1;k<n;k++){const sc=s0+k*st;o2.push(bandS(b,F,lo,sc-sw/2,ST));lo=sc+sw/2}o2.push(bandS(b,F,lo,1e9,ST))}
+ return o2.filter(b=>b.length&&aabs(b)>30)}
+const TY={
+ place:{nm:'Place du marché',ground:'#b9ae95'},
+ church:{nm:'Église',ground:'#7d9a58'},
+ burgage:{nm:'lanières du vieux bourg',ground:'#a49a82'},
+ cottages:{nm:'cottages de tisserands',ground:'#a49b80'},
+ dos:{nm:'maisons dos-à-dos',P:17.5,sw:6,w:4.6,hd:5.6,yd:0,set:0,h:7,cross:150,ground:'#b3a88b',mat:t=>t<1818?'tuile':'ardoise'},
+ etroites:{nm:'rangées serrées avec cours',P:33,sw:6,w:4.8,hd:7.5,yd:5,set:0,h:8,cross:150,ground:'#b3a88b',mat:t=>t<1815?'tuile':'ardoise'},
+ rangees:{nm:'rangées ouvrières',P:41,sw:8,w:5.2,hd:8.5,yd:7,set:.6,h:8.5,cross:170,ground:'#b5ab8f',mat:()=>'ardoise'},
+ larges:{nm:'rangées du domaine Ashby',P:50,sw:10,w:6,hd:9,yd:9.5,set:2.6,h:9,cross:200,ground:'#b1a88f',mat:()=>'ardoise'},
+ villas:{nm:'villas du domaine Ashby',ground:'#aea58b'},
+ filature:{nm:'filature',ground:'#8f8a7c'},
+ gare:{nm:'gare',ground:'#8f897b'},
+};
+function devRows(p,t,base,rec,T){const B=blocks(base,T.P,T.sw,T.cross),rate=B.length>5?.75:.45,mat=T.mat(t),by=O[rec.owner].name;
+ B.forEach((blk,bi)=>{const yb=t+Math.min(7,Math.floor(bi*rate*R(.6,1.4)));gnd(rec,blk,T.yd>0?'#8a8371':'#857d6b',yb);
+  for(const{z,F}of zones(blk,p,t))for(const pl of rowPlots(z,F,T.w)){
+   const hs=bandD(pl.pl,F,T.set,T.set+T.hd,PT);if(!hs.length||aabs(hs)<.42*T.w*T.hd)continue;if(t>=1834&&nearRail(hs))continue;
+   const y0=yb+(rnd()<.12?1:0);
+   if(T.set>1)gnd(rec,bandD(pl.pl,F,-1,T.set,PT),'#7f9b55',y0);
+   if(T.yd>0)gnd(rec,bandD(pl.pl,F,T.set+T.hd,T.set+T.hd+T.yd,PT),'#8e8775',y0);
+   bld(rec,hs,F,T.set+T.hd/2,{h:T.h,mat,y0,name:T.nm[0].toUpperCase()+T.nm.slice(1,-1).replace(/s(?= |$)/g,''),by,p:p.id,chim:xyOf(F,pl.a,T.set+T.hd/2),cnt:1});rec.houses++}})}
+function devCott(p,t,base,rec){const old=t<1750,B=aabs(base)>11000?blocks(base,70,5,1e9):[base],by=O[rec.owner].name;
+ for(const blk of B)for(const{z,F}of zones(blk,p,t)){const[a,b]=rng(z,v=>sOf(F,v.x,v.y));let s=a+R(0,4);
+  while(s<b-5){const w=R(old?7:8,old?12:13),gap=old?R(0,2.5):R(1.5,9),set=R(.5,old?2:5),gd=R(14,34),y0=old?1700:t+RI(0,2);
+   const hs=bandD(bandS(z,F,s,s+w,PT),F,set,set+7,PT);
+   if(hs.length&&aabs(hs)>.6*w*7&&!(t>=1834&&nearRail(hs))){const pl=bandS(z,F,s-gap/2,s+w+gap/2,PT);gnd(rec,bandD(pl,F,set+7,set+7+gd,PT),'#7b9850',y0);
+    const mat=t<1770?(rnd()<.6?'chaume':'tuile'):t<1800?(rnd()<.25?'chaume':'tuile'):'tuile';
+    bld(rec,hs,F,set+3.5,{h:6,mat,y0,name:old?'Cottage':'Cottage de tisserand',by,p:p.id,chim:xyOf(F,s+w/2,set+3.5),cnt:1});rec.houses++;
+    if(rnd()<.3){const[x,y]=xyOf(F,s+R(1,w),set+7+R(6,gd-3));tree(x,y,R(2.5,4.5),y0+3,undefined,rec)}}
+   s+=w+gap}}}
+function devBurg(p,t,base,rec){for(const{z,F}of zones(base,p,t)){if(F.kind==='lane')continue;const[a,b]=rng(z,v=>sOf(F,v.x,v.y));let s=a;
+  while(s<b-4){const w=R(6,11),s0=s;s+=w;const pl=bandS(z,F,s0,s0+w,PT);if(!pl.length||rng(pl,v=>dOf(F,v.x,v.y))[0]>1.2)continue;
+   const hd=R(9,13),hs=bandD(pl,F,0,hd,PT);if(!hs.length||aabs(hs)<.5*w*hd)continue;
+   gnd(rec,bandD(pl,F,hd,1e9,PT),'#7e9a52',1700);
+   const h0=bld(rec,hs,F,hd/2,{h:8,mat:rnd()<.3?'chaume':'tuile',y0:1700,name:'Maison du vieux bourg',by:'artisan ou marchand',p:p.id,chim:xyOf(F,s0,hd/2),cnt:1});rec.houses++;
+   if((F.kind==='main'||F.kind==='place')&&rnd()<.45){const yr=RI(1790,1846);h0.y1=yr;bld(rec,hs,F,hd/2,{h:12,mat:'ardoise',y0:yr,name:'Boutique et logements',by:'reconstruite sur la même parcelle',p:p.id,chim:xyOf(F,s0,hd/2),cnt:2});ADDAT[yr]+=1}
+   if(rnd()<.25){const[x,y]=xyOf(F,s0+w/2,hd+R(10,30));if(pip(pl,x,y))tree(x,y,R(2.5,4),1700,RI(1780,1830),rec)}
+   const sc=rnd()<.5,ss=bandS(pl,F,s0+(sc?1.6:0),s0+w-(sc?0:1.6),PT);let dd=hd+R(1.5,3),last=1760;
+   for(let g=0;g<8;g++){const dep=R(4.5,6.5),cb=bandD(ss,F,dd,dd+dep,PT);if(!cb.length||aabs(cb)<.6*(w-1.6)*dep)break;
+    const yr=Math.min(1849,Math.max(last,RI(1762,1849)));last=yr;
+    if(rnd()<.72){bld(rec,cb,F,dd+dep/2,{h:6.5,mat:yr<1815?'tuile':'ardoise',y0:yr,name:'Maison de cour',by:'bâtie au fond d’une parcelle du bourg',p:p.id,cnt:1});ADDAT[yr]+=1}
+    dd+=dep+R(1,4);if(dd>65)break}}}}
+function devVilla(p,t,base,rec){const B=blocks(base,96,10,260),by=O[rec.owner].name;
+ B.forEach((blk,bi)=>{for(const{z,F}of zones(blk,p,t))for(const pl of rowPlots(z,F,R(30,40))){
+  const y0=t+Math.min(9,bi+RI(0,3)),mid=(pl.a+pl.b)/2,hw=R(6,8.5),set=R(8,14),hd=R(10,13);
+  const hs=bandD(bandS(pl.pl,F,mid-hw,mid+hw,PT),F,set,set+hd,PT);if(!hs.length||aabs(hs)<.8*2*hw*hd||(t>=1834&&nearRail(hs)))continue;
+  gnd(rec,pl.pl,'#7d9b55',y0);
+  bld(rec,hs,F,set+hd/2,{roof:'hip',h:11,mat:'ardoise',y0,name:'Villa',by,p:p.id,cnt:1});rec.houses++;
+  for(let k=RI(2,5);k>0;k--){const[x,y]=xyOf(F,R(pl.a+3,pl.b-3),R(set+hd+4,set+hd+32));if(pip(pl.pl,x,y))tree(x,y,R(3,6),y0+RI(0,6),undefined,rec)}}})}
+const MILLS=[];
+function devMill(p,t,base,rec,T,o){const c=C[p.cell];let B=base;
+ if(c.meadow){const x0=p.cx,k=(ry(x0+1)-ry(x0-1))/2,l=Math.hypot(k,1),nx=-k/l,ny=1/l,c0=nx*x0+ny*ry(x0);const A=clip(base,nx,ny,c0-16,RT),Bq=clip(base,-nx,-ny,-(c0+16),RT);B=aabs(A)>aabs(Bq)?A:Bq;if(!B.length)return}
+ let F=null;for(let i=0;i<B.length;i++){if(B[i].t===RT){F=frame(B,i);break}}if(!F)F=longest(B);
+ const by=O[rec.owner].name,L=Math.min(F.L*.82,t<1815?R(50,72):R(68,98)),D=t<1815?R(14,17):R(17,22),smd=F.s0+F.L/2;
+ gnd(rec,B,'#8f8a7c',t);
+ if(rnd()<.75){const lodge=bandD(bandS(B,F,smd-L*.35,smd+L*.3,PT),F,4+D+8,4+D+8+R(12,20),PT);if(lodge.length&&aabs(lodge)>200)gnd(rec,lodge,'#5f8494',t+1)}
+ const mb=bandD(bandS(B,F,smd-L/2,smd+L/2,PT),F,4,4+D,PT);if(!mb.length)return;
+ const nm=o.name;bld(rec,mb,F,4+D/2,{h:t<1815?14:18,mat:'ardoise2',y0:t,name:nm,by,info:`Filature de coton, ${t<1815?4:5} étages, machine à vapeur`,p:p.id,cnt:0});
+ const eh=bandD(bandS(B,F,smd+L/2,smd+L/2+11,PT),F,4,15,PT);if(eh.length)bld(rec,eh,F,9.5,{h:9,mat:'ardoise2',y0:t,name:'Salle des machines',by,p:p.id,cnt:0});
+ if(rnd()<.6){const wh=bandD(bandS(B,F,smd-L/2,smd-L/2+R(22,32),PT),F,4+D+3,4+D+3+R(10,13),PT);if(wh.length&&aabs(wh)>150)bld(rec,wh,F,4+D+3+6,{h:10,mat:'ardoise2',y0:t+RI(3,12),name:'Entrepôt de coton',by,p:p.id,cnt:0})}
+ const[chx,chy]=xyOf(F,smd+L/2+5.5,19);const ch=addO({k:'ch',x:chx,y:chy,r:2.3,h:42,y0:t,poly:null});rec.objs.push(ch.id);
+ const cp=xyOf(F,smd+L/2+15,9);gnd(rec,rect(cp[0],cp[1],7,5,F.ux,F.uy).P,'#2f2c29',t+1);
+ MILLS.push({x:chx,y:chy,y0:t,ch,name:nm});LB.push({x:p.cx,y:p.cy+2,txt:nm,y0:t,y1:9999,min:.55,cls:'m'})}
+function devChurch(p,t,base,rec,T,o){gnd(rec,base,'#7d9a58',t);const[cx,cy]=cen(base),{P,F}=rect(cx+4,cy,o.old?32:30,o.old?12:11,1,0),tw=rect(cx+4-(o.old?20:19),cy,8,8,1,0);
+ bld(rec,P,F,(o.old?12:11)/2,{h:15,mat:'pierre',y0:t,name:o.name,by:o.by,info:o.info,p:p.id,cnt:0});bld(rec,tw.P,tw.F,4,{roof:'hip',h:28,mat:'pierre',y0:t,name:o.name+' (clocher)',by:o.by,p:p.id,cnt:0});
+ for(let k=0;k<9;k++){const x=cx+R(-40,40),y=cy+R(-35,35);if(pip(base,x,y)&&Math.abs(y-cy)>9)tree(x,y,R(2.5,4),t+(o.old?0:4),undefined,rec)}
+ LB.push({x:cx,y:cy-16,txt:o.name.replace(/^Église /,''),y0:t,y1:9999,min:.4,cls:'c'})}
+function devPlace(p,t,base,rec){const[cx,cy]=cen(base),F0=longest(base),{P,F}=rect(cx,cy,24,11,F0.ux,F0.uy);
+ bld(rec,P,F,5.5,{h:9,mat:'tuile',y0:1700,name:'Halle du marché',by:'la corporation du bourg',info:'Halle à colonnes, marché le jeudi',p:p.id,cnt:0});
+ LB.push({x:cx,y:cy+22,txt:'Place du marché',y0:1700,y1:9999,min:.35,cls:'c'})}
+function devGare(p,t,base,rec){gnd(rec,base,'#8f897b',t);const a=RL[RL.length-2],b=RL[RL.length-1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;
+ const s=rect(b[0]+ux*14-uy*16,b[1]+uy*14+ux*16,46,13,ux,uy);bld(rec,s.P,s.F,6.5,{h:10,mat:'pierre',y0:t,name:'Gare de Kettleford',by:'Compagnie du chemin de fer',info:'Terminus provisoire de la ligne de Thornley',p:p.id,cnt:0});
+ const g=rect(b[0]-ux*10+uy*20,b[1]-uy*10-ux*20,52,18,ux,uy);bld(rec,g.P,g.F,9,{h:9,mat:'ardoise2',y0:t,name:'Halle aux marchandises',by:'Compagnie du chemin de fer',p:p.id,cnt:0});
+ LB.push({x:b[0]+20,y:b[1]+40,txt:'Gare',y0:t,y1:9999,min:.4,cls:'c'})}
+const DEV={burgage:devBurg,cottages:devCott,dos:devRows,etroites:devRows,rangees:devRows,larges:devRows,villas:devVilla,filature:devMill,church:devChurch,place:devPlace,gare:devGare};
+function develop(p,t,type,o={}){const T=TY[type];
+ const base=type==='place'?p.P:inset(p.P,p.P.map(v=>edgeInfo(p,v.t,t).inset));
+ if(!base.length||aabs(base)<30)return null;
+ const rec={y:t,type,objs:[],trees:[],houses:0,owner:o.owner??ownerAt(p,t)};p.devs.push(rec);
+ if(p.devY>t)p.devY=t;if(CD[p.cell]>t)CD[p.cell]=t;
+ if(p.farm){p.farm.forEach(id=>{if(OB[id].y1>t)OB[id].y1=t});p.farmT.forEach(tr=>{if(tr.y1>t)tr.y1=t});p.farm=null}
+ DEV[type](p,t,base,rec,T,o);HC+=rec.houses;return rec}
+function demolish(rec,t){let n=0;rec.objs.forEach(id=>{const o=OB[id];if(o.y1>t){if(o.y0<t){o.y1=t;if(o.k==='b')n+=o.cnt}else{o.y1=o.y0}}});rec.trees.forEach(tr=>{if(tr.y1>t)tr.y1=t});rec.gone=t;return n}
+const curDev=(p,t)=>{let d=null;for(const r of p.devs)if(r.y<=t&&!(r.gone<=t))d=r;return d};
+function ferme(p){const B=inset(p.P,p.P.map(v=>edgeInfo(p,v.t,1700).inset));let F=null;for(let i=0;i<B.length;i++){const e=edgeInfo(p,B[i].t,1700);if(e.front){const f=frame(B,i);if(!F||f.L>F.L)F=f}}if(!F)return;
+ const m=F.s0+F.L/2,rec={objs:[],trees:[]},mat=rnd()<.5?'chaume':'tuile',nm=O[ownerAt(p,1700)];
+ gnd(rec,bandD(bandS(B,F,m-16,m+30,PT),F,2,32,PT),'#a0957b',1700);
+ const h=bandD(bandS(B,F,m-12,m+2,PT),F,6,14,PT),g=bandD(bandS(B,F,m+6,m+28,PT),F,5,14,PT),e=bandD(bandS(B,F,m-12,m-4,PT),F,18,30,PT);
+ if(h.length)bld(rec,h,F,10,{h:7,mat,y0:1700,name:'Ferme',by:nm.kind==='lord'?'fermier du domaine Ashby':nm.name,p:p.id,cnt:0});
+ if(g.length)bld(rec,g,F,9.5,{h:8,mat,y0:1700,name:'Grange',by:'',p:p.id,cnt:0});
+ if(e.length)bld(rec,e,F,0,{h:5,mat:'tuile',y0:1700,name:'Étable',by:'',p:p.id,cnt:0,ridge:(rng(e,v=>dOf(F,v.x,v.y))[0]+rng(e,v=>dOf(F,v.x,v.y))[1])/2});
+ for(let k=0;k<4;k++){const[x,y]=xyOf(F,m+R(-25,32),R(26,46));tree(x,y,R(3,5.5),1700,undefined,rec)}
+ p.farm=rec.objs;p.farmT=rec.trees;p.hist.push({y:1700,t:'avant 1750 : une ferme y est installée'})}
+
+/* ---------- 5. l’état de 1750 ---------- */
+const POP=t=>5500+52000/(1+Math.exp(-(t-1818)/13));
+PA.forEach(p=>{if(p.use==='place')develop(p,1700,'place')});
+develop(PA.find(p=>p.cell===CHC),1700,'church',{old:1,name:'Église Saint-Michel',by:'paroisse',info:'Église médiévale, clocher du XVe siècle'});
+PA.forEach(p=>{if(p.noDev||p.devY<9999||p.reserved)return;const d=Math.hypot(p.cx,p.cy);if(d<255&&p.P.some(v=>{const e=edgeInfo(p,v.t,1700);return e.kind==='main'||e.kind==='place'})){const r=develop(p,1700,'burgage');if(r)p.hist.push({y:1700,t:'avant 1750 : découpée en lanières sur la rue, maisons d’artisans et de marchands'})}});
+PA.forEach(p=>{if(p.noDev||p.devY<9999||p.reserved)return;const d=Math.hypot(p.cx,p.cy);if(d>=200&&d<520&&rnd()<.5&&p.P.some(v=>edgeInfo(p,v.t,1700).kind==='main')){const r=develop(p,1700,'cottages');if(r)p.hist.push({y:1700,t:`avant 1750 : ${r.houses} cottages de tisserands le long de la route`})}});
+MOOR.forEach(c=>{const p=PA[c.ps[0]];if(p.devY===9999){addLane(c.id,900);const r=develop(p,1700,'cottages');if(r)p.hist.push({y:1700,t:'avant 1750 : le hameau de Moor End'})}});
+{const fs=[];for(const p of PA.slice().sort(()=>rnd()-.5)){if(fs.length>=16)break;if(p.noDev||p.devY<9999||p.reserved||C[p.cell].meadow||p.use==='heath')continue;if(Math.hypot(p.cx,p.cy)<480||p.A<5000)continue;if(fs.some(q=>Math.hypot(q.cx-p.cx,q.cy-p.cy)<270))continue;fs.push(p)}
+ fs.forEach(p=>{addLane(p.cell);ferme(p)})}
+addLane(HALL,900);
+{const p=PA.find(q=>q.cell===HALL),[cx,cy]=cen(p.P),h=rect(cx,cy,42,18,1,0),w1=rect(cx-26,cy+8,12,22,1,0),w2=rect(cx+26,cy+8,12,22,1,0),rec={objs:[],trees:[]};
+ [h,w1,w2].forEach((r,i)=>bld(rec,r.P,r.F,i?11:9,{roof:'hip',h:i?10:14,mat:'pierre',y0:1700,name:'Ashby Hall',by:'Lord Ashby',info:'Demeure du principal propriétaire foncier',p:p.id,cnt:0}));
+ LB.push({x:cx,y:cy-30,txt:'Ashby Hall',y0:1700,y1:9999,min:.3,cls:'c'})}
+PA.forEach(p=>{if(p.use!=='park')return;const n=p.A/700;for(let k=0;k<n;k++){const a=R(0,6.283),r=Math.sqrt(rnd())*Math.sqrt(p.A)*.55,x=p.cx+Math.cos(a)*r,y=p.cy+Math.sin(a)*r;if(pip(p.P,x,y)&&rnd()<.6)tree(x,y,R(4,7.5),1700)}});
+const H0=HC;
+EV.push({y:1750,t:`Kettleford, bourg de marché : ${H0} maisons, la plupart le long des routes`,x:0,y:0});
+
+/* ---------- 6. la simulation : chaque année, qui lotit quoi ---------- */
+const MILLY=[1786,1792,1797,1801,1805,1809,1813,1817,1821,1824,1828,1831,1835,1839,1843,1847];
+const target=t=>H0+(POP(t)-POP(1750))/5.4;
+const devNb=(c,t)=>{let n=0;for(const j of c.nb)if(CD[j]<=t)n++;return n};
+function score(p,t){const c=C[p.cell];let s=Math.hypot(p.cx*1.08,p.cy)*(1+3*c.slope)-48*devNb(c,t);
+ for(const m of MILLS)if(m.y0<=t)s-=190*Math.exp(-Math.hypot(p.cx-m.x,p.cy-m.y)/230);
+ if(t>=1838)s-=110*Math.exp(-Math.hypot(p.cx-262,p.cy+86)/260);
+ return s+p.nz*110}
+function best(t){let bp=null,bs=Infinity;for(const p of PA){if(p.y0>t||p.y1<=t||p.devY<9999||p.noDev||(p.reserved&&t>=p.reserved-30))continue;
+ const ow=O[ownerAt(p,t)],rel=ow.kind==='lord'?(t<1812?Infinity:80):ow.reluct;if(rel===Infinity)continue;if(!access(p,t))continue;const s=score(p,t)+rel;if(s<bs){bs=s;bp=p}}return bp}
+const millNear=(p,t,d)=>MILLS.some(m=>m.y0<=t&&Math.hypot(m.x-p.cx,m.y-p.cy)<d);
+function autoDev(p,t){const o0=ownerAt(p,t),ow=O[o0];let type;
+ if(ow.kind==='lord')type=(p.cx<-100&&p.cy<60&&!millNear(p,t,450))?'villas':'larges';
+ else type=t<1784?'cottages':t<1826?(rnd()<.5?'dos':'etroites'):(rnd()<.28?'dos':'rangees');
+ let o=o0;if(ow.kind!=='lord'&&type!=='cottages'&&rnd()<.55){o=pick(BU);p.own.push({y:t,o});p.hist.push({y:t,t:`${t} : ${ow.name} vend le champ à ${O[o].name}, entrepreneur`})}
+ const r=develop(p,t,type,{owner:o});if(!r){p.noDev=true;return}
+ const nst=type==='cottages'?'':'';p.hist.push({y:t,t:`${t} : loti par ${O[o].name}, ${r.houses} ${TY[type].nm}`});
+ if(r.houses>=30||ow.kind==='lord')EV.push({y:t,t:`${O[o].name} lotit ${p.name} : ${r.houses} ${TY[type].nm}`,x:p.cx,y:p.cy})}
+let mi=0;
+function newMill(t){let bp=null,bs=Infinity;for(const p of PA){if(p.y0>t||p.y1<=t||p.devY<9999||p.reserved||['place','church','park'].includes(p.use))continue;const ow=O[ownerAt(p,t)];if(ow.kind==='commune'||ow.kind==='church')continue;
+  const rd=Math.abs(p.cy-ry(p.cx)),c=C[p.cell];if(!(t<1815?(c.meadow||rd<70):(rd<300||(t>=1838&&lineD(p.cx,p.cy,RL)<220))))continue;if(!access(p,t))continue;
+  let s=Math.hypot(p.cx,p.cy)*.8+(millNear(p,t,170)?600:0)+p.nz*220+(c.meadow?-60:0)+(ow.kind==='lord'?250:0);if(s<bs){bs=s;bp=p}}
+ if(!bp)return;const o=MO[mi%MO.length],sel=O[ownerAt(bp,t)];mi++;bp.own.push({y:t,o});bp.noDev=false;
+ const nm=`Filature ${bp.name.split(' ')[0]} (${O[o].name})`;const r=develop(bp,t,'filature',{owner:o,name:nm});
+ bp.hist.push({y:t,t:`${t} : ${O[o].name} achète le champ à ${sel.name} et y bâtit une filature`});
+ EV.push({y:t,t:`${O[o].name} achète ${bp.name} à ${sel.name} et y bâtit une filature`,x:bp.cx,y:bp.cy});bp.noDev=true}
+function newChurch(t,name){let sx=0,sy=0,n=0;for(const o of OB)if(o.k==='b'&&o.cnt&&o.y0>1795&&o.y0<=t&&o.y1>t){const[x,y]=cen(o.poly);sx+=x;sy+=y;n++}if(!n)return;sx/=n;sy/=n;
+ let bp=null,bd=1e9;for(const p of PA){if(p.y0>t||p.y1<=t||p.devY<9999||p.noDev||p.reserved||!access(p,t))continue;const d=Math.hypot(p.cx-sx,p.cy-sy);if(d<bd){bd=d;bp=p}}if(!bp)return;
+ const sel=O[ownerAt(bp,t)];bp.own.push({y:t,o:CHURCH});develop(bp,t,'church',{owner:CHURCH,name,by:'souscription des fidèles',info:`Église bâtie en ${t} pour les nouveaux quartiers`});bp.noDev=true;
+ bp.hist.push({y:t,t:`${t} : acheté à ${sel.name} pour y bâtir l’${name}`});EV.push({y:t,t:`L’${name} est bâtie au milieu des nouveaux quartiers`,x:bp.cx,y:bp.cy})}
+function enclose(t){let n=0;for(const p of PA.filter(q=>q.use==='heath'&&q.y1>t)){p.y1=t;const F=longest(p.P),[d0,d1]=rng(p.P,v=>dOf(F,v.x,v.y)),k=d1-d0>110?3:2;let lo=-1e9;
+  for(let i=1;i<=k;i++){const hi=i===k?1e9:d0+(d1-d0)*i/k+R(-8,8),Q=bandD(p.P,F,lo,hi,HG);lo=hi;if(!Q.length||aabs(Q)<400)continue;const o=rnd()<.35?LORD:pick(YO),q=newParcel(p.cell,Q,rnd()<.6?'arable':'pasture',o,t,fname(false));
+   q.hist.push({y:1700,t:'avant 1750 : lande commune de Moor End'},{y:t,t:`${t} : enclosure des communaux, attribué à ${O[o].name}`});n++}}
+ EV.push({y:t,t:`Enclosure des communaux de Moor End : la lande est découpée en ${n} champs clos de haies droites`,x:640,y:600})}
+function rebuilds(t){for(const p of PA){const d=curDev(p,t);if(!d||d.type!=='cottages'||d.y>=1790||d.y>t-30||rnd()>.03)continue;
+ const n=demolish(d,t);HC-=n;const type=t<1826?'etroites':'rangees',o=pick(BU);p.own.push({y:t,o});const r=develop(p,t,type,{owner:o});
+ const txt=`${t} : les cottages sont rasés ; ${O[o].name} y bâtit ${r?r.houses:0} ${TY[type].nm}`;p.hist.push({y:t,t:txt});if(r&&r.houses>=20)EV.push({y:t,t:`${p.name} : ${n} vieux cottages rasés, ${r.houses} ${TY[type].nm} à la place`,x:p.cx,y:p.cy})}}
+function railWorks(t){let n=0;OB.forEach(o=>{if(o.poly&&o.y0<=t&&o.y1>t&&nearRail(o.poly)){o.y1=t;if(o.k==='b')n+=o.cnt}else if(o.poly&&o.y0>t&&nearRail(o.poly))o.y1=o.y0});TR.forEach(tr=>{if(tr.y1>t&&lineD(tr.x,tr.y,RL)<9)tr.y1=t});HC-=n;
+ for(const p of PA.filter(q=>q.cell===STC)){const d=curDev(p,t);if(d)HC-=demolish(d,t);const sel=O[ownerAt(p,t)];p.own.push({y:t,o:RAILCO});p.devY=Math.min(p.devY,t);develop(p,t+1,'gare',{owner:RAILCO});p.hist.push({y:t,t:`${t} : acheté à ${sel.name} par la compagnie, qui y bâtit la gare`})}
+ EV.push({y:t+1,t:`Le chemin de fer de Thornley arrive. Pour la voie et la gare, ${n} maisons sont rasées.`,x:500,y:-170})}
+for(let t=1751;t<=1850;t++){
+ HC+=ADDAT[t];
+ if(t===1797)enclose(t);
+ if(MILLY.includes(t))newMill(t);
+ if(t===1824)newChurch(t,'Église Saint-Jean');if(t===1841)newChurch(t,'Église Saint-Thomas');
+ if(t===1837)railWorks(t);
+ if(t>=1816)rebuilds(t);
+ const T=target(t);let g=0;while(HC<T&&g++<60){const p=best(t);if(!p)break;autoDev(p,t)}
+}
+EV.sort((a,b)=>a.y-b.y);
+
+/* arbres de haies, saules de la rivière : ils tombent quand on lotit */
+ED.forEach(e=>{if(e.cross)return;const both=asg[e.c1]===COMM&&asg[e.c2]===COMM;const n=Math.floor(e.len/R(22,40));for(let k=0;k<n;k++){if(rnd()>(e.road?.22:.5))continue;const f=(k+R(.2,.8))/n,x=e.a[0]+(e.b[0]-e.a[0])*f+R(-1.5,1.5),y=e.a[1]+(e.b[1]-e.a[1])*f+R(-1.5,1.5);if(lineD(x,y,RL)<12)continue;
+ const d1=CD[e.c1],d2=CD[e.c2],y1=rnd()<.78?Math.min(d1,d2):Math.max(d1,d2);tree(x,y,R(3,5.5),both?1800:1700,y1>=9999?9999:y1)}});
+for(let x=-XW;x<XW;x+=R(12,26)){for(const sd of[-1,1]){if(rnd()>.45)continue;const y=ry(x)+sd*R(14,19),c=cellAt(x,y);tree(x,y,R(3,5),1700,CD[c]<9999?CD[c]+RI(0,6):9999)}}
+PA.forEach(p=>{if(!p.P.some(v=>v.t===HG))return;for(let i=0;i<p.P.length;i++){if(p.P[i].t!==HG)continue;const a=p.P[i],b=p.P[(i+1)%p.P.length],L=Math.hypot(b.x-a.x,b.y-a.y);for(let s=10;s<L;s+=R(25,45))if(rnd()<.35)tree(a.x+(b.x-a.x)*s/L,a.y+(b.y-a.y)*s/L,R(2.5,4.5),p.y0>1700?1800:1700,p.devY<9999?p.devY:9999)}});
+
+/* ---------- 7. préparation du rendu ---------- */
+function wpts(P,maxL=6,close=true){const o=[],n=P.length,m0=close?n:n-1;for(let i=0;i<m0;i++){const p=P[i],q=P[(i+1)%n],px=p.x??p[0],py=p.y??p[1],qx=q.x??q[0],qy=q.y??q[1],L=Math.hypot(qx-px,qy-py),m=Math.max(1,Math.ceil(L/maxL));for(let k=0;k<m;k++){const f=k/m;o.push(W(px+(qx-px)*f,py+(qy-py)*f))}}if(!close){const q=P[n-1];o.push(W(q.x??q[0],q.y??q[1]))}return o}
+function toPath(pts,close=true){const P=new Path2D();pts.forEach((p,i)=>i?P.lineTo(p[0],p[1]):P.moveTo(p[0],p[1]));if(close)P.closePath();return P}
+function hull(pts){const p=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}up.pop();lo.pop();return lo.concat(up)}
+const bb=P=>{const[x0,x1]=rng(P,v=>v.x),[y0,y1]=rng(P,v=>v.y);return[x0,y0,x1,y1]};
+const MAT={chaume:[168,141,87],tuile:[168,92,62],ardoise:[95,103,114],ardoise2:[84,90,99],pierre:[128,124,118]};
+const LX=-.6,LY=-.8,SUNX=.58,SUNY=.81;
+const rgb=(c,f)=>`rgb(${Math.min(255,c[0]*f)|0},${Math.min(255,c[1]*f)|0},${Math.min(255,c[2]*f)|0})`;
+PA.forEach(p=>{p.path=toPath(wpts(p.P,8));if(p.P.some(v=>v.t===HG)){p.hp=new Path2D();for(let i=0;i<p.P.length;i++)if(p.P[i].t===HG){const pts=wpts([p.P[i],p.P[(i+1)%p.P.length]],8,false);pts.forEach((q,j)=>j?p.hp.lineTo(q[0],q[1]):p.hp.moveTo(q[0],q[1]))}}p.bb=bb(p.P);p.col=colJ(p.use,p.id);
+ if(p.use==='arable'||p.use==='pasture'){const F=longest(p.P),[d0,d1]=rng(p.P,v=>dOf(F,v.x,v.y)),P=new Path2D(),sp=p.use==='arable'?6:11;for(let d=d0+sp/2;d<d1;d+=sp){const Q=bandD(p.P,F,d,d+.01,null);if(Q.length<2)continue;const[s0,s1]=rng(Q,v=>sOf(F,v.x,v.y));const pts=[];const m=Math.max(2,Math.ceil((s1-s0)/10));for(let k=0;k<=m;k++)pts.push(W(...xyOf(F,s0+(s1-s0)*k/m,d)));pts.forEach((q,i)=>i?P.lineTo(q[0],q[1]):P.moveTo(q[0],q[1]))}p.fur=P}});
+function colJ(u,id){const j=.93+.14*h2(id,3,9);const base={arable:[178,168,104],pasture:[128,156,84],meadow:[140,172,96],heath:[160,150,104],park:[124,160,86],place:[185,174,149],church:[125,154,88]}[u]||[130,155,85];return rgb(base,j)}
+const CROP=[[196,178,104],[170,180,102],[134,160,86],[156,128,94],[184,170,96]];
+OB.forEach(o=>{if(!o.poly)return;o.bb=bb(o.poly);const wp=wpts(o.poly,6);o.path=toPath(wp);
+ if(o.k!=='b')return;const base=MAT[o.mat]||MAT.tuile,vary=.92+.14*h2(o.p|0,o.y0,3),F=o.F;o.f=[];
+ if(o.roof==='gable'){const fr=bandD(o.poly,F,-1e9,o.ridge,null),bk=bandD(o.poly,F,o.ridge,1e9,null);
+  if(fr.length)o.f.push({p:toPath(wpts(fr,6)),c:rgb(base,vary*(.8+.34*(-F.nx*LX-F.ny*LY)))});
+  if(bk.length)o.f.push({p:toPath(wpts(bk,6)),c:rgb(base,vary*(.8+.34*(F.nx*LX+F.ny*LY)))});
+  const Q=bandD(o.poly,F,o.ridge-.02,o.ridge+.02,null);if(Q.length){const[s0,s1]=rng(Q,v=>sOf(F,v.x,v.y));o.rd=[W(...xyOf(F,s0,o.ridge)),W(...xyOf(F,s1,o.ridge))]}}
+ else{const[cx,cy]=cen(o.poly),sg=area(o.poly)>0?1:-1;for(let i=0;i<o.poly.length;i++){const a=o.poly[i],b=o.poly[(i+1)%o.poly.length],L=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=(b.y-a.y)/L*sg,ny=-(b.x-a.x)/L*sg;o.f.push({p:toPath(wpts([a,b,{x:cx,y:cy}],6)),c:rgb(base,vary*(.8+.34*(nx*LX+ny*LY)))})}}
+ const off=o.h*.42;o.sh=hull(wp.concat(wp.map(q=>[q[0]+SUNX*off,q[1]+SUNY*off])));
+ if(o.chim)o.wc=W(...o.chim)});
+OB.forEach(o=>{if(o.k==='ch'){o.w=W(o.x,o.y);o.bb=[o.x-3,o.y-3,o.x+3,o.y+3]}});
+TR.forEach(t=>{t.w=W(t.x,t.y)});
+ED.forEach(e=>{e.path=toPath(wpts([e.a,e.b],8,false),false)});
+const RV=[];for(let x=-XW-40;x<=XW+40;x+=8)RV.push([x,ry(x)]);const RVP=toPath(wpts(RV,8,false),false);
+const RLP=toPath(wpts(RL,8,false),false);
+function offLine(L,o){const out=[];for(let i=0;i<L.length;i++){const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);out.push([L[i][0]-(b[1]-a[1])/l*o,L[i][1]+(b[0]-a[0])/l*o])}return out}
+const RLW=wpts(RL,8,false);const RAILS=[toPath(wpts(offLine(RL,-2.2),8,false),false),toPath(wpts(offLine(RL,2.2),8,false),false),toPath(wpts(offLine(RL,-6.5),8,false),false),toPath(wpts(offLine(RL,-10.8),8,false),false)];
+/* relief ombré */
+const HS=document.createElement('canvas');HS.width=240;HS.height=180;{const g=HS.getContext('2d'),im=g.createImageData(240,180);for(let j=0;j<180;j++)for(let i=0;i<240;i++){const x=-XW+(i+.5)*10,y=-YH+(j+.5)*10,gx=(HT(x+10,y)-HT(x-10,y))/20,gy=(HT(x,y+10)-HT(x,y-10))/20,b=-gx*-.55+-gy*-.7,v=Math.max(0,Math.min(255,128+b*900)),k=(j*240+i)*4;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}g.putImageData(im,0,0)}
+/* index spatial pour le survol */
+const GI=new Map(),GC=40;OB.forEach(o=>{if(o.k!=='b')return;const[x0,y0,x1,y1]=o.bb;for(let i=Math.floor(x0/GC);i<=Math.floor(x1/GC);i++)for(let j=Math.floor(y0/GC);j<=Math.floor(y1/GC);j++){const k=i+','+j;if(!GI.has(k))GI.set(k,[]);GI.get(k).push(o)}});
+const OBG=OB.filter(o=>o.k==='g'),OBB=OB.filter(o=>o.k==='b'),OBC=OB.filter(o=>o.k==='ch');
+LB.push({x:-760,y:ry(-760)+4,txt:'La Wend',y0:1700,y1:9999,min:.2,cls:'r'},{x:730,y:470,txt:'Moor End',y0:1700,y1:9999,min:.25,cls:'c'});
+
+/* ---------- 8. dessin ---------- */
+const cv=$('cv'),g=cv.getContext('2d'),dy=$('dy'),gd=dy.getContext('2d'),wrap=$('wrap');
+let cw=0,ch=0,dpr=1,vx=0,vy=-30,sc=.4,YEAR=1750,MODE='paysage',dirty=true;
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cw=wrap.clientWidth;ch=wrap.clientHeight;[cv,dy].forEach(c=>{c.width=cw*dpr;c.height=ch*dpr;c.style.width=cw+'px';c.style.height=ch+'px'});dirty=true}
+const fitSc=()=>Math.min(cw/(2*XW),ch/(2*YH))*1.02;
+const alive=(o,t)=>o.y0<=t&&t<o.y1;
+const inV=(b,v)=>b[2]>v[0]&&b[0]<v[2]&&b[3]>v[1]&&b[1]<v[3];
+const farmAt=(c,t)=>C[c].ps.some(i=>{const p=PA[i];return p.y0<=t&&p.y1>t&&p.devY>t&&p.use!=='place'});
+const ramp=y=>{const s=[[1700,[91,44,26]],[1760,[140,62,34]],[1790,[184,96,46]],[1815,[217,154,60]],[1835,[242,220,132]],[1850,[253,247,208]]];if(y<=1700)return s[0][1];for(let i=1;i<s.length;i++)if(y<=s[i][0]){const[a,ca]=s[i-1],[b,cb]=s[i],f=(y-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*f)}return s[s.length-1][1]};
+function draw(){const t=YEAR,k=dpr*sc;g.setTransform(1,0,0,1,0,0);g.fillStyle='#7d9455';g.fillRect(0,0,cv.width,cv.height);
+ g.setTransform(k,0,0,k,dpr*(cw/2-vx*sc),dpr*(ch/2-vy*sc));
+ const m=40,V=[vx-cw/2/sc-m,vy-ch/2/sc-m,vx+cw/2/sc+m,vy+ch/2/sc+m],px=1/sc;
+ // champs et sols lotis
+ for(const p of PA){if(p.y0>t||p.y1<=t||!inV(p.bb,V))continue;const d=curDev(p,t);
+  if(d)g.fillStyle=TY[d.type].ground;else if(p.use==='arable'){const c=CROP[(p.id*3+t)%5];g.fillStyle=rgb(c,.93+.14*h2(p.id,3,9))}else g.fillStyle=p.col;g.fill(p.path)}
+ if(sc>.28){g.lineWidth=Math.max(1.3,.7*px);for(const p of PA){if(!p.fur||p.y0>t||p.y1<=t||p.devY<=t||!inV(p.bb,V))continue;g.strokeStyle=p.use==='arable'?'rgba(70,52,22,.14)':'rgba(40,60,20,.08)';g.stroke(p.fur)}}
+ for(const p of PA){if(p.use!=='heath'||p.y1<=t||!inV(p.bb,V))continue;g.fillStyle='rgba(110,90,60,.25)';for(let i=0;i<p.A/120;i++){const[x,y]=W(p.cx+(h2(p.id,i,1)-.5)*Math.sqrt(p.A)*1.1,p.cy+(h2(p.id,i,2)-.5)*Math.sqrt(p.A)*1.1);g.fillRect(x,y,2.2,2.2)}}
+ g.globalCompositeOperation='overlay';g.globalAlpha=.6;g.imageSmoothingEnabled=true;g.drawImage(HS,-XW,-YH,2*XW,2*YH);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ for(const o of OBG){if(!alive(o,t)||!inV(o.bb,V))continue;g.fillStyle=o.col;g.fill(o.path)}
+ if(sc>.9){g.strokeStyle='rgba(60,50,35,.35)';g.lineWidth=.25;for(const o of OBG){if(o.col!=='#7b9850'&&o.col!=='#7e9a52'&&o.col!=='#7d9b55'||!alive(o,t)||!inV(o.bb,V))continue;g.stroke(o.path)}}
+ // rivière
+ g.lineCap='round';g.lineJoin='round';
+ g.strokeStyle='#6d7f4f';g.lineWidth=30;g.stroke(RVP);g.strokeStyle='#557d8e';g.lineWidth=21;g.stroke(RVP);g.strokeStyle='rgba(150,190,200,.35)';g.lineWidth=7;g.stroke(RVP);
+ // rues, chemins, haies
+ const H=[],S=[],LN=[],MN=[];for(const e of ED){const r=e.road;if(r==='main')MN.push(e);else if(r==='lane')LN.push(e);else if(CD[e.c1]<=t&&CD[e.c2]<=t&&e.c1!==MKT&&e.c2!==MKT)S.push(e);else if(!(asg[e.c1]===COMM&&asg[e.c2]===COMM&&t<1797)&&(farmAt(e.c1,t)||farmAt(e.c2,t)))H.push(e)}
+ g.strokeStyle='#a19579';g.lineWidth=6.2;S.forEach(e=>g.stroke(e.path));
+ g.strokeStyle='#8f845f';g.lineWidth=6;LN.forEach(e=>g.stroke(e.path));g.strokeStyle='#b4a783';g.lineWidth=4.4;LN.forEach(e=>g.stroke(e.path));
+ g.strokeStyle='#8b8063';g.lineWidth=10;MN.forEach(e=>g.stroke(e.path));g.strokeStyle='#c4b792';g.lineWidth=8.4;MN.forEach(e=>g.stroke(e.path));
+ if(BRIDGE){g.strokeStyle='#6f675a';g.lineWidth=13;g.stroke(BRIDGE.path);g.strokeStyle='#c4b792';g.lineWidth=8.4;g.stroke(BRIDGE.path)}
+ g.strokeStyle='#4a6332';g.lineWidth=Math.max(2.4,1.4*px);H.forEach(e=>g.stroke(e.path));
+ for(const p of PA){if(!p.hp||p.y0>t||p.y1<=t||p.devY<=t||!inV(p.bb,V))continue;g.stroke(p.hp)}
+ // chemin de fer
+ if(t>=1838){g.strokeStyle='#8a8170';g.lineWidth=12;g.stroke(RLP);g.strokeStyle='#9d9482';g.lineWidth=9;g.stroke(RLP);g.strokeStyle='#3d3833';g.lineWidth=Math.max(.6,.8*px);RAILS.slice(0,2).forEach(r=>g.stroke(r));if(sc>.5)RAILS.slice(2).forEach(r=>{g.setLineDash([30,20]);g.stroke(r);g.setLineDash([])})}
+ // ombres
+ g.fillStyle='rgba(22,30,16,.30)';g.beginPath();for(const o of OBB){if(!alive(o,t)||!inV(o.bb,V))continue;const s=o.sh;g.moveTo(s[0][0],s[0][1]);for(let i=1;i<s.length;i++)g.lineTo(s[i][0],s[i][1]);g.closePath()}
+ for(const o of OBC){if(!alive(o,t))continue;const[x,y]=o.w;g.moveTo(x-1.6,y-1.6);g.lineTo(x+1.6,y-1.6);g.lineTo(x+1.6+SUNX*o.h*.42,y+1.6+SUNY*o.h*.42);g.lineTo(x-1.6+SUNX*o.h*.42,y+1.6+SUNY*o.h*.42);g.closePath()}
+ g.fill();
+ // toits
+ const det=sc>1.1;for(const o of OBB){if(!alive(o,t)||!inV(o.bb,V))continue;for(const f of o.f){g.fillStyle=f.c;g.fill(f.p)}
+  if(det){g.strokeStyle='rgba(25,20,15,.38)';g.lineWidth=.22;g.stroke(o.path);if(o.rd){g.strokeStyle='rgba(255,255,255,.18)';g.beginPath();g.moveTo(...o.rd[0]);g.lineTo(...o.rd[1]);g.stroke()}}
+  if(sc>1.7&&o.wc){g.fillStyle='#4e3a31';g.fillRect(o.wc[0]-.6,o.wc[1]-.6,1.2,1.2)}}
+ for(const o of OBC){if(!alive(o,t))continue;const[x,y]=o.w;g.fillStyle='#6b4636';g.beginPath();g.arc(x,y,o.r,0,6.283);g.fill();g.fillStyle='#1c1714';g.beginPath();g.arc(x,y,o.r*.55,0,6.283);g.fill()}
+ // arbres
+ g.fillStyle='rgba(20,30,14,.32)';g.beginPath();for(const tr of TR){if(!alive(tr,t))continue;const[x,y]=tr.w;if(x<V[0]||x>V[2]||y<V[1]||y>V[3])continue;g.moveTo(x+tr.r*.55+tr.r,y+tr.r*.75);g.arc(x+tr.r*.55,y+tr.r*.75,tr.r,0,6.283)}g.fill();
+ for(const tr of TR){if(!alive(tr,t))continue;const[x,y]=tr.w;if(x<V[0]||x>V[2]||y<V[1]||y>V[3])continue;const age=Math.min(1,.45+(t-tr.y0)/25),r=tr.r*age;g.fillStyle=tr.c<.33?'#3f5f2c':tr.c<.66?'#4b6b31':'#56743a';g.beginPath();g.arc(x,y,r,0,6.283);g.fill();if(sc>.6){g.fillStyle='rgba(170,200,110,.28)';g.beginPath();g.arc(x-r*.3,y-r*.3,r*.55,0,6.283);g.fill()}}
+ // surcouches
+ if(MODE==='owners'){g.globalAlpha=.62;for(const p of PA){if(p.y0>t||p.y1<=t||!inV(p.bb,V))continue;g.fillStyle=O[ownerAt(p,t)].color;g.fill(p.path)}g.globalAlpha=1;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.2*px;for(const p of PA){if(p.y0>t||p.y1<=t||!inV(p.bb,V))continue;g.stroke(p.path)}}
+ if(MODE==='age'){for(const p of PA){if(p.y0>t||p.y1<=t||!inV(p.bb,V))continue;const d=curDev(p,t);if(d&&!['place','church'].includes(d.type)){const first=p.devs[0].y;g.fillStyle=`rgba(${ramp(first).map(v=>v|0).join(',')},.72)`}else g.fillStyle='rgba(235,235,225,.55)';g.fill(p.path)}g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=px;for(const p of PA){if(p.y0>t||p.y1<=t||!inV(p.bb,V))continue;g.stroke(p.path)}}
+ // noms
+ g.setTransform(dpr,0,0,dpr,0,0);if($('lab').checked){g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  const put=(x,y,txt,font,col)=>{const[a,b]=W(x,y),X=cw/2+(a-vx)*sc,Y=ch/2+(b-vy)*sc;if(X<-80||X>cw+80||Y<-20||Y>ch+20)return;g.font=font;g.strokeStyle='rgba(255,255,250,.85)';g.lineWidth=3.2;g.strokeText(txt,X,Y);g.fillStyle=col;g.fillText(txt,X,Y)};
+  if(sc>1.05)for(const p of PA){if(p.y0>t||p.y1<=t||p.devY<=t||p.A<2500||p.use==='place')continue;put(p.cx,p.cy,p.name,'italic 12px Georgia,serif','#2f4220')}
+  for(const l of LB){if(!alive(l,t)||sc<l.min)continue;put(l.x,l.y,l.txt,l.cls==='m'?'600 12px system-ui,sans-serif':l.cls==='r'?'italic 15px Georgia,serif':'600 14px Georgia,serif',l.cls==='m'?'#5a1f1a':l.cls==='r'?'#1f4656':'#1f2421')}}
+ // échelle
+ const nice=[10,20,50,100,200,500].find(v=>v*sc>70)||500;g.fillStyle='rgba(255,255,255,.9)';g.fillRect(12,ch-92,nice*sc+16,26);g.fillStyle='#1f2421';g.fillRect(20,ch-74,nice*sc,3);g.font='12px system-ui';g.textAlign='left';g.fillText(nice+' m',20,ch-82);
+ dirty=false}
+/* animation : fumées et trains */
+function along(pts,d){for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const f=d/l;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(b[1]-a[1],b[0]-a[0])]}d-=l}const a=pts[pts.length-2],b=pts[pts.length-1];return[b[0],b[1],Math.atan2(b[1]-a[1],b[0]-a[0])]}
+const RLEN=RLW.reduce((s,p,i)=>i?s+Math.hypot(p[0]-RLW[i-1][0],p[1]-RLW[i-1][1]):0,0);
+function dyn(time){gd.setTransform(1,0,0,1,0,0);gd.clearRect(0,0,dy.width,dy.height);if(!$('anim').checked)return;const t=YEAR,k=dpr*sc;gd.setTransform(k,0,0,k,dpr*(cw/2-vx*sc),dpr*(ch/2-vy*sc));
+ const puff=(x,y,i,n,str)=>{for(let j=0;j<n;j++){const ph=(((time*.00022+j/n+x*.013+i*.37)%1)+1)%1,r=2.5+ph*13;gd.fillStyle=`rgba(${str?'70,66,62':'235,235,232'},${(.42*(1-ph)).toFixed(3)})`;gd.beginPath();gd.arc(x+ph*55+Math.sin(ph*6+i)*4,y-ph*18+Math.cos(ph*5+i)*3,r,0,6.283);gd.fill()}};
+ MILLS.forEach((m,i)=>{if(alive(m.ch,t))puff(m.ch.w[0],m.ch.w[1],i,7,true)});
+ if(t>=1838){const u=(time*.00003)%2,d=(u<1?u:2-u)*(RLEN-60)+10;for(let c=0;c<6;c++){const[x,y,a]=along(RLW,Math.max(0,d-c*13*(u<1?-1:1)+ (u<1?65:0)));gd.save();gd.translate(x,y);gd.rotate(a);gd.fillStyle=c===0?'#2a2a2a':'#6d3b2c';gd.fillRect(-5.5,-1.6,11,3.2);gd.restore();if(c===0)puff(x,y,99,4,false)}}}
+function loop(time){if(dirty)draw();dyn(time);requestAnimationFrame(loop)}
+/* ---------- 9. interface ---------- */
+function setYear(y){YEAR=Math.max(1750,Math.min(1850,y|0));$('year').value=YEAR;$('yr').textContent=YEAR;$('ylab').textContent=YEAR;dirty=true;panel()}
+function panel(){const t=YEAR;let h=0,mills=0;OBB.forEach(o=>{if(alive(o,t))h+=o.cnt});MILLS.forEach(m=>{if(m.y0<=t)mills++});const fp=PA.filter(p=>p.y0<=t&&p.y1>t&&p.devY>t&&!p.noDev).length,ow=new Set(PA.filter(p=>p.y0<=t&&p.y1>t).map(p=>ownerAt(p,t))).size,dv=PA.filter(p=>p.devY>1700&&p.devY<=t).length;
+ $('stats').innerHTML=[['Logements',h.toLocaleString('fr-FR')],['Habitants (≈ 5,5 par logement)',Math.round(h*5.5/100*100).toLocaleString('fr-FR')],['Filatures',mills],['Champs lotis depuis 1750',dv],['Champs encore cultivés',fp],['Propriétaires',ow]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+ $('ev').innerHTML=EV.filter(e=>e.y<=t).slice(-40).reverse().map((e,i)=>`<div data-i="${EV.indexOf(e)}"><b>${e.y}</b><span>${e.t}</span></div>`).join('');legend()}
+function legend(){const L=$('leg');if(MODE==='paysage'){$('legt').textContent='Légende';L.innerHTML=[['#a88d57','Chaume'],['#a85c3e','Tuile'],['#5f6772','Ardoise'],['#545a63','Filature, entrepôt'],['#b2a46c','Champ labouré'],['#809c54','Pâture, pré'],['#a0957a','Rue, cour, sol bâti'],['#4a6332','Haie'],['#7b9850','Jardin'],['#8e8775','Arrière-cour']].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}
+ else if(MODE==='owners'){$('legt').textContent='Propriétaires';L.innerHTML=[[O[LORD].color,'Lord Ashby'],[O[CHURCH].color,'Paroisse'],[O[COMM].color,'Communaux (avant 1797)'],[O[BOURG].color,'Marchands du bourg'],['hsl(140,30%,58%)','Petits propriétaires (une couleur chacun)'],['#de8a35','Entrepreneurs'],['#9b3a32','Filateurs'],['#444','Chemin de fer']].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}
+ else{$('legt').textContent='Année du premier lotissement';L.innerHTML='<div class="ramp"></div><div class="rl"><span>avant 1750</span><span>1790</span><span>1820</span><span>1850</span></div><span><i style="background:#ebebe1"></i>Encore cultivé</span>'}}
+$('year').addEventListener('input',e=>setYear(+e.target.value));
+let playing=null;$('play').onclick=()=>{if(playing){clearInterval(playing);playing=null;$('play').textContent='▶';return}if(YEAR>=1850)setYear(1750);$('play').textContent='❚❚';playing=setInterval(()=>{if(YEAR>=1850){clearInterval(playing);playing=null;$('play').textContent='▶';return}setYear(YEAR+1)},320)};
+$('anim').onchange=()=>{};$('lab').onchange=()=>dirty=true;
+const Z={ville:()=>[0,-30,fitSc()],quartier:()=>[40,-40,1.35],maisons:()=>[-10,-40,4]};
+document.querySelectorAll('#zoom button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#zoom button').forEach(x=>x.classList.toggle('on',x===b));[vx,vy,sc]=Z[b.dataset.z]();dirty=true});
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));MODE=b.dataset.m;dirty=true;legend()});
+$('ev').onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;const ev=EV[+d.dataset.i];[vx,vy]=W(ev.x,ev.y);sc=Math.max(sc,1.4);dirty=true};
+const ptrs=new Map();let pinch=0;
+wrap.addEventListener('pointerdown',e=>{if(e.target.closest('.seg,#bar'))return;wrap.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);wrap.classList.add('drag');$('tip').style.display='none'});
+wrap.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId)){const p=ptrs.get(e.pointerId);if(ptrs.size===1){vx-=(e.offsetX-p[0])/sc;vy-=(e.offsetY-p[1])/sc;dirty=true}else if(ptrs.size===2){const[a,b]=[...ptrs.values()],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);const[c,d]=[...ptrs.values()],d1=Math.hypot(c[0]-d[0],c[1]-d[1]);if(d0>0)zoomAt((c[0]+d[0])/2,(c[1]+d[1])/2,d1/d0);return}ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);return}tip(e)});
+const up=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)wrap.classList.remove('drag')};wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',up);wrap.addEventListener('pointerleave',()=>$('tip').style.display='none');
+function zoomAt(X,Y,f){const wx=vx+(X-cw/2)/sc,wy=vy+(Y-ch/2)/sc;sc=Math.max(.2,Math.min(9,sc*f));vx=wx-(X-cw/2)/sc;vy=wy-(Y-ch/2)/sc;dirty=true}
+wrap.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.0015))},{passive:false});
+function tip(e){if(e.target.closest('.seg,#bar'))return;const T=$('tip'),t=YEAR,[x,y]=invW(vx+(e.offsetX-cw/2)/sc,vy+(e.offsetY-ch/2)/sc);let html='';
+ const l=GI.get(Math.floor(x/GC)+','+Math.floor(y/GC))||[];const b=l.find(o=>alive(o,t)&&pip(o.poly,x,y));
+ if(b){html=`<b>${b.name}</b><div class="h">${b.info?b.info+'<br>':''}${b.y0<=1700?'avant 1750':'bâtie en '+b.y0}${b.by?', '+b.by:''}</div>`}
+ else{const p=PA.find(q=>q.y0<=t&&q.y1>t&&pip(q.P,x,y));if(p){const o=O[ownerAt(p,t)],d=curDev(p,t);html=`<b>${p.name}</b> · ${(p.A/1e4).toFixed(1).replace('.',',')} ha<div class="h">Propriétaire en ${t} : ${o.name} (${KIND[o.kind]})<br>${d?'Loti : '+TY[d.type].nm+' ('+(d.y<=1700?'avant 1750':d.y)+')':{arable:'Champ labouré',pasture:'Pâture',meadow:'Pré de fauche, inondable',heath:'Lande commune',park:'Parc'}[p.use]||''}</div><div class="h">${p.hist.filter(h=>h.y<=t).map(h=>'<div>· '+h.t+'</div>').join('')}</div>`}}
+ if(!html){T.style.display='none';return}T.innerHTML=html;T.style.display='block';const X=e.offsetX+16,Y=e.offsetY+16;T.style.left=Math.min(X,cw-T.offsetWidth-8)+'px';T.style.top=Math.min(Y,ch-T.offsetHeight-8)+'px'}
+window.addEventListener('resize',resize);resize();[vx,vy,sc]=Z.ville();setYear(1750);requestAnimationFrame(loop);
+window.__stats={cells:C.length,parcels:PA.length,objects:OB.length,trees:TR.length,H0,HC,mills:MILLS.length};
+</script>
+</body>
+</html>
