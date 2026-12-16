@@ -1,0 +1,28 @@
+# Décisions
+
+*Les choix tranchés. On n'y revient pas sans raison nouvelle ; si on y revient, on ajoute une ligne plutôt que d'effacer l'ancienne.*
+
+| # | Date | Décision | Raison | Source |
+|---|---|---|---|---|
+| D01 | 2026-12-08 | Le joueur incarne une personne, pas un État. | Cœur de la différence avec les jeux de grande stratégie. | `conception.md` |
+| D02 | 2026-12-08 | Pas de modèle de langage pour les PNJ : ce sont des agents à règles. | Maîtrise, coût, déterminisme. | `conception.md` |
+| D03 | 2026-12-08 | Temps réel à vitesse variable, avec pause et ralentissement pendant les crises. | Une révolution se joue au jour près, une décennie calme en quelques minutes. | `conception.md` |
+| D04 | 2026-12-08 | Prix formés localement, par nœud de marché, sans calcul d'équilibre global ; les marchandises circulent par arbitrage. | Prix régionaux émergents, chocs locaux. | `conception.md` |
+| D05 | 2026-12-08 | Adoption des techniques selon la rentabilité locale (thèse de Robert Allen). | Les techniques se diffusent par plaques. | `conception.md` |
+| D06 | 2026-12-09 | Aucun script historique : la simulation est autonome, un scénario n'est qu'un état initial. | L'histoire peut diverger ; cohérence plutôt que reproduction. | `fondations.md` §1 |
+| D07 | 2026-12-09 | Le joueur agit avec les mêmes verbes que les PNJ. | Pas de mécanique réservée au joueur. | `fondations.md` §1 |
+| D08 | 2026-12-09 | L'influence par les idées ne concerne que les intellectuels. | Chaque profil a ses propres objectifs. | `fondations.md` §1 |
+| D09 | 2026-12-09 | La forme de la ville résulte d'un processus : relief, puis chemins, puis champs avec propriétaires, puis lotissements. | Leçon des maquettes v3 et v4. | `fondations.md` §2 |
+| D10 | 2026-12-09 | La parcelle (polygone convexe avec propriétaire, usage et histoire) est l'objet spatial central. | Mémoire du sol, marché foncier. | `fondations.md` §3.2 |
+| D11 | 2026-12-09 | La grille de calcul en hexagones d'environ 1 km reste invisible et ne se possède pas. | L'hexagone visible rendait le jeu trop abstrait (maquette v1). | `fondations.md` §3.1 |
+| D12 | 2026-12-09 | Détail paresseux mais persistant et déterministe ; le découpage en parcelles est déclenché par la simulation, jamais par la caméra. | Regarder un endroit ne doit pas changer la partie. | `fondations.md` §3.3 |
+| D13 | 2026-12-09 | La simulation possède le contenu, le rendu en déduit l'aspect. Le décor et la déformation du plan n'existent qu'à l'affichage. | Séparer simulation et rendu. | `fondations.md` §7 |
+| D14 | 2026-12-09 | Cœur de simulation en Rust, sans affichage, déterministe (hasard à graine, pas d'horloge, ordre d'itération stable). | Rejouer, sauvegarder, tester. | `fondations.md` §8 |
+| D15 | 2026-12-09 | Interface web (Canvas 2D puis WebGL), puis Tauri pour le bureau ; le cœur pourra être compilé en WebAssembly. | Continuité avec les maquettes. | `fondations.md` §8 |
+| D16 | 2026-12-09 | Travail par jalons et chantiers, un seul chantier actif (voir `methode.md`). | Avancer seul sans se perdre. | — |
+| D17 | 2026-12-16 | Le projet avance par un prototype qui s'agrandit, pas par une conception complète préalable. Chaque domaine entre d'abord en version naïve. | Les collisions entre concepts n'apparaissent qu'en faisant tourner ; un détail non vérifiable serait à refaire. | Conversation de méthode |
+| D18 | 2026-12-16 | Neuf domaines de conception, qui se parlent uniquement par des grandeurs communes ; un seul domaine propriétaire par grandeur (`interactions.md`). | Permettre à un domaine de grossir sans casser les autres. | Conversation de méthode |
+| D19 | 2026-12-16 | Deux rails : la conception est libre, le développement tenu par le jalon (un chantier à la fois, pas de code sans fiche validée). | L'auteur travaille seul, depuis son téléphone ; sa capacité de vérification est la limite. | Conversation de méthode |
+| D20 | 2026-12-16 | Une seule hiérarchie de territoires. Les noms des niveaux dépendent des lois et de l'époque, et le découpage peut évoluer (colonisation, annexion, fusion). L'État est le niveau du haut ; il est administré par une organisation « gouvernement », avec une autorité pleine ou contestée. | Le plus simple et le plus lisible. | Chantier 00 |
+| D21 | 2026-12-16 | Une organisation n'est pas un acteur : elle regroupe des personnages qui la dirigent à travers des postes. Seuls les personnages agissent. | Retour de l'auteur sur le chantier 00. | Chantier 00 |
+| D22 | 2026-12-16 | Modèle générique des organisations validé comme base : type, postes (périmètre, pouvoirs, mode d'accès, titulaire), sections, membres, patrimoine, orientation (`domaines/personnages-idees.md`). | Une seule structure pour gouvernement, Église, syndicat, société… | Chantier 00 |

@@ -2,6 +2,18 @@
 
 Simulation historique du capitalisme mondial, 1750–1950.
 
+## Pilotage
+
+- `docs/feuille-de-route.md` : jalons, chantiers du jalon en cours, chantier actif. **Commencer ici.**
+- `docs/methode.md` : comment on travaille (jalons, chantiers, tri des nouveautés, revue de la semaine).
+- `docs/interactions.md` : comment les domaines se parlent (grandeurs communes).
+- `docs/domaines/` : une fiche de conception par domaine.
+- `docs/decisions.md`, `docs/questions.md`, `docs/frigo.md`, `docs/journal.md` : ce qui est tranché, ce qui ne l'est pas, les idées au frais, le fil des revues.
+- `docs/chantiers/` : une fiche par chantier (`modele.md` pour en créer une).
+- `CLAUDE.md` : consignes pour les agents IA.
+
+## Conception et maquettes
+
 - `docs/conception.md` : document de conception initial.
 - `docs/pistes/` : idées gardées au frais, une fiche par piste (par exemple `idees-et-techniques.md` : idées et techniques élaborées et diffusées par des personnes et des lieux).
 - `docs/fondations.md` : document de départ (modèle spatial, acteurs, processus de croissance, pistes, choix techniques, feuille de route).
