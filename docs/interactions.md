@@ -1,6 +1,6 @@
 # Carte des interactions
 
-*Brouillon à corriger par l'auteur. C'est la seule conception globale : elle dit comment les domaines se parlent, pas ce qu'ils contiennent.*
+*Relu par l'auteur au chantier 00 (2026-12-16). C'est la seule conception globale : elle dit comment les domaines se parlent, pas ce qu'ils contiennent.*
 
 ## Le principe
 
@@ -81,6 +81,6 @@ L'**interface et le rendu** lisent tout et n'écrivent rien (D13). Ils transmett
 
 ## Points à trancher
 
-- ~~Organisations~~ : grandeur à part (G12), modèle générique en esquisse dans `domaines/personnages-idees.md`. À valider.
+- ~~Organisations~~ : grandeur à part (G12), modèle générique validé (D22), dans `domaines/personnages-idees.md`.
 - ~~Territoires~~ : une seule hiérarchie (D20).
 - **Prestige** : notion encore floue, voir Q12. Pas nécessaire avant J2.

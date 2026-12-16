@@ -6,7 +6,8 @@
 
 - Méthode adaptée au téléphone : deux rails (conception libre, développement tenu par le jalon), trois types de conversations.
 - Neuf fiches de domaines créées, et un brouillon de la carte des interactions.
-- Prochaine étape : relire la carte des interactions (chantier 00), puis lancer 01 ou 02.
+- Chantier 00 clos : hiérarchie unique des territoires (D20), organisations regroupant des personnages à travers des postes (D21, D22). Prestige laissé ouvert (Q12).
+- Prochaine étape : choisir entre le chantier 02 (recommandé) et le 01.
 
 ## 2026-12-09
 

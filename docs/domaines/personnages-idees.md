@@ -11,14 +11,14 @@
 | Personnage : famille, fortune, réseau, réputation, idées, ambitions | ✏️ esquisse | `fondations.md` §4. |
 | Famille, héritage, dot, mariage | 💡 idée | Jalon J2. |
 | Prestige, réputation, rang | 💡 idée | Notion floue pour l'auteur (Q12). Piste : une réputation **par milieu**, voir plus bas. |
-| Organisations : modèle générique | ✏️ esquisse | Proposition ci-dessous, à valider. |
+| Organisations : modèle générique | ✏️ esquisse | Validé comme base (D22), détail à affiner au codage. |
 | Profils jouables et leurs objectifs | ✏️ esquisse | `conception.md`. |
 | Verbes communs au joueur et aux PNJ | ✏️ esquisse | D07. |
 | Axes d'idées | 💡 idée | Q07. |
 | Graphe d'influence, relais de personnages | ✏️ esquisse | Pour les intellectuels seulement (D08) ; jalon J5. |
 | Aspect visuel des personnages (portraits, âge, rang) | 💡 idée | Lien avec Interface et rendu. |
 
-## Modèle générique des organisations (proposition, 2026-12-16)
+## Modèle générique des organisations (validé comme base, D22)
 
 Retour de l'auteur : une organisation n'est pas un acteur. Elle regroupe des personnages (ses membres), qui peuvent la diriger. Chaque organisation est structurée différemment ; il faut une généricité pertinente.
 

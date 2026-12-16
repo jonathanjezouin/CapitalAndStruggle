@@ -22,7 +22,7 @@ Seuls les premiers sont détaillés. La liste bougera.
 
 | # | Chantier | Statut | Fiche |
 |---|---|---|---|
-| 00 | Carte des interactions (`interactions.md`) : relire et corriger le brouillon | conception, à faire | — |
+| 00 | Carte des interactions (`interactions.md`) : relire et corriger le brouillon | ✅ terminé (D20, D21, D22) | — |
 | 01 | Squelette Rust : espace de travail Cargo, temps, hasard à graine, tests de déterminisme | à cadrer | — |
 | 02 | Prototype économique minimal : une ville, quelques biens, sans affichage, sortie en courbes. Objectif : vérifier tôt que l'émergence fonctionne. | à cadrer | — |
 | 02b | Test de charge du moteur : 100 000 parcelles et 10 000 acteurs pendant 200 ans simulés, chronométrés | à cadrer, après 01 | — |
@@ -38,4 +38,4 @@ En parallèle, sans limite, depuis le téléphone : voir `domaines/`. Les notion
 
 ## Chantier actif
 
-Aucun pour l'instant.
+Aucun. Prochain recommandé : **02** (prototype économique), sinon 01. Choix de l'auteur attendu.

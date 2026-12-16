@@ -10,7 +10,6 @@
 | Q02 | L'économie minimale du premier prototype : quels biens, quels marchés, quelle formation des prix ? | Chantier 02 | Piste : grain, textile, charbon, fer (`conception.md`). |
 | Q03 | L'échelle du premier scénario : une ville et sa région (environ 50 × 50 km) ? | Chantier 03 | |
 | Q10 | Qu'est-ce qu'une « unité » de bâtiment (bâtiment, logement, surface) et combien d'habitants ou de travailleurs contient-elle ? | Chantier 03 | Voir `domaines/bati.md`. |
-| Q11 | Valider le modèle générique des organisations (type, postes, sections, membres, patrimoine, orientation). | Chantier 00 | Esquisse dans `domaines/personnages-idees.md`. |
 | Q04 | Sauvegarde : graine et journal des actions, ou instantané complet ? | Avant J3 | Le déterminisme (D14) rend le journal possible dès J1. |
 
 ## Plus tard
