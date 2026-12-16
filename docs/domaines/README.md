@@ -22,7 +22,7 @@ Les domaines se parlent uniquement par les grandeurs communes de `../interaction
 | [Flux](flux.md) | Réseaux (G3) | J1 (naïf), J4 |
 | [Économie](economie.md) | Marchés (G6), Établissements (G7) | J1 |
 | [Société et démographie](societe-demographie.md) | Population (G4) | J1 (naïf) |
-| [Personnages et idées](personnages-idees.md) | Acteurs (G5), Opinions (G8) | J2, J5 |
-| [Politique et lois](politique-lois.md) | Règles (G9) | J2 (naïf) |
-| [Conflits et diplomatie](conflits-diplomatie.md) | Territoires (G10) | J4 et après |
+| [Personnages et idées](personnages-idees.md) | Personnages (G5), Organisations (G12), Opinions (G8) | J2, J5 |
+| [Politique et lois](politique-lois.md) | Règles (G9), Territoires (G10) | J2 (naïf) |
+| [Conflits et diplomatie](conflits-diplomatie.md) | Relations entre États (G13) | J4 et après |
 | [Interface et rendu](interface-rendu.md) | Rien : lit tout | J1 (visionneuse) |

@@ -20,13 +20,15 @@ Grâce à ces règles, un domaine peut grossir sans casser les autres. Ajouter u
 | G2 | **Bâtiments** | Forme, capacité, état, ornement, âge | Bâti |
 | G3 | **Réseaux** | Chemins, routes, canaux, rail ; coûts et durées de trajet | Flux |
 | G4 | **Population** | Groupes par lieu, classe, métier, religion, origine, âge ; niveau de vie | Société et démographie |
-| G5 | **Acteurs** | Personnages, familles, organisations ; patrimoine, prestige, liens | Personnages et idées |
+| G5 | **Personnages** | Personnages et familles ; patrimoine, liens, postes occupés | Personnages et idées |
 | G6 | **Marchés** | Par nœud : stocks, prix, salaires, loyers | Économie |
 | G7 | **Établissements** | Activité, recette, emplois, production, comptes | Économie |
 | G8 | **Opinions** | Positions sur les axes d'idées, par groupe et par personnage | Personnages et idées |
 | G9 | **Règles** | Paramètres juridiques en vigueur, par territoire | Politique et lois |
-| G10 | **Territoires** | Souverainetés, frontières, relations entre États, guerres | Conflits et diplomatie |
+| G10 | **Territoires** | Une seule hiérarchie de territoires qui peut évoluer ; liens d'autorité (quelle organisation, pleine ou contestée) | Politique et lois |
 | G11 | **Journal des événements** | Les faits datés | Tous (ajout seulement) |
+| G12 | **Organisations** | Type, postes et titulaires, sections, membres, patrimoine, orientation | Personnages et idées |
+| G13 | **Relations entre États** | Alliances, traités, guerres, blocus | Conflits et diplomatie |
 
 L'**interface et le rendu** lisent tout et n'écrivent rien (D13). Ils transmettent seulement les verbes du joueur.
 
@@ -34,17 +36,17 @@ L'**interface et le rendu** lisent tout et n'écrivent rien (D13). Ils transmett
 
 ✏️ écrit · 👁 lit · ✋ demande (verbe) · — sans rapport pour l'instant
 
-| Domaine | Sol | Bâti | Réseaux | Popul. | Acteurs | Marchés | Établ. | Opinions | Règles | Territ. |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Espace et carte | ✏️ | 👁 | 👁 | 👁 | 👁 | 👁 | — | — | 👁 | 👁 |
-| Bâti | ✋ | ✏️ | 👁 | 👁 | 👁 | 👁 | 👁 | — | 👁 | — |
-| Flux | ✋ | — | ✏️ | 👁 | — | 👁 | 👁 | — | 👁 | 👁 |
-| Économie | 👁 | ✋ | 👁 | 👁 | 👁 | ✏️ | ✏️ | — | 👁 | 👁 |
-| Société et démographie | 👁 | 👁 | 👁 | ✏️ | — | 👁 | 👁 | 👁 | 👁 | 👁 |
-| Personnages et idées | ✋ | ✋ | 👁 | 👁 | ✏️ | 👁 | ✋ | ✏️ | 👁 | 👁 |
-| Politique et lois | — | — | — | 👁 | 👁 | 👁 | — | 👁 | ✏️ | 👁 |
-| Conflits et diplomatie | — | — | ✋ | 👁 | 👁 | 👁 | — | 👁 | 👁 | ✏️ |
-| Interface et rendu | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 |
+| Domaine | Sol | Bâti | Rés. | Pop. | Pers. | Orga. | Marc. | Étab. | Opin. | Règl. | Terr. | Rel. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Espace et carte | ✏️ | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | — | — | 👁 | 👁 | — |
+| Bâti | ✋ | ✏️ | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | — | 👁 | — | — |
+| Flux | ✋ | — | ✏️ | 👁 | — | 👁 | 👁 | 👁 | — | 👁 | 👁 | 👁 |
+| Économie | 👁 | ✋ | 👁 | 👁 | 👁 | 👁 | ✏️ | ✏️ | — | 👁 | 👁 | 👁 |
+| Société et démographie | 👁 | 👁 | 👁 | ✏️ | — | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 |
+| Personnages et idées | ✋ | ✋ | 👁 | 👁 | ✏️ | ✏️ | 👁 | ✋ | ✏️ | 👁 | 👁 | 👁 |
+| Politique et lois | — | — | — | 👁 | 👁 | 👁 | 👁 | — | 👁 | ✏️ | ✏️ | 👁 |
+| Conflits et diplomatie | — | — | ✋ | 👁 | 👁 | 👁 | 👁 | — | 👁 | 👁 | ✋ | ✏️ |
+| Interface et rendu | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 | 👁 |
 
 ## Les rythmes
 
@@ -69,16 +71,16 @@ L'**interface et le rendu** lisent tout et n'écrivent rien (D13). Ils transmett
 1. Le personnage demande « construire » sur sa parcelle (✋ vers Bâti).
 2. Bâti vérifie les règles, la pente et l'argent, puis modifie le bâtiment : ornement et taille augmentent (G2).
 3. Économie débite le patrimoine (G5, via sa demande) et paie les maçons (G6).
-4. Personnages recalcule son prestige à partir de ses bâtiments (G5).
+4. Son rang ou sa réputation en tient compte (notion encore ouverte, Q12).
 5. Le rendu dessine la nouvelle façade. Rien d'autre à prévoir.
 
 **Un blocus maritime**
-1. Diplomatie déclare la guerre (G10) ; Flux ferme des liaisons maritimes (G3).
+1. Diplomatie déclare la guerre (G13) ; Flux ferme des liaisons maritimes (G3).
 2. Économie voit le coût de transport augmenter : les prix importés montent, des stocks s'épuisent (G6).
 3. Démographie voit le niveau de vie baisser (G4) ; les opinions se tendent (G8).
 
 ## Points à trancher
 
-- **Organisations** (sociétés, syndicats, partis, Églises, États) : dans G5 Acteurs ou dans une grandeur à part ?
-- **Territoires** : faut-il séparer le découpage administratif (communes, comtés), qui sert aux lois, de la souveraineté, qui sert à la diplomatie ?
-- **Prestige** : calculé à partir des biens et des liens, ou stocké et mis à jour ?
+- ~~Organisations~~ : grandeur à part (G12), modèle générique en esquisse dans `domaines/personnages-idees.md`. À valider.
+- ~~Territoires~~ : une seule hiérarchie (D20).
+- **Prestige** : notion encore floue, voir Q12. Pas nécessaire avant J2.
