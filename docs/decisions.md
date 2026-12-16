@@ -20,3 +20,6 @@
 | D14 | 2026-12-09 | Cœur de simulation en Rust, sans affichage, déterministe (hasard à graine, pas d'horloge, ordre d'itération stable). | Rejouer, sauvegarder, tester. | `fondations.md` §8 |
 | D15 | 2026-12-09 | Interface web (Canvas 2D puis WebGL), puis Tauri pour le bureau ; le cœur pourra être compilé en WebAssembly. | Continuité avec les maquettes. | `fondations.md` §8 |
 | D16 | 2026-12-09 | Travail par jalons et chantiers, un seul chantier actif (voir `methode.md`). | Avancer seul sans se perdre. | — |
+| D17 | 2026-12-16 | Le projet avance par un prototype qui s'agrandit, pas par une conception complète préalable. Chaque domaine entre d'abord en version naïve. | Les collisions entre concepts n'apparaissent qu'en faisant tourner ; un détail non vérifiable serait à refaire. | Conversation de méthode |
+| D18 | 2026-12-16 | Neuf domaines de conception, qui se parlent uniquement par des grandeurs communes ; un seul domaine propriétaire par grandeur (`interactions.md`). | Permettre à un domaine de grossir sans casser les autres. | Conversation de méthode |
+| D19 | 2026-12-16 | Deux rails : la conception est libre, le développement tenu par le jalon (un chantier à la fois, pas de code sans fiche validée). | L'auteur travaille seul, depuis son téléphone ; sa capacité de vérification est la limite. | Conversation de méthode |

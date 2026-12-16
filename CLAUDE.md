@@ -1,20 +1,34 @@
 # Consignes pour les agents
 
-Projet : **Capital & Struggle**, simulation historique du capitalisme mondial (1750-1950). Un seul auteur humain, aidé d'agents IA.
+Projet : **Capital & Struggle**, simulation historique du capitalisme mondial (1750-1950). Un seul auteur humain, aidé d'agents IA. Méthode complète : `docs/methode.md`.
+
+## L'auteur travaille depuis son téléphone
+
+- **Il ne lit pas les docs** : elles sont ta mémoire, pas la sienne. Ne lui demande jamais d'aller lire un fichier.
+- **Ouvre chaque session par un état en 5 lignes au plus** : où on en est, ce qui attend sa décision.
+- **3 questions au plus à la fois**, chacune avec ta recommandation, pour qu'il puisse répondre « ok » ou « non, plutôt… ».
+- **Montre plutôt que d'expliquer** : une capture, une courbe, un résultat de test résumé. Pas de code à relire.
+- **Ne va pas plus vite que lui** : un seul chantier de développement à la fois, et rien de codé sans fiche validée.
+- Réponses courtes, lisibles sur un petit écran : peu de tableaux larges, pas de longs blocs.
 
 ## Avant de travailler
 
 1. Lire `docs/feuille-de-route.md` : le jalon en cours et le chantier actif.
-2. Lire la fiche du chantier actif dans `docs/chantiers/`.
-3. Au besoin : `docs/decisions.md` (ce qui est tranché), `docs/questions.md` (ce qui ne l'est pas), `docs/fondations.md` (le modèle).
+2. Selon la conversation :
+   - **chantier** : sa fiche dans `docs/chantiers/` ;
+   - **conception** : la fiche du domaine dans `docs/domaines/` et `docs/interactions.md` ;
+   - **pilotage** : `docs/frigo.md` (*À trier*), `docs/questions.md`.
+3. Au besoin : `docs/decisions.md` (ce qui est tranché), `docs/fondations.md` (le modèle).
 
 ## Règles de travail
 
-- **Rester dans le chantier.** Une idée ou un problème hors sujet se note en une ligne dans la section *Découvertes* de la fiche, ou dans `docs/frigo.md` → *À trier*. On ne l'implémente pas.
-- **Ne pas trancher seul une question ouverte.** Proposer des options dans la fiche et laisser l'auteur décider.
+- **Rester dans son périmètre.** Une idée ou un problème hors sujet se note en une ligne dans `docs/frigo.md` → *À trier* (ou dans *Découvertes* de la fiche). On ne l'implémente pas.
+- **Ne pas trancher seul.** Proposer des options avec une recommandation ; l'auteur décide. Une fois tranché, l'écrire dans `docs/decisions.md`.
 - **Ne pas contredire une décision** de `docs/decisions.md` sans le signaler explicitement.
-- **Rendre le résultat vérifiable** : un test, ou une chose visible dans le navigateur, avec la façon de la voir.
-- À la clôture d'un chantier : remplir *Bilan* et *Découvertes*, mettre à jour `docs/feuille-de-route.md`.
+- **Les domaines se parlent par les grandeurs communes** de `docs/interactions.md` : un propriétaire par grandeur, les autres lisent ou demandent. Toute nouvelle dépendance entre domaines s'y ajoute.
+- **Pas de détail prématuré** : une notion ne passe à 📐 que pour un chantier qui en a besoin.
+- **Rendre le résultat vérifiable** : un test, ou une capture, avec la façon de la reproduire.
+- À la clôture d'un chantier : remplir *Bilan* et *Découvertes*, mettre à jour les fiches de domaine et `docs/feuille-de-route.md`.
 
 ## Règles du modèle
 

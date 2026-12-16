@@ -22,13 +22,19 @@ Seuls les premiers sont détaillés. La liste bougera.
 
 | # | Chantier | Statut | Fiche |
 |---|---|---|---|
+| 00 | Carte des interactions (`interactions.md`) : relire et corriger le brouillon | conception, à faire | — |
 | 01 | Squelette Rust : espace de travail Cargo, temps, hasard à graine, tests de déterminisme | à cadrer | — |
 | 02 | Prototype économique minimal : une ville, quelques biens, sans affichage, sortie en courbes. Objectif : vérifier tôt que l'émergence fonctionne. | à cadrer | — |
+| 02b | Test de charge du moteur : 100 000 parcelles et 10 000 acteurs pendant 200 ans simulés, chronométrés | à cadrer, après 01 | — |
 | 03 | Portage du relief, des champs et des chemins (maquette v4) en Rust | plus tard | — |
 | 04 | Visionneuse web lisant l'export du moteur | plus tard | — |
 | 05 | Croissance de la ville pilotée par l'économie | plus tard | — |
 
-*Le chantier 02 porte le principal risque du projet. Il peut se faire avant ou en parallèle du 01.*
+*Le 00 est une conversation de conception, sans code. Les 02 et 02b traitent les deux grands risques (émergence, performances) : à faire tôt.*
+
+## Conception des domaines
+
+En parallèle, sans limite, depuis le téléphone : voir `domaines/`. Les notions à mûrir en premier pour J1 sont l'« unité » de bâtiment (Bâti), les marchés et les établissements (Économie), et les groupes de population (Société).
 
 ## Chantier actif
 

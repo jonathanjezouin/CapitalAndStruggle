@@ -2,6 +2,12 @@
 
 *Quelques lignes à chaque revue de la semaine. Le plus récent en haut.*
 
+## 2026-12-16
+
+- Méthode adaptée au téléphone : deux rails (conception libre, développement tenu par le jalon), trois types de conversations.
+- Neuf fiches de domaines créées, et un brouillon de la carte des interactions.
+- Prochaine étape : relire la carte des interactions (chantier 00), puis lancer 01 ou 02.
+
 ## 2026-12-09
 
 - J0 atteint : vision, fondations et quatre maquettes.
