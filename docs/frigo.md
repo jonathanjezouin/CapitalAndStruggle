@@ -1,6 +1,6 @@
 # Frigo
 
-*Les idées gardées au frais. Rien ici n'est engagé. On les ressort quand un jalon en a besoin.*
+*Les idées gardées au frais. Les pistes détaillées ont leur fiche dans `pistes/`. Rien ici n'est engagé. On les ressort quand un jalon en a besoin.*
 
 ## À trier
 
@@ -35,6 +35,7 @@
 ### Personnages et influence
 - Rôles jouables : chef d'État, intellectuel, révolutionnaire, général, industriel, financier. (`conception.md`)
 - Score comme héritage : la descendance intellectuelle sur la carte du monde. (`conception.md`)
+- **Idées et techniques élaborées et diffusées par des personnes et des lieux**, au lieu d'une recherche nationale. Fiche détaillée : `pistes/idees-et-techniques.md`. (J5, avec un lien vers J1 pour les techniques)
 
 ## Abandonné
 
