@@ -80,15 +80,29 @@ label.ck{display:block;margin:4px 0;cursor:pointer}
   <li><b>Le lotissement se fait dans les limites du champ.</b> Le type dépend du propriétaire et de l’époque : cottages, dos-à-dos, rangées, villas du domaine.</li>
   <li><b>La ville garde la trace de son passé.</b> Les haies entre deux champs lotis deviennent des rues. Les cours du vieux bourg se densifient. Les communaux sont clos en 1797 et le chemin de fer rase ce qui le gêne.</li>
  </ol>
- <p class="note">Ce qui reste factice : la courbe de population et les dates des filatures sont écrites d’avance. Dans le jeu, elles viendront de la simulation économique.</p>
+ <p class="note" id="econote">Ce qui reste factice : la courbe de population et les dates des filatures sont écrites d’avance. Dans le jeu, elles viendront de la simulation économique.</p>
+ <h2>Moteur de la croissance</h2>
+ <select id="eco" style="font:13px system-ui;padding:4px 6px;width:100%"><option value="">Courbe écrite d’avance (1750–1850)</option></select>
+ <p class="note" style="margin-top:6px">Avec un bourg simulé, Kettleford garde sa géographie et son passé d’avant 1800 ; ensuite ses logements et ses filatures suivent ceux du bourg choisi dans la maquette économique du West Riding (1800–1829).</p>
  <h2>Chronique</h2>
  <p class="note" style="margin-top:-4px">Cliquer sur une ligne pour s’y rendre.</p>
  <div id="ev"></div>
 </aside>
 </main>
+<script src="../economie/sim.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+/* ---------- branchement sur la maquette économique ----------
+   ?eco=<bourg> : à partir de 1800, Kettleford pousse comme le bourg simulé du West Riding (prototypes/economie/sim.js).
+   Ses logements suivent ceux du bourg simulé (bâtis quand le loyer paie la construction), ses filatures sont celles
+   que les entrepreneurs simulés y lancent, avec leur nom. Avant 1800, rien ne change : la simulation commence en 1800. */
+const ECO=(()=>{const id=new URLSearchParams(location.search).get('eco');if(!id||!window.SIM)return null;const d=SIM.NODES.find(n=>n[0]===id);if(!d)return null;
+ const years=30,EW=SIM.run({seed:1,years}),H=EW.hist,at=y=>H[Math.min(H.length-1,Math.max(0,(y-1800)*12+11))].nodes[id];
+ const mills=EW.ests.filter(e=>e.node.id===id&&e.rec!=='mine'&&e.start>=0).map(e=>({y:1800+Math.floor(e.ready/12),rec:e.rec,owner:e.owner.name,end:e.end===null?null:1800+Math.floor(e.end/12),mods:e.modules}));
+ const grow=EW.ests.filter(e=>e.node.id===id&&e.rec!=='mine').reduce((a,e)=>{for(const[m,k]of e.hist)if(m>0)a.push({y:1800+Math.floor(m/12),k,owner:e.owner.name,rec:e.rec});return a},[]);
+ return{id,name:d[1],end:1800+years-1,h0:H[0].nodes[id].housT,pop0:H[0].nodes[id].popT,at,mills,grow}})();
+const END=ECO?ECO.end:1850;
 /* ---------- hasard déterministe, bruit ---------- */
 let SEED=1750;
 function rnd(){SEED=SEED+0x6D2B79F5|0;let t=Math.imul(SEED^SEED>>>15,1|SEED);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
@@ -288,7 +302,8 @@ function devMill(p,t,base,rec,T,o){const c=C[p.cell];let B=base;
  gnd(rec,B,'#8f8a7c',t);
  if(rnd()<.75){const lodge=bandD(bandS(B,F,smd-L*.35,smd+L*.3,PT),F,4+D+8,4+D+8+R(12,20),PT);if(lodge.length&&aabs(lodge)>200)gnd(rec,lodge,'#5f8494',t+1)}
  const mb=bandD(bandS(B,F,smd-L/2,smd+L/2,PT),F,4,4+D,PT);if(!mb.length)return;
- const nm=o.name;bld(rec,mb,F,4+D/2,{h:t<1815?14:18,mat:'ardoise2',y0:t,name:nm,by,info:`Filature de coton, ${t<1815?4:5} étages, machine à vapeur`,p:p.id,cnt:0});
+ const nm=o.name;bld(rec,mb,F,4+D/2,{h:t<1815?14:18,mat:'ardoise2',y0:t,name:nm,by,info:o.info||`Filature de coton, ${t<1815?4:5} étages, machine à vapeur`,p:p.id,cnt:0});
+ if(o.water){MILLS.push({x:p.cx,y:p.cy,y0:t,ch:null,name:nm});LB.push({x:p.cx,y:p.cy+2,txt:nm,y0:t,y1:9999,min:.55,cls:'m'});return}   // roue à eau : ni machine ni cheminée
  const eh=bandD(bandS(B,F,smd+L/2,smd+L/2+11,PT),F,4,15,PT);if(eh.length)bld(rec,eh,F,9.5,{h:9,mat:'ardoise2',y0:t,name:'Salle des machines',by,p:p.id,cnt:0});
  if(rnd()<.6){const wh=bandD(bandS(B,F,smd-L/2,smd-L/2+R(22,32),PT),F,4+D+3,4+D+3+R(10,13),PT);if(wh.length&&aabs(wh)>150)bld(rec,wh,F,4+D+3+6,{h:10,mat:'ardoise2',y0:t+RI(3,12),name:'Entrepôt de coton',by,p:p.id,cnt:0})}
  const[chx,chy]=xyOf(F,smd+L/2+5.5,19);const ch=addO({k:'ch',x:chx,y:chy,r:2.3,h:42,y0:t,poly:null});rec.objs.push(ch.id);
@@ -344,7 +359,9 @@ EV.push({y:1750,t:`Kettleford, bourg de marché : ${H0} maisons, la plupart le l
 
 /* ---------- 6. la simulation : chaque année, qui lotit quoi ---------- */
 const MILLY=[1786,1792,1797,1801,1805,1809,1813,1817,1821,1824,1828,1831,1835,1839,1843,1847];
-const target=t=>H0+(POP(t)-POP(1750))/5.4;
+const target0=t=>H0+(POP(t)-POP(1750))/5.4;
+// avec l'économie : après 1800, le parc de logements suit celui du bourg simulé (en proportion)
+const target=t=>!ECO||t<1800?target0(t):target0(1800)*ECO.at(t).housT/ECO.h0;
 const devNb=(c,t)=>{let n=0;for(const j of c.nb)if(CD[j]<=t)n++;return n};
 function score(p,t){const c=C[p.cell];let s=Math.hypot(p.cx*1.08,p.cy)*(1+3*c.slope)-48*devNb(c,t);
  for(const m of MILLS)if(m.y0<=t)s-=190*Math.exp(-Math.hypot(p.cx-m.x,p.cy-m.y)/230);
@@ -361,13 +378,14 @@ function autoDev(p,t){const o0=ownerAt(p,t),ow=O[o0];let type;
  const nst=type==='cottages'?'':'';p.hist.push({y:t,t:`${t} : loti par ${O[o].name}, ${r.houses} ${TY[type].nm}`});
  if(r.houses>=30||ow.kind==='lord')EV.push({y:t,t:`${O[o].name} lotit ${p.name} : ${r.houses} ${TY[type].nm}`,x:p.cx,y:p.cy})}
 let mi=0;
-function newMill(t){let bp=null,bs=Infinity;for(const p of PA){if(p.y0>t||p.y1<=t||p.devY<9999||p.reserved||['place','church','park'].includes(p.use))continue;const ow=O[ownerAt(p,t)];if(ow.kind==='commune'||ow.kind==='church')continue;
-  const rd=Math.abs(p.cy-ry(p.cx)),c=C[p.cell];if(!(t<1815?(c.meadow||rd<70):(rd<300||(t>=1838&&lineD(p.cx,p.cy,RL)<220))))continue;if(!access(p,t))continue;
+function newMill(t,sim){let bp=null,bs=Infinity;for(const p of PA){if(p.y0>t||p.y1<=t||p.devY<9999||p.reserved||['place','church','park'].includes(p.use))continue;const ow=O[ownerAt(p,t)];if(ow.kind==='commune'||ow.kind==='church')continue;
+  const rd=Math.abs(p.cy-ry(p.cx)),c=C[p.cell],water=sim?sim.rec==='water':t<1815;if(!(water?(c.meadow||rd<70):(rd<300||(t>=1838&&lineD(p.cx,p.cy,RL)<220))))continue;if(!access(p,t))continue;
   let s=Math.hypot(p.cx,p.cy)*.8+(millNear(p,t,170)?600:0)+p.nz*220+(c.meadow?-60:0)+(ow.kind==='lord'?250:0);if(s<bs){bs=s;bp=p}}
- if(!bp)return;const o=MO[mi%MO.length],sel=O[ownerAt(bp,t)];mi++;bp.own.push({y:t,o});bp.noDev=false;
- const nm=`Filature ${bp.name.split(' ')[0]} (${O[o].name})`;const r=develop(bp,t,'filature',{owner:o,name:nm});
- bp.hist.push({y:t,t:`${t} : ${O[o].name} achète le champ à ${sel.name} et y bâtit une filature`});
- EV.push({y:t,t:`${O[o].name} achète ${bp.name} à ${sel.name} et y bâtit une filature`,x:bp.cx,y:bp.cy});bp.noDev=true}
+ if(!bp)return;const o=sim?(O.find(q=>q.kind==='mill'&&q.name===sim.owner)||O[owner(sim.owner,'mill','#9b3a32',Infinity)]).id:MO[mi%MO.length],sel=O[ownerAt(bp,t)];mi++;bp.own.push({y:t,o});bp.noDev=false;
+ const what=sim?(sim.rec==='water'?'filature hydraulique':'filature à vapeur')+` de ${sim.mods} module${sim.mods>1?'s':''} (${sim.mods*40} postes)`:'filature';
+ const nm=`Filature ${bp.name.split(' ')[0]} (${O[o].name})`;const r=develop(bp,t,'filature',{owner:o,name:nm,water:sim&&sim.rec==='water',info:sim?`${what[0].toUpperCase()+what.slice(1)}, décidée par la simulation économique`:undefined});
+ bp.hist.push({y:t,t:`${t} : ${O[o].name} achète le champ à ${sel.name} et y bâtit une ${what}`});
+ EV.push({y:t,t:`${O[o].name} achète ${bp.name} à ${sel.name} et y bâtit une ${what}`,x:bp.cx,y:bp.cy});bp.noDev=true;if(sim)sim.p=bp}
 function newChurch(t,name){let sx=0,sy=0,n=0;for(const o of OB)if(o.k==='b'&&o.cnt&&o.y0>1795&&o.y0<=t&&o.y1>t){const[x,y]=cen(o.poly);sx+=x;sy+=y;n++}if(!n)return;sx/=n;sy/=n;
  let bp=null,bd=1e9;for(const p of PA){if(p.y0>t||p.y1<=t||p.devY<9999||p.noDev||p.reserved||!access(p,t))continue;const d=Math.hypot(p.cx-sx,p.cy-sy);if(d<bd){bd=d;bp=p}}if(!bp)return;
  const sel=O[ownerAt(bp,t)];bp.own.push({y:t,o:CHURCH});develop(bp,t,'church',{owner:CHURCH,name,by:'souscription des fidèles',info:`Église bâtie en ${t} pour les nouveaux quartiers`});bp.noDev=true;
@@ -382,10 +400,13 @@ function rebuilds(t){for(const p of PA){const d=curDev(p,t);if(!d||d.type!=='cot
 function railWorks(t){let n=0;OB.forEach(o=>{if(o.poly&&o.y0<=t&&o.y1>t&&nearRail(o.poly)){o.y1=t;if(o.k==='b')n+=o.cnt}else if(o.poly&&o.y0>t&&nearRail(o.poly))o.y1=o.y0});TR.forEach(tr=>{if(tr.y1>t&&lineD(tr.x,tr.y,RL)<9)tr.y1=t});HC-=n;
  for(const p of PA.filter(q=>q.cell===STC)){const d=curDev(p,t);if(d)HC-=demolish(d,t);const sel=O[ownerAt(p,t)];p.own.push({y:t,o:RAILCO});p.devY=Math.min(p.devY,t);develop(p,t+1,'gare',{owner:RAILCO});p.hist.push({y:t,t:`${t} : acheté à ${sel.name} par la compagnie, qui y bâtit la gare`})}
  EV.push({y:t+1,t:`Le chemin de fer de Thornley arrive. Pour la voie et la gare, ${n} maisons sont rasées.`,x:500,y:-170})}
-for(let t=1751;t<=1850;t++){
+for(let t=1751;t<=END;t++){
  HC+=ADDAT[t];
  if(t===1797)enclose(t);
- if(MILLY.includes(t))newMill(t);
+ if(MILLY.includes(t)&&(!ECO||t<1800))newMill(t);
+ if(ECO){for(const m of ECO.mills)if(m.y===t)newMill(t,m);
+  for(const m of ECO.mills)if(m.end===t)EV.push({y:t,t:`${m.owner} ferme sa ${m.rec==='water'?'filature hydraulique':'filature à vapeur'}`,x:m.p?m.p.cx:0,y:m.p?m.p.cy:0});
+  for(const g of ECO.grow)if(g.y===t&&!ECO.mills.some(m=>m.owner===g.owner&&m.y===t))EV.push({y:t,t:`${g.owner} : sa ${g.rec==='water'?'filature hydraulique':'filature à vapeur'} passe à ${g.k} module${g.k>1?'s':''}`,x:0,y:0})}
  if(t===1824)newChurch(t,'Église Saint-Jean');if(t===1841)newChurch(t,'Église Saint-Thomas');
  if(t===1837)railWorks(t);
  if(t>=1816)rebuilds(t);
@@ -495,19 +516,19 @@ function along(pts,d){for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],
 const RLEN=RLW.reduce((s,p,i)=>i?s+Math.hypot(p[0]-RLW[i-1][0],p[1]-RLW[i-1][1]):0,0);
 function dyn(time){gd.setTransform(1,0,0,1,0,0);gd.clearRect(0,0,dy.width,dy.height);if(!$('anim').checked)return;const t=YEAR,k=dpr*sc;gd.setTransform(k,0,0,k,dpr*(cw/2-vx*sc),dpr*(ch/2-vy*sc));
  const puff=(x,y,i,n,str)=>{for(let j=0;j<n;j++){const ph=(((time*.00022+j/n+x*.013+i*.37)%1)+1)%1,r=2.5+ph*13;gd.fillStyle=`rgba(${str?'70,66,62':'235,235,232'},${(.42*(1-ph)).toFixed(3)})`;gd.beginPath();gd.arc(x+ph*55+Math.sin(ph*6+i)*4,y-ph*18+Math.cos(ph*5+i)*3,r,0,6.283);gd.fill()}};
- MILLS.forEach((m,i)=>{if(alive(m.ch,t))puff(m.ch.w[0],m.ch.w[1],i,7,true)});
+ MILLS.forEach((m,i)=>{if(m.ch&&alive(m.ch,t))puff(m.ch.w[0],m.ch.w[1],i,7,true)});
  if(t>=1838){const u=(time*.00003)%2,d=(u<1?u:2-u)*(RLEN-60)+10;for(let c=0;c<6;c++){const[x,y,a]=along(RLW,Math.max(0,d-c*13*(u<1?-1:1)+ (u<1?65:0)));gd.save();gd.translate(x,y);gd.rotate(a);gd.fillStyle=c===0?'#2a2a2a':'#6d3b2c';gd.fillRect(-5.5,-1.6,11,3.2);gd.restore();if(c===0)puff(x,y,99,4,false)}}}
 function loop(time){if(dirty)draw();dyn(time);requestAnimationFrame(loop)}
 /* ---------- 9. interface ---------- */
-function setYear(y){YEAR=Math.max(1750,Math.min(1850,y|0));$('year').value=YEAR;$('yr').textContent=YEAR;$('ylab').textContent=YEAR;dirty=true;panel()}
+function setYear(y){YEAR=Math.max(1750,Math.min(END,y|0));$('year').value=YEAR;$('yr').textContent=YEAR;$('ylab').textContent=YEAR;dirty=true;panel()}
 function panel(){const t=YEAR;let h=0,mills=0;OBB.forEach(o=>{if(alive(o,t))h+=o.cnt});MILLS.forEach(m=>{if(m.y0<=t)mills++});const fp=PA.filter(p=>p.y0<=t&&p.y1>t&&p.devY>t&&!p.noDev).length,ow=new Set(PA.filter(p=>p.y0<=t&&p.y1>t).map(p=>ownerAt(p,t))).size,dv=PA.filter(p=>p.devY>1700&&p.devY<=t).length;
- $('stats').innerHTML=[['Logements',h.toLocaleString('fr-FR')],['Habitants (≈ 5,5 par logement)',Math.round(h*5.5/100*100).toLocaleString('fr-FR')],['Filatures',mills],['Champs lotis depuis 1750',dv],['Champs encore cultivés',fp],['Propriétaires',ow]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+ $('stats').innerHTML=[['Logements',h.toLocaleString('fr-FR')],['Habitants (≈ 5,5 par logement)',Math.round(h*5.5/100*100).toLocaleString('fr-FR')],['Filatures',mills],...(ECO&&t>=1800?[[`${ECO.name} simulé : habitants du bourg`,Math.round(ECO.at(t).popT).toLocaleString('fr-FR')],[`${ECO.name} simulé : loyer`,(ECO.at(t).rentT*20/52).toFixed(1).replace('.',',')+' s par semaine']]:[]),['Champs lotis depuis 1750',dv],['Champs encore cultivés',fp],['Propriétaires',ow]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
  $('ev').innerHTML=EV.filter(e=>e.y<=t).slice(-40).reverse().map((e,i)=>`<div data-i="${EV.indexOf(e)}"><b>${e.y}</b><span>${e.t}</span></div>`).join('');legend()}
 function legend(){const L=$('leg');if(MODE==='paysage'){$('legt').textContent='Légende';L.innerHTML=[['#a88d57','Chaume'],['#a85c3e','Tuile'],['#5f6772','Ardoise'],['#545a63','Filature, entrepôt'],['#b2a46c','Champ labouré'],['#809c54','Pâture, pré'],['#a0957a','Rue, cour, sol bâti'],['#4a6332','Haie'],['#7b9850','Jardin'],['#8e8775','Arrière-cour']].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}
  else if(MODE==='owners'){$('legt').textContent='Propriétaires';L.innerHTML=[[O[LORD].color,'Lord Ashby'],[O[CHURCH].color,'Paroisse'],[O[COMM].color,'Communaux (avant 1797)'],[O[BOURG].color,'Marchands du bourg'],['hsl(140,30%,58%)','Petits propriétaires (une couleur chacun)'],['#de8a35','Entrepreneurs'],['#9b3a32','Filateurs'],['#444','Chemin de fer']].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}
  else{$('legt').textContent='Année du premier lotissement';L.innerHTML='<div class="ramp"></div><div class="rl"><span>avant 1750</span><span>1790</span><span>1820</span><span>1850</span></div><span><i style="background:#ebebe1"></i>Encore cultivé</span>'}}
 $('year').addEventListener('input',e=>setYear(+e.target.value));
-let playing=null;$('play').onclick=()=>{if(playing){clearInterval(playing);playing=null;$('play').textContent='▶';return}if(YEAR>=1850)setYear(1750);$('play').textContent='❚❚';playing=setInterval(()=>{if(YEAR>=1850){clearInterval(playing);playing=null;$('play').textContent='▶';return}setYear(YEAR+1)},320)};
+let playing=null;$('play').onclick=()=>{if(playing){clearInterval(playing);playing=null;$('play').textContent='▶';return}if(YEAR>=END)setYear(1750);$('play').textContent='❚❚';playing=setInterval(()=>{if(YEAR>=END){clearInterval(playing);playing=null;$('play').textContent='▶';return}setYear(YEAR+1)},320)};
 $('anim').onchange=()=>{};$('lab').onchange=()=>dirty=true;
 const Z={ville:()=>[0,-30,fitSc()],quartier:()=>[40,-40,1.35],maisons:()=>[-10,-40,4]};
 document.querySelectorAll('#zoom button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#zoom button').forEach(x=>x.classList.toggle('on',x===b));[vx,vy,sc]=Z[b.dataset.z]();dirty=true});
@@ -524,6 +545,8 @@ function tip(e){if(e.target.closest('.seg,#bar'))return;const T=$('tip'),t=YEAR,
  if(b){html=`<b>${b.name}</b><div class="h">${b.info?b.info+'<br>':''}${b.y0<=1700?'avant 1750':'bâtie en '+b.y0}${b.by?', '+b.by:''}</div>`}
  else{const p=PA.find(q=>q.y0<=t&&q.y1>t&&pip(q.P,x,y));if(p){const o=O[ownerAt(p,t)],d=curDev(p,t);html=`<b>${p.name}</b> · ${(p.A/1e4).toFixed(1).replace('.',',')} ha<div class="h">Propriétaire en ${t} : ${o.name} (${KIND[o.kind]})<br>${d?'Loti : '+TY[d.type].nm+' ('+(d.y<=1700?'avant 1750':d.y)+')':{arable:'Champ labouré',pasture:'Pâture',meadow:'Pré de fauche, inondable',heath:'Lande commune',park:'Parc'}[p.use]||''}</div><div class="h">${p.hist.filter(h=>h.y<=t).map(h=>'<div>· '+h.t+'</div>').join('')}</div>`}}
  if(!html){T.style.display='none';return}T.innerHTML=html;T.style.display='block';const X=e.offsetX+16,Y=e.offsetY+16;T.style.left=Math.min(X,cw-T.offsetWidth-8)+'px';T.style.top=Math.min(Y,ch-T.offsetHeight-8)+'px'}
+if(window.SIM){const sel=$('eco');for(const d of SIM.NODES)sel.insertAdjacentHTML('beforeend',`<option value="${d[0]}">Comme ${d[1]} (simulé, 1800–1829)</option>`);sel.value=ECO?ECO.id:'';sel.onchange=()=>{location.search=sel.value?'?eco='+sel.value:''}}
+if(ECO){$('year').max=END;document.querySelector('h1').textContent=`Kettleford, 1750–${END} : la ville pousse comme ${ECO.name}`;$('econote').textContent=`Avant 1800, la courbe de population et les dates des filatures sont écrites d’avance. Depuis 1800, elles viennent de la simulation économique : Kettleford bâtit au rythme des logements de ${ECO.name} simulé, et ses filatures sont celles qu’y lancent les entrepreneurs simulés.`}
 window.addEventListener('resize',resize);resize();[vx,vy,sc]=Z.ville();setYear(1750);requestAnimationFrame(loop);
 window.__stats={cells:C.length,parcels:PA.length,objects:OB.length,trees:TR.length,H0,HC,mills:MILLS.length};
 </script>

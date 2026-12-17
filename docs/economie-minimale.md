@@ -375,7 +375,7 @@ Ces éléments sont laissés de côté pour ce premier modèle :
 
 1. **Une maquette jetable dans le navigateur** (`prototypes/economie/`). Elle ne gère que les marchés, sans parcelles : une douzaine de bourgs placés comme dans le West Riding, avec leurs liaisons, simulés sur quelques années à partir de 1800. Elle affiche des courbes (prix, salaires réels, fabriques, population, loyers) et une carte schématique. Des réglages permettent de rejouer les contrefactuels C6 à C8 et de les comparer à la partie de référence.
 2. **Le réglage** des paramètres jusqu'à ce que les critères C1 à C8 tiennent (fait en partie, voir § 18).
-3. **Le branchement sur la v4** : la population et les fabriques de la maquette économique remplacent les courbes factices de la vue parcellaire.
+3. **Le branchement sur la v4** : la population et les fabriques de la maquette économique remplacent les courbes factices de la vue parcellaire. *Fait en première version* : `vue-parcellaire/index.html?eco=halifax`. Après 1800, Kettleford bâtit au rythme du parc de logements du bourg simulé (en proportion), et y reçoit les filatures que les entrepreneurs simulés lancent dans ce bourg, avec leur nom et leur type (roue à eau sans cheminée, ou vapeur). Reste à faire : choisir le champ selon le loyer du lieu plutôt que selon une note fixe, et passer la vue sur un vrai bourg plutôt que sur Kettleford.
 4. **Le portage en Rust**, avec le squelette de l'étape 1 de `fondations.md`.
 
 ## 18. Ce que le réglage a appris (décembre 2026)
