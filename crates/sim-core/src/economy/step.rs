@@ -351,6 +351,10 @@ impl World {
                     self.nodes[home].pool += mg;
                     let zh = self.nodes[home].zones[0];
                     self.zones[zh].serv_rev += q * c;
+                    if !self.warm {
+                        let key = format!("{}|{}", self.nodes[pa].id, self.nodes[pb].id);
+                        *self.flow_y.entry(key).or_insert(0.0) += q * WEIGHT[g];
+                    }
                     if jb {
                         self.exports[g] += q;
                         self.nodes[j].mq[g] -= q;

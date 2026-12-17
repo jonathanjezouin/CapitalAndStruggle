@@ -6,13 +6,11 @@
 //! ```
 //!
 //! `run` écrit en JSON l'historique mensuel, les établissements et les événements ; `criteria` écrit les mesures
-//! du banc d'essai (docs/economie-minimale.md, § 2).
+//! du banc d'essai (docs/economie-minimale.md, § 2). `--reservoir` : 0,75 pour une main-d'œuvre abondante.
 
 use std::process::ExitCode;
 
-use serde_json::json;
-use sim_core::economy::data::{GOOD_IDS, NODES, REC};
-use sim_core::economy::{criteria, Params, World};
+use sim_core::economy::{export, Params, World};
 
 fn usage() -> ExitCode {
     eprintln!("usage : sim-cli run|criteria [--seed N] [--years N] [--closed] [--rochdale] [--bad-harvest] [--coal X] [--reservoir X] [--settlement X]");
@@ -25,8 +23,7 @@ fn main() -> ExitCode {
     let mut par = Params::default();
     let mut i = 1;
     while i < args.len() {
-        let val = |i: usize| args.get(i + 1).cloned().unwrap_or_default();
-        let num = |i: usize| val(i).parse::<f64>().ok();
+        let num = |i: usize| args.get(i + 1).and_then(|v| v.parse::<f64>().ok());
         match args[i].as_str() {
             "--closed" => par.open = false,
             "--rochdale" => par.rochdale = true,
@@ -53,25 +50,8 @@ fn main() -> ExitCode {
         i += 1;
     }
     let out = match cmd.as_str() {
-        "run" => {
-            let w = World::run(par);
-            let ests: Vec<_> = w
-                .ests
-                .iter()
-                .map(|e| {
-                    json!({ "id": e.id, "owner": w.actors[e.owner].name, "node": w.nodes[e.node].id, "rec": REC[e.rec].id,
-                        "modules": e.modules, "start": e.start, "end": e.end, "hist": e.hist })
-                })
-                .collect();
-            json!({
-                "goods": GOOD_IDS,
-                "nodes": NODES.iter().map(|n| n.id).collect::<Vec<_>>(),
-                "hist": w.hist,
-                "ests": ests,
-                "events": w.events,
-            })
-        }
-        "criteria" => serde_json::to_value(criteria(par.seed, par.years)).expect("sérialisation"),
+        "run" => export::world(&World::run(par)),
+        "criteria" => export::criteria_json(par.seed, par.years),
         _ => return usage(),
     };
     println!("{out}");

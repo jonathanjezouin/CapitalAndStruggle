@@ -7,7 +7,8 @@ use crate::math::{hypot, js_round, max, min};
 use crate::rng::Rng;
 
 /// Les réglages d'une partie (les mêmes que `DEFAULTS` dans la maquette).
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[serde(default, rename_all = "camelCase")]
 pub struct Params {
     pub seed: u32,
     pub years: u32,
@@ -236,6 +237,9 @@ pub struct Record {
     /// Un par bourg, dans l'ordre de `NODES`.
     pub nodes: Vec<NodeRec>,
     pub rw: f64,
+    /// Exportations et importations cumulées depuis 1800, par bien.
+    pub exports: [f64; NG],
+    pub imports: [f64; NG],
 }
 
 pub struct World {
@@ -258,6 +262,9 @@ pub struct World {
     pub tq: HashMap<(usize, usize, usize, bool), f64>,
     pub hist: Vec<Record>,
     pub events: Vec<Event>,
+    /// Trafic de l'année en cours entre deux marchés (clé « a|b », en unités de poids), et celui des années écoulées.
+    pub flow_y: std::collections::BTreeMap<String, f64>,
+    pub years: Vec<std::collections::BTreeMap<String, f64>>,
     pub exports: [f64; NG],
     pub imports: [f64; NG],
     /// Salaire réel moyen à la fin du rodage.
@@ -384,6 +391,8 @@ impl World {
             tq: HashMap::new(),
             hist: Vec::new(),
             events: Vec::new(),
+            flow_y: Default::default(),
+            years: Vec::new(),
             exports: [0.0; NG],
             imports: [0.0; NG],
             rw0: 0.0,

@@ -89,6 +89,7 @@ label.ck{display:block;margin:4px 0;cursor:pointer}
  <div id="ev"></div>
 </aside>
 </main>
+<script src="../economie/sim-wasm.js"></script>
 <script src="../economie/sim.js"></script>
 <script>
 'use strict';
@@ -101,7 +102,7 @@ const ECO=(()=>{const id=new URLSearchParams(location.search).get('eco');if(!id|
  const years=30,EW=SIM.run({seed:1,years}),H=EW.hist,at=y=>H[Math.min(H.length-1,Math.max(0,(y-1800)*12+11))].nodes[id];
  const mills=EW.ests.filter(e=>e.node.id===id&&e.rec!=='mine'&&e.start>=0).map(e=>({y:1800+Math.floor(e.ready/12),rec:e.rec,owner:e.owner.name,end:e.end===null?null:1800+Math.floor(e.end/12),mods:e.modules}));
  const grow=EW.ests.filter(e=>e.node.id===id&&e.rec!=='mine').reduce((a,e)=>{for(const[m,k]of e.hist)if(m>0)a.push({y:1800+Math.floor(m/12),k,owner:e.owner.name,rec:e.rec});return a},[]);
- return{id,name:d[1],end:1800+years-1,h0:H[0].nodes[id].housT,pop0:H[0].nodes[id].popT,at,mills,grow}})();
+ return{id,name:d[1],end:1800+years-1,h0:H[0].nodes[id].housT,r0:H[0].nodes[id].rentT,pop0:H[0].nodes[id].popT,at,mills,grow}})();
 const END=ECO?ECO.end:1850;
 /* ---------- hasard déterministe, bruit ---------- */
 let SEED=1750;
@@ -362,17 +363,20 @@ const MILLY=[1786,1792,1797,1801,1805,1809,1813,1817,1821,1824,1828,1831,1835,18
 const target0=t=>H0+(POP(t)-POP(1750))/5.4;
 // avec l'économie : après 1800, le parc de logements suit celui du bourg simulé (en proportion)
 const target=t=>!ECO||t<1800?target0(t):target0(1800)*ECO.at(t).housT/ECO.h0;
+// avec l'économie : le loyer du bourg simulé, rapporté à celui de 1800. Un loyer haut décide les propriétaires
+// réticents (et le lord, avant 1812) à vendre ou lotir, et fait bâtir plus serré (dos-à-dos).
+const rentR=t=>ECO&&t>=1800?ECO.at(t).rentT/ECO.r0:1;
 const devNb=(c,t)=>{let n=0;for(const j of c.nb)if(CD[j]<=t)n++;return n};
 function score(p,t){const c=C[p.cell];let s=Math.hypot(p.cx*1.08,p.cy)*(1+3*c.slope)-48*devNb(c,t);
  for(const m of MILLS)if(m.y0<=t)s-=190*Math.exp(-Math.hypot(p.cx-m.x,p.cy-m.y)/230);
  if(t>=1838)s-=110*Math.exp(-Math.hypot(p.cx-262,p.cy+86)/260);
  return s+p.nz*110}
 function best(t){let bp=null,bs=Infinity;for(const p of PA){if(p.y0>t||p.y1<=t||p.devY<9999||p.noDev||(p.reserved&&t>=p.reserved-30))continue;
- const ow=O[ownerAt(p,t)],rel=ow.kind==='lord'?(t<1812?Infinity:80):ow.reluct;if(rel===Infinity)continue;if(!access(p,t))continue;const s=score(p,t)+rel;if(s<bs){bs=s;bp=p}}return bp}
+ const ow=O[ownerAt(p,t)],rr=rentR(t),rel=ow.kind==='lord'?(t<1812&&rr<1.4?Infinity:80/rr):ow.reluct/rr;if(rel===Infinity)continue;if(!access(p,t))continue;const s=score(p,t)+rel;if(s<bs){bs=s;bp=p}}return bp}
 const millNear=(p,t,d)=>MILLS.some(m=>m.y0<=t&&Math.hypot(m.x-p.cx,m.y-p.cy)<d);
 function autoDev(p,t){const o0=ownerAt(p,t),ow=O[o0];let type;
  if(ow.kind==='lord')type=(p.cx<-100&&p.cy<60&&!millNear(p,t,450))?'villas':'larges';
- else type=t<1784?'cottages':t<1826?(rnd()<.5?'dos':'etroites'):(rnd()<.28?'dos':'rangees');
+ else type=t<1784?'cottages':t<1826?(rnd()<Math.min(.85,.5*rentR(t))?'dos':'etroites'):(rnd()<Math.min(.8,.28*rentR(t))?'dos':'rangees');
  let o=o0;if(ow.kind!=='lord'&&type!=='cottages'&&rnd()<.55){o=pick(BU);p.own.push({y:t,o});p.hist.push({y:t,t:`${t} : ${ow.name} vend le champ à ${O[o].name}, entrepreneur`})}
  const r=develop(p,t,type,{owner:o});if(!r){p.noDev=true;return}
  const nst=type==='cottages'?'':'';p.hist.push({y:t,t:`${t} : loti par ${O[o].name}, ${r.houses} ${TY[type].nm}`});

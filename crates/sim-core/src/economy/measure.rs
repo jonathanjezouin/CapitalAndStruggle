@@ -72,7 +72,7 @@ impl World {
             rw_s += rwz(a) * a.pop + rwz(b) * b.pop;
             pop_s += a.pop + b.pop;
         }
-        self.hist.push(Record { m: self.m, t, nodes, rw: rw_s / pop_s });
+        self.hist.push(Record { m: self.m, t, nodes, rw: rw_s / pop_s, exports: self.exports, imports: self.imports });
     }
 
     /// Argent détenu dans la région : marchands, ménages, chantiers, acteurs. Constant en économie fermée.

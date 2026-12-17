@@ -17,7 +17,7 @@ fn criteres_c1_a_c8() {
         assert!(c.famine > 0.97, "C1 famine {s}");
         assert!(c.vol_closed < 10.0 && c.vol_closed < 0.5 * c.vol_closed_early, "C1 amortissement {s}");
         // C2 : décollage rapide puis ralentissement
-        assert!(c.growth_early > c.growth_late, "C2 {s}");
+        assert!(f64::from(c.growth_late) / 5.0 < 0.75 * f64::from(c.growth_early) / 4.0, "C2 {s}");
         // C3 : la fabrique ne remplace pas tout le travail à domicile en quinze ans
         assert!(c.share > 15.0 && c.share < 60.0, "C3 {s}");
         // C4 : l'eau dans les vallées, la vapeur sur le charbon

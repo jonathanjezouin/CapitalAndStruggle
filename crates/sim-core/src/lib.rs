@@ -4,11 +4,9 @@
 //! fonctions mathématiques identiques à celles de V8 (module `math`). Même graine, même résultat, sur toutes les machines.
 //!
 //! Pour l'instant, le cœur contient l'économie minimale du West Riding vers 1800 (voir
-//! `docs/economie-minimale.md`), portée depuis la maquette `prototypes/economie/sim.js`. Le portage suit la
-//! maquette pas à pas, dans le même ordre de calcul, pour que les deux donnent les mêmes nombres.
+//! `docs/economie-minimale.md`), portée depuis l'ancienne maquette JavaScript, qui a été retirée.
 
-// Le portage suit la maquette JavaScript ligne à ligne, boucles indexées comprises : c'est ce qui permet de la
-// relire en parallèle.
+// Le portage a suivi la maquette JavaScript ligne à ligne, boucles indexées comprises.
 #![allow(clippy::needless_range_loop)]
 
 pub mod economy;

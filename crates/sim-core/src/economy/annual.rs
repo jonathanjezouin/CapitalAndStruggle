@@ -41,7 +41,8 @@ impl World {
         let mut moves: Vec<(usize, usize, f64)> = Vec::new();
         for a in 0..nz {
             for b in 0..nz {
-                if a == b {
+                // on ne retourne pas à la terre : un citadin ne trouve aux champs ni terre ni cottage à louer
+                if a == b || (self.zones[a].kind == 0 && self.zones[b].kind == 1) {
                     continue;
                 }
                 let (na, nb) = (self.zones[a].node, self.zones[b].node);
@@ -198,5 +199,7 @@ impl World {
                 self.events.push(Event { m, t: format!("{name} lance {art} à {place} ({k} module{})", plural(k)) });
             }
         }
+        let fy = std::mem::take(&mut self.flow_y);
+        self.years.push(fy);
     }
 }

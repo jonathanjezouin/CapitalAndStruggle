@@ -1,11 +1,12 @@
-//! L'économie minimale du West Riding vers 1800 : portage du moteur de `prototypes/economie/sim.js`.
+//! L'économie minimale du West Riding vers 1800.
 //!
-//! Le portage suit la maquette opération par opération, dans le même ordre, pour donner les mêmes nombres au bit
-//! près (voir `tests/meme_resultat_que_la_maquette.rs`). Les choix du modèle sont expliqués dans
+//! Porté à l'origine depuis la maquette JavaScript, ce moteur est désormais la seule référence : les pages
+//! l'utilisent compilé en WebAssembly (`crates/sim-wasm`). Les choix du modèle sont expliqués dans
 //! `docs/economie-minimale.md` ; les commentaires d'ici disent ce que fait chaque étape.
 
 mod annual;
 pub mod data;
+pub mod export;
 mod measure;
 mod step;
 mod world;
