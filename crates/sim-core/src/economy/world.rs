@@ -113,10 +113,18 @@ pub struct Zone {
     pub va: [f64; 4],
     pub acc_rw: f64,
     pub acc_gf: f64,
+    pub acc_ff: f64,
+    /// Population sur laquelle s'étend le réseau des marchands (travail à domicile) : celle de 1800. Au-delà,
+    /// les fileuses et les tisserands supplémentaires rapportent de moins en moins.
+    pub pop_net: f64,
     pub acc_n: f64,
     /// Salaire réel et part de la ration de pain achetée, en moyenne sur l'année écoulée.
     pub rw: f64,
     pub gf: f64,
+    /// Part de la ration minimale (85 % de la ration pleine) obtenue au marché, en moyenne sur l'année :
+    /// au-dessous de 1, il manque du grain. Et son plus bas depuis 1800.
+    pub ff: f64,
+    pub ff_min: f64,
     pub mill_fill: f64,
     pub lab_ex: f64,
     /// Achats voulus : grain, charbon, drap.
@@ -290,7 +298,7 @@ impl World {
 
     pub fn nref(&self, z: &Zone, weave: bool) -> f64 {
         let d = if weave { DOMREF_WEAVE[z.kind] } else { DOMREF_SPIN[z.kind] };
-        d * self.par.act * z.pop
+        d * self.par.act * z.pop_net
     }
 
     pub(crate) fn add_edge(&mut self, e: &EdgeDef, project: bool) {
@@ -412,7 +420,8 @@ impl World {
                 has_ps0: false,
                 ds_s: [0.0; NG],
             });
-            for (pop, kind) in [(d.pop_town, 0usize), (d.pop_country, 1usize)] {
+            // main-d'œuvre abondante (C7) : des campagnes plus peuplées pour le même réseau de marchands et les mêmes terres
+            for (pop, kind, net) in [(d.pop_town, 0usize, d.pop_town), (d.pop_country / par.reservoir, 1usize, d.pop_country)] {
                 w.zones.push(Zone {
                     node: ni,
                     kind,
@@ -432,9 +441,13 @@ impl World {
                     va: [0.0; 4],
                     acc_rw: 0.0,
                     acc_gf: 0.0,
+                    acc_ff: 0.0,
+                    pop_net: net,
                     acc_n: 0.0,
                     rw: 1.2,
                     gf: 1.0,
+                    ff: 1.0,
+                    ff_min: 1.0,
                     mill_fill: 1.0,
                     lab_ex: 0.0,
                     want: [0.0; 3],
@@ -587,6 +600,7 @@ impl World {
         for z in w.zones.iter_mut() {
             z.acc_rw = 0.0;
             z.acc_gf = 0.0;
+            z.acc_ff = 0.0;
             z.acc_n = 0.0;
             z.housing = max(z.housing, z.pop / HH * 1.02);
         }

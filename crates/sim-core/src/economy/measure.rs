@@ -203,7 +203,7 @@ pub fn criteria(seed: u32, years: u32) -> Criteria {
     };
     let built = |id: usize| hl[id].built / h0[id].pop_t;
     let rw_closed = closed.hist.iter().map(|h| h.rw);
-    let famine = closed.zones.iter().chain(rref.zones.iter()).map(|z| z.gf).fold(f64::INFINITY, min);
+    let famine = closed.zones.iter().chain(rref.zones.iter()).map(|z| z.ff_min).fold(f64::INFINITY, min);
     let names = |ids: &[usize]| ids.iter().map(|&i| rref.nodes[i].id).collect::<Vec<_>>();
     let end = 1800 + years as i32;
     let hh = [rref.node_idx("hebden"), rref.node_idx("halifax")];

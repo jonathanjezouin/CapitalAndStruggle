@@ -139,7 +139,7 @@ impl World {
             };
             // au-delà de la ration, le grain a des usages qui suivent son prix (bière, avoine, pain plus blanc)
             let gw = price[GRAIN] / max(z.wage, 1.0);
-            let ge = clamp(pow(GW0 / gw, GEL), 0.85, 1.4);
+            let ge = clamp(pow(GW0 / gw, GEL), RATION_MIN, 1.4);
             // secours de la paroisse (Speenhamland, 1795) : les contribuables complètent jusqu'à la ration de pain
             let ration = z.pop / 12.0 * price[GRAIN];
             z.top_up = if b < ration { ration - b } else { 0.0 };
@@ -238,6 +238,7 @@ impl World {
             n.pool += spent - z.serv_spend; // grain, charbon, drap et loyer vont aux marchands et aux propriétaires
             z.income = inc[zi] + relief;
             z.acc_gf += min(1.0, z.want[0] * f[GRAIN] / (z.pop / 12.0));
+            z.acc_ff += min(1.0, z.want[0] * f[GRAIN] / (z.pop / 12.0 * RATION_MIN));
         }
         // les propriétaires et les marchands dépensent : services des bourgs, et « autres » achetés au dehors
         for n in 0..ni {
@@ -304,13 +305,19 @@ impl World {
                     let (ib, jb) = (self.nodes[i].boundary, self.nodes[j].boundary);
                     let mut q = {
                         let (ni_, nj) = (&self.nodes[i], &self.nodes[j]);
+                        // ce que le marché d'arrivée peut absorber : de quoi refaire son stock, plus un mois de demande
+                        let room = min(2.0 * nj.dm[g], max(0.0, TSTOCK[g] * nj.dm[g] - nj.stock[g]) + nj.dm[g]);
                         // les marchands arbitrent vite : un petit écart suffit à déplacer beaucoup de marchandise
                         if ib {
-                            min(2.0 * nj.dm[g], max(0.0, TSTOCK[g] * nj.dm[g] - nj.stock[g]) + nj.dm[g])
-                                * min(1.0, 30.0 * gap / nj.price[g])
+                            room * min(1.0, 30.0 * gap / nj.price[g])
                         } else {
-                            max(0.0, ni_.stock[g] - ni_.dr[g]) * min(0.6, 10.0 * gap / ni_.price[g])
-                            // on garde un mois de consommation locale
+                            // on garde de quoi servir la consommation locale ; vers un marché extérieur, pas de borne
+                            let q = max(0.0, ni_.stock[g] - KEEP[g] * ni_.dr[g]) * min(0.6, 10.0 * gap / ni_.price[g]);
+                            if jb {
+                                q
+                            } else {
+                                min(q, room)
+                            }
                         }
                     };
                     let tk = (pa, pb, g, i == pa);

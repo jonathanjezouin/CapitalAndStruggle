@@ -19,6 +19,9 @@ pub const GOOD_NAMES: [&str; NG] = ["grain", "laine", "filé", "drap", "charbon"
 pub const WEIGHT: [f64; NG] = [0.6, 0.35, 0.15, 0.1, 1.0];
 /// Stock visé, en mois de demande.
 pub const TSTOCK: [f64; NG] = [3.0, 2.0, 2.0, 2.0, 2.0];
+/// Mois de consommation locale que les marchands gardent avant de vendre au dehors. Pour le grain, davantage :
+/// la coutume et les magistrats s'opposent à ce qu'on emporte le grain d'un marché qui en manque (« économie morale »).
+pub const KEEP: [f64; NG] = [2.0, 1.0, 1.0, 1.0, 1.0];
 /// Pertes et frais de garde, par mois.
 pub const LOSS: [f64; NG] = [0.02, 0.005, 0.005, 0.005, 0.005];
 /// Marchés aux limites : quantité mensuelle qui déplace leur prix d'un facteur e.
@@ -68,6 +71,19 @@ pub const DSM: f64 = 0.7;
 /// Prix « normal » du grain rapporté au salaire, et élasticité des usages du grain au-delà de la ration.
 pub const GW0: f64 = 0.25;
 pub const GEL: f64 = 0.8;
+/// Choix de technique : rendement minimal, sur le capital d'une fabrique, du travail qu'elle économise par rapport au
+/// travail à domicile (une fois payés le charbon, le loyer et l'intérêt).
+pub const TECH_MIN: f64 = 0.06;
+/// Croissance naturelle de base, par an : [bourg, campagne]. Les bourgs, plus insalubres, croissent moins par eux-mêmes ;
+/// leur croissance vient surtout des migrations.
+pub const NAT: [f64; 2] = [0.01, 0.02];
+/// Migrations : part d'une zone qui part par point d'écart d'utilité, au plus vers une même zone, et au plus en tout
+/// par an.
+pub const MIG_K: f64 = 0.06;
+pub const MIG_PAIR: f64 = 0.015;
+pub const MIG_OUT: f64 = 0.04;
+/// Ration minimale de grain, en part de la ration pleine : quand le grain est cher, on s'y tient (pommes de terre).
+pub const RATION_MIN: f64 = 0.85;
 /// Lieux centraux : poids de la taille du bourg, portée en km.
 pub const CPE: f64 = 1.0;
 pub const CPD: f64 = 15.0;
@@ -149,7 +165,7 @@ pub const REC: [Recipe; 3] = [
 
 // ---------- le scénario ----------
 /// Un bourg et sa campagne. Positions approximatives en km (x vers l'est, y vers le nord) ; populations : ordres de
-/// grandeur inspirés du recensement de 1801.
+/// grandeur du recensement de 1801 (townships des bourgs, voir docs/economie-minimale.md § 18.2).
 pub struct NodeDef {
     pub id: &'static str,
     pub name: &'static str,
@@ -184,16 +200,16 @@ const fn nd(
 
 pub const NODES: [NodeDef; 12] = [
     nd("leeds", "Leeds", 33.0, 33.0, 30000.0, 20000.0, 9000.0, 4000.0, 2, 1.0),
-    nd("bradford", "Bradford", 20.0, 33.0, 8000.0, 20000.0, 5000.0, 8000.0, 2, 1.1),
+    nd("bradford", "Bradford", 20.0, 33.0, 6400.0, 20000.0, 5000.0, 8000.0, 2, 1.1),
     nd("halifax", "Halifax", 12.5, 25.0, 9000.0, 30000.0, 4000.0, 18000.0, 6, 1.5),
     nd("hebden", "Hebden Bridge", 2.6, 26.6, 2000.0, 12000.0, 1000.0, 15000.0, 6, 0.0),
     nd("huddersfield", "Huddersfield", 17.8, 16.1, 7000.0, 20000.0, 4000.0, 12000.0, 6, 1.4),
     nd("holmfirth", "Holmfirth", 17.2, 7.8, 2000.0, 11000.0, 1500.0, 12000.0, 5, 0.0),
-    nd("dewsbury", "Dewsbury", 27.7, 21.1, 5000.0, 15000.0, 6000.0, 3000.0, 2, 1.1),
-    nd("wakefield", "Wakefield", 36.3, 20.3, 9000.0, 12000.0, 12000.0, 3000.0, 1, 1.0),
-    nd("barnsley", "Barnsley", 37.6, 5.6, 4000.0, 8000.0, 8000.0, 3000.0, 1, 0.9),
+    nd("dewsbury", "Dewsbury", 27.7, 21.1, 4600.0, 15000.0, 6000.0, 3000.0, 2, 1.1),
+    nd("wakefield", "Wakefield", 36.3, 20.3, 8100.0, 12000.0, 12000.0, 3000.0, 1, 1.0),
+    nd("barnsley", "Barnsley", 37.6, 5.6, 3600.0, 8000.0, 8000.0, 3000.0, 1, 0.9),
     nd("pontefract", "Pontefract", 48.8, 21.1, 4000.0, 7000.0, 12000.0, 2000.0, 0, 0.0),
-    nd("keighley", "Keighley", 9.2, 40.7, 5000.0, 8000.0, 2000.0, 12000.0, 5, 0.0),
+    nd("keighley", "Keighley", 9.2, 40.7, 5700.0, 8000.0, 2000.0, 12000.0, 5, 0.0),
     nd("otley", "Otley", 23.8, 45.0, 3000.0, 6000.0, 5000.0, 6000.0, 2, 0.0),
 ];
 

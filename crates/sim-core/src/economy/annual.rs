@@ -20,15 +20,18 @@ impl World {
         for z in self.zones.iter_mut() {
             z.rw = z.acc_rw / z.acc_n;
             z.gf = z.acc_gf / z.acc_n;
+            z.ff = z.acc_ff / z.acc_n;
+            z.ff_min = min(z.ff_min, z.ff);
             z.acc_rw = 0.0;
             z.acc_gf = 0.0;
+            z.acc_ff = 0.0;
             z.acc_n = 0.0;
         }
         // démographie
         let rw0 = self.rw0;
         for z in self.zones.iter_mut() {
             let occ = z.pop / HH / z.housing;
-            let g = 0.018 + 0.03 * clamp(z.rw + z.am - rw0, -0.4, 0.3) - 0.3 * max(0.0, 1.0 - z.gf) - 0.03 * max(0.0, occ - 1.1);
+            let g = NAT[z.kind] + 0.03 * clamp(z.rw + z.am - rw0, -0.4, 0.3) - 0.3 * max(0.0, 1.0 - z.gf) - 0.03 * max(0.0, occ - 1.1);
             z.pop *= 1.0 + g;
         }
         // migrations : on va là où le salaire réel attendu est meilleur, moins le coût du départ
@@ -42,17 +45,18 @@ impl World {
                     continue;
                 }
                 let (na, nb) = (self.zones[a].node, self.zones[b].node);
-                let d = if na == nb { 3.0 } else { dist(&self.nodes[na], &self.nodes[nb]) };
+                let d = if na == nb { 10.0 } else { dist(&self.nodes[na], &self.nodes[nb]) };
                 let gap = u[b] - u[a] - (0.04 + 0.006 * d) * par.settlement;
                 if gap > 0.0 {
-                    let f = self.zones[a].pop * min(0.25 * gap, 0.04);
+                    let f = self.zones[a].pop * min(MIG_K * gap, MIG_PAIR);
                     out[a] += f;
                     moves.push((a, b, f));
                 }
             }
         }
         // au plus 10 % de départs par an et par zone ; ce qui part arrive
-        let sc: Vec<f64> = (0..nz).map(|i| if out[i] > self.zones[i].pop * 0.1 { self.zones[i].pop * 0.1 / out[i] } else { 1.0 }).collect();
+        let sc: Vec<f64> =
+            (0..nz).map(|i| if out[i] > self.zones[i].pop * MIG_OUT { self.zones[i].pop * MIG_OUT / out[i] } else { 1.0 }).collect();
         for &(a, b, f) in &moves {
             let k = f * sc[a];
             self.zones[a].pop -= k;
@@ -150,6 +154,15 @@ impl World {
                         q * (p_out - avg(self, n, LAINE)) - r.postes * w - r.coal * avg(self, n, CHARBON)
                     };
                     pr -= r.cap * 0.05 + r.rent;
+                    // Choix de technique (Allen) : à produit égal, la fabrique remplace des fileuses à domicile. Elle ne vaut
+                    // la peine que si le travail qu'elle économise paie son charbon, son loyer et l'intérêt de son capital.
+                    // Là où le travail est bon marché, le marchand étend plutôt son réseau de fileuses.
+                    if rec != MINE {
+                        let saved = (q / SPIN - r.postes) * w - r.coal * avg(self, n, CHARBON) - r.rent - r.cap * 0.05;
+                        if saved < TECH_MIN * r.cap {
+                            continue;
+                        }
+                    }
                     let roi = pr / r.cap;
                     let thr = 0.08 + 0.004 * dist(&self.nodes[home], nd) + 0.03 * ann;
                     if roi > thr && r.cap <= capital && best.is_none_or(|b| roi - thr > b.2) {

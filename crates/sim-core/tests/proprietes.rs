@@ -33,12 +33,11 @@ fn economie_fermee_argent_conserve() {
 }
 
 /// Économie fermée : la population tient (pas de famine qui la décime, pas d'explosion).
-/// `gf` descend à 0,85 quand le grain est cher : c'est la ration réduite (pommes de terre) que prévoit le modèle,
-/// pas une pénurie ; en dessous, il manque du grain au marché.
+/// `ff_min` : part de la ration minimale obtenue au marché, au plus bas de la partie.
 #[test]
 fn economie_fermee_stable() {
     let w = World::run(Params { seed: 1, years: 15, open: false, ..Params::default() });
     let (p0, p1) = (w.hist[0].t.pop, w.hist.last().unwrap().t.pop);
     assert!((p1 / p0 - 1.0).abs() < 0.05, "population {p0} → {p1}");
-    assert!(w.zones.iter().all(|z| z.gf > 0.75), "famine");
+    assert!(w.zones.iter().all(|z| z.ff_min > 0.97), "pénurie de grain");
 }
