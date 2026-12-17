@@ -27,10 +27,14 @@ const nref = (z, k, act) => DOMREF[k][z.kind] * act * z.pop;
 const FLEX = ['grain', 'laine', 'spin', 'weave', 'serv'];
 const DE = .5;     // élasticité de la production à domicile au nombre de travailleurs
 const SERV = .6;   // part du reste du budget des ménages dépensée en services locaux
+const KD = .6, DSM = .7;    // poids de la variation du stock dans la révision des prix
+const GW0 = .25, GEL = .8;   // prix du grain « normal » rapporté au salaire ; élasticité
+const CPE = 1, CPD = 15;   // lieu central : poids de la taille du bourg, portée en km
+const LOCAL = .7;  // part de la dépense des rentiers et des marchands faite dans le bourg (le reste part au dehors : Londres, Bath…)
 
 const REC = {
   water: { nom: 'Filature hydraulique', court: 'eau', postes: 40, out: 'file', q: 1500, inp: 'laine', coal: 0, cap: 2000, build: 9, zone: 1, rent: 40 },
-  steam: { nom: 'Filature à vapeur', court: 'vapeur', postes: 40, out: 'file', q: 1700, inp: 'laine', coal: 140, cap: 3500, build: 12, zone: 0, rent: 30 },
+  steam: { nom: 'Filature à vapeur', court: 'vapeur', postes: 40, out: 'file', q: 1700, inp: 'laine', coal: 350, cap: 3500, build: 12, zone: 0, rent: 30 },
   mine: { nom: 'Houillère', court: 'mine', postes: 40, out: 'charbon', q: 4000, inp: null, coal: 0, cap: 1200, build: 12, zone: 1, rent: 0 },
 };
 
@@ -54,12 +58,12 @@ const NODES = [
 ];
 // Marchés aux limites : prix fixés par le scénario.
 const BOUNDARY = [
-  ['hull', 'Hull et East Riding', 72, 24, { grain: 3.9, laine: 1.0, file: 2.6, drap: 3.2, charbon: 1.0 }],
-  ['lancs', 'Lancashire', -22, 22, { grain: 4.3, laine: 1.1, file: 2.5, drap: 3.3, charbon: 0.9 }],
+  ['hull', 'Hull et East Riding', 72, 24, { grain: 3.9, laine: 1.0, file: 2.6, drap: 3.6, charbon: 1.0 }],
+  ['lancs', 'Lancashire', -22, 22, { grain: 4.3, laine: 1.1, file: 2.5, drap: 3.7, charbon: 0.9 }],
 ];
 // Un marché aux limites est grand mais pas infini : son prix baisse quand on lui vend beaucoup,
 // et monte quand on lui achète beaucoup. Échelle : quantité mensuelle qui déplace le prix d'un facteur e.
-const BQ = { grain: 60000, laine: 50000, file: 20000, drap: 60000, charbon: 15000 };
+const BQ = { grain: 60000, laine: 50000, file: 20000, drap: 150000, charbon: 15000 };
 // [a, b, mode, longueur forcée en km (sinon distance × sinuosité)]
 const EDGES = [
   ['leeds', 'wakefield', 'eau'], ['wakefield', 'dewsbury', 'eau'], ['dewsbury', 'halifax', 'eau'], ['dewsbury', 'huddersfield', 'eau'],
@@ -88,7 +92,7 @@ const SURN = ['Hirst', 'Sykes', 'Crowther', 'Haigh', 'Brook', 'Lockwood', 'Ackro
   'Hinchliffe', 'Moorhouse', 'Ramsden', 'Senior', 'Wilby', 'Learoyd', 'Wade', 'Thackray', 'Exley', 'Garside'];
 const FORM = ['& fils', 'frères', '& Cie', '', '& gendre', ''];
 
-const WARM = 36;
+const WARM = 60;
 const DEFAULTS = {
   seed: 1, years: 15, open: true,
   coalMult: 1,        // C6 : difficulté d'extraction du charbon (×)
@@ -110,9 +114,9 @@ function makeWorld(par0) {
       price: {}, stock: {}, dm: {}, avg: {}, pool: 3000, zones: [] };
     W.nodes.push(n); W.byId[n.id] = n;
     [[d[4], 0], [d[5], 1]].forEach(([pop, k]) => {
-      const z = { node: n, kind: k, name: n.name + (k ? ' (campagne)' : ''), pop, housing: Math.round(pop / HH * 1.03), rent: k ? 3 : 4, wage: 20,
+      const z = { node: n, kind: k, name: n.name + (k ? ' (campagne)' : ''), pop, housing: Math.round(pop / HH * 1.03), rent: k ? 3 : 4, wage: 14,
         sav: pop / HH * 3, income: 0, flex: { grain: 0, laine: 0, spin: 0, weave: 0, serv: 0 }, emp: { grain: 0, laine: 0, spin: 0, weave: 0, serv: 0, mill: 0 }, servRev: 0,
-        unemp: 0, va: { grain: 0, laine: 0, spin: 0, weave: 0 }, acc: { rw: 0, gf: 0, n: 0 }, rw: 1.2, gf: 1, idx: W.zones.length };
+        am: 0, rwW: 1, unemp: 0, va: { grain: 0, laine: 0, spin: 0, weave: 0 }, acc: { rw: 0, gf: 0, n: 0 }, rw: 1.2, gf: 1, idx: W.zones.length };
       n.zones.push(z); W.zones.push(z);
     });
   }
@@ -155,7 +159,15 @@ function makeWorld(par0) {
   // rodage : trois ans où seuls les prix, les salaires et l'emploi s'ajustent (population, fabriques et
   // logements figés), pour partir d'un état cohérent plutôt que de chiffres posés à la main
   W.warm = true;
-  for (let i = 0; i < WARM; i++) { step(W); W.m = 0; }
+  for (let i = 0; i < WARM; i++) { W.wm = i; step(W); W.m = 0; }
+  // Calibrage par inversion. À la fin du rodage, les salaires réels diffèrent d'une zone à l'autre : les campagnes
+  // des Pennines gagnent moins en argent que les plaines de l'est. Si l'on s'arrêtait là, un dixième des gens
+  // partirait dès la première année, ce que l'histoire ne montre pas. C'est qu'une part de la vie ne passe pas par
+  // le marché : potager, communaux, famille, habitude. On mesure cette part, l'« attachement au lieu », comme
+  // l'écart qui fait de la répartition de 1801 un équilibre. Elle est ensuite fixe : ce qui déplace les gens,
+  // ce sont les changements (fabriques, canal, prix), pas l'état de départ.
+  { let a = 0, b = 0; for (const z of W.zones) { a += z.rwW * z.pop; b += z.pop; } W.rw0 = a / b;
+    for (const z of W.zones) z.am = W.rw0 - z.rwW; }
   W.warm = false; W.hist = []; W.events = []; W.flows = {}; W.flowY = {};
   for (const z of W.zones) { z.acc = { rw: 0, gf: 0, n: 0 }; z.housing = Math.max(z.housing, z.pop / HH * 1.02); }
   for (const e of W.ests) e.profit = [];
@@ -200,6 +212,15 @@ function step(W) {
     for (const e of ROCHDALE) addEdge(W, e, true); buildAdj(W);
     W.events.push({ m, t: 'Ouverture du canal de Rochdale : Halifax et Hebden Bridge reliés au Lancashire par l\'eau' });
   }
+  // poids des lieux centraux : taille du bourg et distance (recalculés chaque année)
+  if (!W.cw || mo === 0) {
+    W.cw = {};
+    for (const n of internal) {
+      const l = internal.map(m => [m, Math.pow(m.zones[0].pop, CPE) * Math.exp(-dist(n, m) / CPD)]), t = l.reduce((a, b) => a + b[1], 0);
+      W.cw[n.id] = l.map(([m, w]) => [m, w / t]).filter(x => x[1] > .01);
+      const r = W.cw[n.id].reduce((a, b) => a + b[1], 0); W.cw[n.id].forEach(x => x[1] /= r);
+    }
+  }
   const harvest = par.badHarvest && year === par.badHarvestYear ? 0.6 : 1;
   if (harvest < 1 && mo === 0) W.events.push({ m, t: 'Mauvaise récolte dans tout le West Riding' });
 
@@ -243,7 +264,14 @@ function step(W) {
     const n = z.node, r = req[n.id], hh = z.pop / HH;
     let B = z.income + .1 * z.sav; const want = {};
     const buy = (g, q) => { const c = q * n.price[g]; const qq = c <= B ? q : Math.max(0, B / n.price[g]); B -= qq * n.price[g]; return qq; };
-    want.grain = buy('grain', z.pop / 12);
+    // au-delà de la ration, le grain a des usages qui suivent son prix : bière, avoine des chevaux, pain plus blanc.
+    // Quand il est cher par rapport au salaire, on s'en tient à la ration, et même un peu moins (pommes de terre).
+    const gw = n.price.grain / Math.max(z.wage, 1), ge = clamp(Math.pow(GW0 / gw, GEL), .85, 1.4);
+    // secours de la paroisse (système de Speenhamland, 1795) : si le revenu ne paie pas la ration de pain, les
+    // contribuables complètent. Payé par le pool (propriétaires et marchands du lieu).
+    const ration = z.pop / 12 * n.price.grain;
+    z.topUp = B < ration ? ration - B : 0; B += z.topUp; n.pool -= z.topUp;
+    want.grain = buy('grain', z.pop / 12 * ge);
     z.rentPaid = Math.min(Math.max(B, 0), hh * z.rent / 12); B -= z.rentPaid;
     want.charbon = buy('charbon', hh / 12);
     want.drap = buy('drap', z.pop / 12);
@@ -262,20 +290,24 @@ function step(W) {
     const n = p.z.node, f = p.inp ? fill[n.id][p.inp] : 1, q = p.q * f;
     n.stock[p.out] += q;
     const va = q * n.price[p.out] - (p.inp ? q * n.price[p.inp] : 0);
-    // tous sont payés au salaire du lieu ; le reste va au propriétaire de la terre ou au marchand-fabricant
-    const wages = p.z.emp[p.k] * p.z.wage / 12; inc.set(p.z, inc.get(p.z) + wages); n.pool += va - wages;
+    // tous sont payés au salaire du lieu par le fermier ou le marchand-fabricant (le pool), à qui revient la marchandise ;
+    // il n'en touchera le prix qu'à la vente
+    const wages = p.z.emp[p.k] * p.z.wage / 12; inc.set(p.z, inc.get(p.z) + wages); n.pool -= wages;
     p.z.va[p.k] = .8 * p.z.va[p.k] + .2 * (p.z.emp[p.k] > 0 ? va * 12 / p.z.emp[p.k] : 0);
   }
   for (const e of W.ests) {
     if (!active(W, e)) { if (e.end === null) e.profit.push(0); continue; }
     const R = REC[e.rec], n = e.node, z = e.zone;
+    // l'intérêt du capital et le loyer de la chute d'eau ou du terrain vont aux prêteurs et aux propriétaires du lieu
     let prof = -R.cap * e.modules * .05 / 12 - R.rent * e.modules / 12;
-    n.pool += R.rent * e.modules / 12;
+    n.pool += R.cap * e.modules * .05 / 12 + R.rent * e.modules / 12;
     if (e.op) {
       const fi = R.inp ? fill[n.id][R.inp] : 1, fc = R.coal ? fill[n.id].charbon : 1, q = e.mq * Math.min(fi, fc);
       n.stock[R.out] += q; e.out = q;
       const wages = R.postes * e.modules * z.millFill * z.wage / 12;
-      prof += q * n.price[R.out] - (R.inp ? q * n.price[R.inp] : 0) - (R.coal ? R.coal * e.modules * z.millFill / 12 * fc * n.price.charbon : 0) - wages;
+      const buy = (R.inp ? q * n.price[R.inp] : 0) + (R.coal ? R.coal * e.modules * z.millFill / 12 * fc * n.price.charbon : 0);
+      prof += q * n.price[R.out] - buy - wages;
+      n.pool += buy - q * n.price[R.out];   // le fabricant achète au marché et lui vend son produit
       inc.set(z, inc.get(z) + wages);
     }
     e.profit.push(prof); if (e.profit.length > 12) e.profit.shift();
@@ -286,15 +318,20 @@ function step(W) {
     const n = z.node, relief = z.unemp * z.wage * .25 / 12;
     n.pool -= relief;
     const spent = (z.want.grain * fill[n.id].grain) * n.price.grain + z.rentPaid + z.want.charbon * fill[n.id].charbon * n.price.charbon + z.want.drap * fill[n.id].drap * n.price.drap + z.servSpend;
-    z.sav = Math.max(0, z.sav + z.income - spent);
-    n.pool += z.rentPaid;
+    z.sav = Math.max(0, z.sav + z.income + z.topUp - spent);
+    n.pool += spent - z.servSpend;   // grain, charbon, drap et loyer vont aux marchands et aux propriétaires
     z.income = inc.get(z) + relief;
-    z.acc.gf += z.want.grain * fill[n.id].grain / (z.pop / 12);
+    z.acc.gf += Math.min(1, z.want.grain * fill[n.id].grain / (z.pop / 12));
   }
   // les propriétaires et les marchands dépensent : services du bourg, et « autres » achetés au dehors
   for (const n of internal) {
+    // les chantiers (maisons, fabriques) font travailler les gens du bourg pendant un an
+    const bf = (n.bf || 0) / 12; n.bf -= bf; n.zones[0].servRev += bf;
     const s = Math.max(0, n.pool) * .04; n.pool -= s;
-    n.zones[0].servRev += par.open ? s * .35 : s;   // une bonne part de la rente se dépense au dehors (Londres…)
+    // une part de la rente se dépense au dehors (Londres, Bath…) ; le reste dans les bourgs proches, d'autant plus
+    // qu'ils sont gros : on va au chef-lieu pour les boutiques, les notaires, les assemblées (lieu central)
+    const loc = par.open ? s * LOCAL : s, wts = W.cw[n.id];
+    for (const [m, f] of wts) m.zones[0].servRev += loc * f;
   }
   // les services : l'emploi suit la dépense ; le reste va aux maîtres (dans le pool)
   for (const z of W.zones) {
@@ -305,8 +342,10 @@ function step(W) {
     z.servTgt = z.servRev * 12 / z.wage; z.servRev = 0;
     // salaire réel du mois : revenu du foyer rapporté au coût de son panier de base
     const n = z.node, hh = z.pop / HH, basket = (HH * n.price.grain + HH * n.price.drap + n.price.charbon + z.rent) / 12;
-    z.acc.rw += (z.income / hh) / basket; z.acc.n++;
+    z.rwM = (z.income / hh) / basket; z.acc.rw += z.rwM; z.acc.n++;
   }
+  // pendant le rodage, on retient le salaire réel de chaque zone (moyenne glissante) pour le calibrage
+  if (W.warm) for (const z of W.zones) z.rwW = W.wm ? .9 * z.rwW + .1 * z.rwM : z.rwM;
   // 7. échanges entre marchés
   const flowsM = {};
   for (const n of internal) { n.out = { grain: 0, laine: 0, file: 0, drap: 0, charbon: 0 }; n.inn = { grain: 0, laine: 0, file: 0, drap: 0, charbon: 0 }; }
@@ -327,8 +366,11 @@ function step(W) {
         if (q <= 0) continue;
         if (!i.boundary) { i.stock[g] -= q; i.out[g] += q; } if (!j.boundary) { j.stock[g] += q; j.inn[g] += q; }
         // le marchand garde l'écart de prix ; le voiturier ou le batelier est payé du transport
-        const home = i.boundary ? j : i;
-        home.pool += q * Math.min(gap, .01 * j.price[g]); home.zones[0].servRev += q * c;
+        // l'argent suit la marchandise : le marché de départ est payé, celui d'arrivée paie le prix, le transport et la marge
+        const home = i.boundary ? j : i, mg = q * Math.min(gap, .01 * j.price[g]);
+        if (!i.boundary) i.pool += q * i.price[g];
+        if (!j.boundary) j.pool -= q * i.price[g] + q * c + mg;
+        home.pool += mg; home.zones[0].servRev += q * c;
         const key = p.a.id + '|' + p.b.id; flowsM[key] = (flowsM[key] || 0) + q * WEIGHT[g];
         if (j.boundary) { W.flows['export_' + g] = (W.flows['export_' + g] || 0) + q; j.mq[g] -= q; }
         if (i.boundary) { W.flows['import_' + g] = (W.flows['import_' + g] || 0) + q; i.mq[g] += q; }
@@ -347,7 +389,13 @@ function step(W) {
     n.dm[g] += .15 * n.out[g];
     n.dx = n.dx || {}; n.dx[g] = .85 * (n.dx[g] || 0) + .15 * (n.out[g] - n.inn[g]);
     const cov = n.stock[g] / (TSTOCK[g] * Math.max(n.dr[g] + Math.max(0, n.dx[g]), 1));
-    n.price[g] = Math.max(.05, n.price[g] * Math.exp(clamp(.06 * (1 - cov), -.03, .03)));
+    // le marchand regarde aussi si son stock monte ou baisse : c'est ce qui amortit les cycles
+    // (variation lissée sur quelques mois : une péniche qui arrive ne doit pas faire chuter le prix d'un coup)
+    const ref = TSTOCK[g] * Math.max(n.dr[g] + Math.max(0, n.dx[g]), 1);
+    n.ps0 = n.ps0 || {}; n.dsS = n.dsS || {};
+    const ds = n.ps0[g] !== undefined ? (n.stock[g] - n.ps0[g]) / ref : 0; n.ps0[g] = n.stock[g];
+    n.dsS[g] = DSM * (n.dsS[g] || 0) + (1 - DSM) * ds;
+    n.price[g] = Math.max(.05, n.price[g] * Math.exp(clamp(.06 * (1 - cov) - KD * n.dsS[g], -.03, .03)));
     n.avg[g].push(n.price[g]); if (n.avg[g].length > 12) n.avg[g].shift();
   }
   for (const z of W.zones) {
@@ -357,19 +405,21 @@ function step(W) {
     const n = z.node, w = z.wage;
     // emploi visé : on embauche tant que le dernier travailleur rapporte son salaire
     const S = par.act * z.pop, tgt = { grain: 0, laine: 0, spin: 0, weave: 0 };
-    // les paysans raisonnent sur l'année écoulée, pas sur le prix du mois
-    const pa = g => n.avg[g].reduce((a, b) => a + b, 0) / n.avg[g].length;
+    // fermiers et marchands-fabricants regardent les prix des quatre derniers mois, pas ceux du jour
+    const p3 = g => { const a = n.avg[g], k = Math.min(4, a.length); let t = 0; for (let i = a.length - k; i < a.length; i++) t += a[i]; return t / k; };
     // et la main-d'œuvre agricole bouge lentement : quelques pour cent par mois au plus
     if (z.kind) {
-      const mg = .6 * AG * Math.pow(n.L / Math.max(z.flex.grain, 1), .4) * pa('grain'), ml = .5 * AL * Math.sqrt(n.P / Math.max(z.flex.laine, 1)) * pa('laine');
+      const mg = .6 * AG * Math.pow(n.L / Math.max(z.flex.grain, 1), .4) * p3('grain'), ml = .5 * AL * Math.sqrt(n.P / Math.max(z.flex.laine, 1)) * p3('laine');
       tgt.grain = z.flex.grain * Math.exp(clamp(.4 * Math.log(mg / w), -.15, .15));
       tgt.laine = z.flex.laine * Math.exp(clamp(.4 * Math.log(ml / w), -.15, .15));
     }
-    const dsp = n.price.file - n.price.laine, dwv = n.price.drap - n.price.file;
+    // les marchands-fabricants regardent les prix des derniers mois, pas ceux du jour (sinon fileuses et tisserands
+    // se renvoient la balle : trop de filé fait baisser son prix, ce qui pousse au tissage, et ainsi de suite)
+    const dsp = p3('file') - p3('laine'), dwv = p3('drap') - p3('file');
     if (dsp > 0) tgt.spin = nref(z, 'spin', par.act) * Math.pow(DE * SPIN * dsp / w, 1 / (1 - DE));
     if (dwv > 0) tgt.weave = nref(z, 'weave', par.act) * Math.pow(DE * WEAVE * dwv / w, 1 / (1 - DE));
     tgt.serv = z.servTgt || 0;
-    for (const k in tgt) z.flex[k] = Math.max(1, z.flex[k] + (k === 'grain' || k === 'laine' ? .1 : .15) * (Math.min(tgt[k], S) - z.flex[k]));
+    for (const k in tgt) z.flex[k] = Math.max(1, z.flex[k] + (k === 'grain' || k === 'laine' ? .1 : k === 'serv' ? .15 : .08) * (Math.min(tgt[k], S) - z.flex[k]));
   }
   if (W.warm) return;
   record(W);
@@ -384,11 +434,11 @@ function annual(W, year) {
   // démographie
   for (const z of W.zones) {
     const occ = z.pop / HH / z.housing;
-    const g = .012 + .03 * clamp(z.rw - .85, -.4, .3) - .3 * Math.max(0, 1 - z.gf) - .03 * Math.max(0, occ - 1.1);
+    const g = .018 + .03 * clamp(z.rw + z.am - W.rw0, -.4, .3) - .3 * Math.max(0, 1 - z.gf) - .03 * Math.max(0, occ - 1.1);
     z.pop *= 1 + g;
   }
   // migrations : on va là où le salaire réel attendu est meilleur, moins le coût du départ
-  const U = W.zones.map(z => z.rw - .3 * Math.max(0, z.pop / HH / z.housing - 1));
+  const U = W.zones.map(z => z.rw + z.am - .3 * Math.max(0, z.pop / HH / z.housing - 1));
   const out = W.zones.map(() => 0), moves = [];
   for (const a of W.zones) for (const b of W.zones) if (a !== b) {
     const d = a.node === b.node ? 3 : dist(a.node, b.node);
@@ -399,8 +449,8 @@ function annual(W, year) {
   const sc = W.zones.map((z, i) => out[i] > z.pop * .1 ? z.pop * .1 / out[i] : 1);
   for (const [a, b, f] of moves) { const k = f * sc[a.idx]; a.pop -= k; b.pop += k; W.migr = (W.migr || 0) + k; }
   if (par.open) for (const z of W.zones) {
-    const gap = U[z.idx] - .95 * par.reservoir;
-    if (gap > 0) z.pop += z.pop * Math.min(.03, .15 * gap);
+    const gap = U[z.idx] - 1.05 * W.rw0 * par.reservoir;   // on vient du dehors si la région fait mieux qu'au départ
+    if (gap > 0) z.pop += z.pop * Math.min(.015, .05 * gap);
   }
   // logement : on bâtit quand le loyer paie la construction
   for (const z of W.zones) {
@@ -408,14 +458,14 @@ function annual(W, year) {
     z.housing *= .995;
     if (z.rent > cost * .07 && hh / z.housing > .97 && n.pool > 0) {
       const want = hh * 1.04 - z.housing, k = Math.max(0, Math.min(want, n.pool / cost));
-      z.housing += k; n.pool -= k * cost;
+      z.housing += k; n.pool -= k * cost; n.bf = (n.bf || 0) + k * cost; if (!W.warm) z.built = (z.built || 0) + k;
     }
   }
   // fermetures
   for (const e of W.ests) if (e.end === null && e.ready <= W.m) {
     const py = e.profit.reduce((s, x) => s + x, 0), R = REC[e.rec];
     if (py < 0 && (e.owner.capital < 0 || py < -.1 * R.cap * e.modules)) {
-      e.modules--; e.owner.capital += .3 * R.cap; e.hist.push([W.m, e.modules]);
+      e.modules--; e.owner.capital += .3 * R.cap; e.node.pool -= .3 * R.cap; e.hist.push([W.m, e.modules]);
       if (e.modules <= 0) { e.end = W.m; W.events.push({ m: W.m, t: `${e.owner.name} ferme ${R.nom.toLowerCase()} de ${e.node.name}` }); }
       else W.events.push({ m: W.m, t: `${e.owner.name} arrête un module de ${R.nom.toLowerCase()} à ${e.node.name}` });
     }
@@ -424,7 +474,7 @@ function annual(W, year) {
   const announced = {};
   const avg = (n, g) => n.avg[g].reduce((s, x) => s + x, 0) / n.avg[g].length;
   for (const a of W.actors) {
-    a.capital = a.capital > 0 ? a.capital * .9 : a.capital;   // l'acteur vit de son capital
+    if (a.capital > 0) { a.home.pool += a.capital * .1; a.capital *= .9; }   // l'acteur vit de son capital : il le dépense chez lui
     let best = null;
     for (const n of internal) for (const r of ['water', 'steam', 'mine']) {
       const R = REC[r], z = n.zones[R.zone], w = z.wage * 1.05;
@@ -446,7 +496,7 @@ function annual(W, year) {
     const R = REC[best.r];
     let k = Math.min(3, Math.floor(a.capital * .8 / R.cap)); if (k < 1) k = 1;
     if (best.r === 'water') k = Math.min(k, best.n.sites - sitesUsed(W, best.n));
-    a.capital -= k * R.cap;
+    a.capital -= k * R.cap; best.n.bf = (best.n.bf || 0) + k * R.cap * (par.open ? .5 : 1);   // la moitié du capital (machines) s'achète au dehors
     announced[best.n.id + best.r] = (announced[best.n.id + best.r] || 0) + k;
     const ex = W.ests.find(e => e.owner === a && e.node === best.n && e.rec === best.r && e.end === null);
     if (ex) { ex.modules += k; ex.hist.push([W.m + R.build, ex.modules]); W.events.push({ m: W.m, t: `${a.name} agrandit ${R.nom.toLowerCase()} de ${best.n.name} (+${k} module${k > 1 ? 's' : ''})` }); }
@@ -473,7 +523,7 @@ function record(W) {
     const emp = {}; for (const k of ['grain', 'laine', 'spin', 'weave', 'serv', 'mill']) emp[k] = a.emp[k] + b.emp[k];
     const rwz = z => { const hh = z.pop / HH; return (z.income / hh) / ((HH * n.price.grain + HH * n.price.drap + n.price.charbon + z.rent) / 12); };
     h.nodes[n.id] = { price: Object.assign({}, n.price), popT: a.pop, popC: b.pop, wageT: a.wage, wageC: b.wage, rentT: a.rent, rentC: b.rent,
-      emp, unemp: a.unemp + b.unemp, rwT: rwz(a), rwC: rwz(b), housT: a.housing, housC: b.housing };
+      emp, unemp: a.unemp + b.unemp, jobsT: a.emp.mill + a.emp.serv + a.emp.spin + a.emp.weave, built: a.built || 0, rwT: rwz(a), rwC: rwz(b), housT: a.housing, housC: b.housing };
     rwS += (rwz(a) * a.pop + rwz(b) * b.pop); popS += a.pop + b.pop;
   }
   h.rw = rwS / popS;
@@ -487,12 +537,57 @@ function snapshot(W, year) {
     ests: W.ests.filter(e => e.end === null && e.ready <= W.m).map(e => ({ id: e.id, node: e.node.id, rec: e.rec, modules: e.modules })) };
 }
 
+// ---------- banc d'essai des critères (docs/economie-minimale.md, § 2) ----------
+// Lance la partie de référence et ses variantes, et renvoie les mesures brutes.
+function criteria(seed, years) {
+  seed = seed || 1; years = years || 15;
+  const R = { ref: run({ seed, years }), closed: run({ seed, years, open: false }), coal: run({ seed, years, coalMult: 3 }),
+    lab: run({ seed, years, reservoir: .75 }), canal: run({ seed, years, rochdale: true }), harv: run({ seed, years, badHarvest: true }) };
+  const last = W => W.hist[W.hist.length - 1].t;
+  // stabilité mesurée en prix réels (rapportés au salaire du lieu) : sans monnaie extérieure, le niveau des prix
+  // d'une économie fermée glisse lentement, ce qui n'est pas une instabilité
+  const vol = (W, id, g) => { const xs = W.hist.slice(-36).map(h => h.nodes[id].price[g] / h.nodes[id].wageT); const m = xs.reduce((a, b) => a + b) / xs.length; return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length) / m * 100; };
+  const avgP = (W, id, g, a, b) => { const xs = W.hist.slice((a - 1800) * 12, (b - 1800) * 12).map(h => h.nodes[id].price[g]); return xs.reduce((s, x) => s + x, 0) / xs.length; };
+  const share = W => { const t = last(W); return 100 * t.fileMill / (t.fileMill + t.fileHome); };
+  const wavg = W => W.zones.reduce((s, z) => s + z.wage * z.pop, 0) / W.zones.reduce((s, z) => s + z.pop, 0);
+  const modsAt = (W, ids, rec) => W.ests.filter(e => e.end === null && ids.includes(e.node.id) && rec.includes(e.rec)).reduce((s, e) => s + e.modules, 0);
+  const all = R.ref.nodes.map(n => n.id), valleys = ['hebden', 'halifax', 'huddersfield', 'holmfirth', 'keighley'], coalN = R.ref.nodes.filter(n => n.coal).map(n => n.id);
+  const vmax = W => Math.max(vol(W, 'leeds', 'grain'), vol(W, 'leeds', 'drap'));
+  const volAt = (W, a, b) => Math.max(...['grain', 'drap'].map(g => { const xs = W.hist.slice(a * 12, b * 12).map(h => h.nodes.leeds.price[g] / h.nodes.leeds.wageT); const m = xs.reduce((s, x) => s + x) / xs.length; return Math.sqrt(xs.reduce((s, x) => s + (x - m) ** 2, 0) / xs.length) / m * 100; }));
+  // C2 : croissance des modules de filature sur les 5 dernières années, rapportée à celle des 5 premières
+  const spinMods = (W, y) => { const h = W.hist[Math.min(W.hist.length - 1, y * 12 - 1)].t; return h.water + h.steam; };
+  const g1 = spinMods(R.ref, 5) - spinMods(R.ref, 1), g2 = spinMods(R.ref, years) - spinMods(R.ref, years - 5);
+  // C5 : on classe les bourgs selon la croissance de leurs emplois ; les loyers doivent y être plus hauts, et l'on doit y bâtir davantage
+  const h0 = R.ref.hist[0].nodes, hl = R.ref.hist[R.ref.hist.length - 1].nodes;
+  const jg = id => hl[id].jobsT / h0[id].jobsT, byJobs = Object.keys(hl).sort((a, b) => jg(b) - jg(a));
+  const top = byJobs.slice(0, 4), bot = byJobs.slice(-4);
+  const mean = (ids, f) => ids.reduce((s, id) => s + f(id), 0) / ids.length;
+  const rentAvg = id => { const xs = R.ref.hist.slice(-36).map(h => h.nodes[id].rentT); return xs.reduce((a, b) => a + b) / xs.length; };
+  return {
+    R, years,
+    volOpen: vmax(R.ref), volClosed: vmax(R.closed), volClosedEarly: volAt(R.closed, 2, 5),
+    famine: Math.min(...R.closed.zones.map(z => z.gf), ...R.ref.zones.map(z => z.gf)),
+    popClosed: [R.closed.hist[0].t.pop, R.closed.hist[R.closed.hist.length - 1].t.pop],
+    rwClosed: (() => { const xs = R.closed.hist.map(h => h.rw); return [Math.min(...xs), Math.max(...xs)]; })(),
+    spinMods: spinMods(R.ref, years), growthEarly: g1, growthLate: g2,
+    share: share(R.ref), shareCoal: share(R.coal), shareLab: share(R.lab), wageRef: wavg(R.ref), wageLab: wavg(R.lab), spinners: last(R.ref).spin,
+    waterValleys: modsAt(R.ref, valleys, ['water']) / Math.max(1, modsAt(R.ref, all, ['water'])),
+    steamCoal: modsAt(R.ref, coalN, ['steam']) / Math.max(1, modsAt(R.ref, all, ['steam'])),
+    rentTop: mean(top, rentAvg), rentBot: mean(bot, rentAvg), jobsTop: top, jobsBot: bot, jgTop: mean(top, jg), jgBot: mean(bot, jg),
+    builtTop: mean(top, id => hl[id].built / h0[id].popT), builtBot: mean(bot, id => hl[id].built / h0[id].popT),
+    steamRef: last(R.ref).steam, steamCoalX3: last(R.coal).steam, steamLab: last(R.lab).steam, popLab: last(R.lab).pop, popRef: last(R.ref).pop,
+    hebCoalRef: avgP(R.ref, 'hebden', 'charbon', 1805, 1800 + years), hebCoalCanal: avgP(R.canal, 'hebden', 'charbon', 1805, 1800 + years),
+    millsHHRef: modsAt(R.ref, ['hebden', 'halifax'], ['water', 'steam']), millsHHCanal: modsAt(R.canal, ['hebden', 'halifax'], ['water', 'steam']),
+    grainHarv: [1802, 1803, 1804].map(y => avgP(R.harv, 'leeds', 'grain', y, y + 1)), grainRef: [1802, 1803, 1804].map(y => avgP(R.ref, 'leeds', 'grain', y, y + 1)),
+  };
+}
+
 function run(par) {
   const W = makeWorld(par), n = W.par.years * 12;
   for (let i = 0; i < n; i++) step(W);
   return W;
 }
 
-const API = { GOODS, GNAME, REC, MODES, HH, SPIN, WEAVE, DEFAULTS, ROCHDALE, makeWorld, step, run, totals, active, mineQ };
+const API = { GOODS, GNAME, REC, MODES, HH, SPIN, WEAVE, DEFAULTS, ROCHDALE, NODES, makeWorld, step, run, criteria, totals, active, mineQ };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SIM = API;
 })(this);

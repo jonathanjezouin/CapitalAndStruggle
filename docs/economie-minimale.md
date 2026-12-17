@@ -336,6 +336,8 @@ Le pas de base est le **mois**. Certaines mises à jour sont **annuelles**. L'or
 | Emballement population-emploi | La hausse des loyers et des salaires freine l'arrivée de nouveaux foyers et la rentabilité des fabriques. |
 | Effondrement en cascade | Les salaires baissent lentement, les établissements ferment par modules, les foyers épargnent. |
 | Dérive numérique | Calcul en nombres exacts ; contrôle de la conservation : rien ne se crée ni ne se perd hors production et consommation. |
+| Toile d'araignée entre filé et drap, ou entre grain et emploi agricole | Le marchand révise son prix selon le niveau **et la variation** de son stock ; les producteurs regardent les prix des quatre derniers mois. |
+| Monnaie créée ou détruite | Comptabilité cohérente : toute vente a un acheteur qui paie (voir § 18.1). |
 
 ## 14. Le calibrage
 
@@ -372,6 +374,61 @@ Ces éléments sont laissés de côté pour ce premier modèle :
 ## 17. La suite
 
 1. **Une maquette jetable dans le navigateur** (`prototypes/economie/`). Elle ne gère que les marchés, sans parcelles : une douzaine de bourgs placés comme dans le West Riding, avec leurs liaisons, simulés sur quelques années à partir de 1800. Elle affiche des courbes (prix, salaires réels, fabriques, population, loyers) et une carte schématique. Des réglages permettent de rejouer les contrefactuels C6 à C8 et de les comparer à la partie de référence.
-2. **Le réglage** des paramètres jusqu'à ce que les critères C1 à C8 tiennent.
+2. **Le réglage** des paramètres jusqu'à ce que les critères C1 à C8 tiennent (fait en partie, voir § 18).
 3. **Le branchement sur la v4** : la population et les fabriques de la maquette économique remplacent les courbes factices de la vue parcellaire.
 4. **Le portage en Rust**, avec le squelette de l'étape 1 de `fondations.md`.
+
+## 18. Ce que le réglage a appris (décembre 2026)
+
+La première version de la maquette réussissait la plupart des critères pour de mauvaises raisons : Leeds perdait la moitié de ses habitants, les loyers restaient au plancher là où l'on embauchait, et l'économie fermée faisait des cycles de dix ans. Les corrections ci-dessous sont toutes des **mécanismes**, pas des coefficients forcés. Chacune se dit en une phrase au joueur.
+
+### 18.1 Les mécanismes ajoutés
+
+| Mécanisme | Ce qu'il corrige | En une phrase |
+|---|---|---|
+| **L'argent circule** (comptabilité cohérente) | Les marchés achetaient tout ce qui était produit : la monnaie se créait à la production et disparaissait à la consommation. L'économie fermée gonflait jusqu'à des millions de livres. | Les marchands de chaque bourg tiennent le stock, paient le travail et encaissent les ventes. L'argent n'entre ou ne sort que par les marchés aux limites, les machines achetées au dehors et la rente dépensée à Londres. En économie fermée, la masse monétaire est constante à 1 % près. |
+| **Calibrage par inversion** (« attachement au lieu ») | À la fin du rodage, les salaires réels différaient du simple au triple entre les campagnes des Pennines et les plaines de l'est. Un dixième de la population partait dès la première année. | Une part de la vie ne passe pas par le marché : potager, communaux, famille. On la mesure comme l'écart qui fait de la population de 1801 un équilibre. Ensuite, seuls les **changements** déplacent les gens. C'est la méthode habituelle de l'économie spatiale quantitative. |
+| **Lieux centraux** | Leeds n'avait aucune fonction propre : ses services ne vivaient que de sa paroisse. | Les rentiers et les marchands dépensent dans les bourgs proches, d'autant plus qu'ils sont gros (poids : population × e^(−distance/15 km)). Le chef-lieu attire les boutiques, les notaires et les assemblées. |
+| **Secours de la paroisse** (Speenhamland, 1795) | En économie fermée, les ménages pauvres des bourgs n'achetaient qu'un tiers de leur ration : c'était la famine. | Si le revenu ne paie pas la ration de pain, les contribuables du lieu complètent. |
+| **Usages du grain qui suivent son prix** | La demande de grain était rigide (une ration), donc le prix pouvait varier du simple au décuple. | Bière, avoine des chevaux, pain plus blanc : quand le grain est bon marché par rapport au salaire, on en consomme jusqu'à 40 % de plus ; quand il est cher, un peu moins (pommes de terre). |
+| **Le marchand regarde son stock monter ou baisser** | Fileuses et tisserands se renvoyaient la balle (cycle de deux ans). | Le prix se révise selon le niveau du stock **et** sa variation, lissée sur quelques mois. |
+| **Une filature à vapeur brûle 350 unités de charbon par an** (au lieu de 140) | Le charbon pesait trop peu dans les coûts pour que C6 tienne. | Une machine de Watt de 20 chevaux brûle quelques centaines de tonnes par an, soit le chauffage de 300 à 400 foyers. |
+| **Débouchés du drap plus larges** | Le marché extérieur saturait : le prix du drap s'effondrait et le travail textile payait moins que la terre. | Hull : 3 £ 12 s l'unité, et il faut vendre 150 000 unités par mois de plus pour faire baisser ce prix d'un facteur e. |
+
+### 18.2 Le calibrage sur les recensements de 1801 et 1811
+
+Croissance de la population des bourgs sur 10 ans, simulée (graine 1) et observée entre les recensements. Les chiffres observés sont ceux des townships, cités de mémoire : **à vérifier sur les abrégés du recensement**.
+
+| Bourg | Simulé | Observé 1801–1811 |
+|---|---|---|
+| Leeds | +19 % | +17 % (30 700 → 36 000) |
+| Bradford | +17 % | +21 % |
+| Huddersfield | +43 % | +33 % |
+| Keighley | +17 % | +19 % |
+| Halifax | +56 % | +3 % |
+| Dewsbury | +82 % | +11 % |
+| Wakefield | +27 % | +6 % |
+| Barnsley | +12 % | +39 % |
+| Pontefract | −27 % | +11 % |
+| Otley | −10 % | +12 % |
+| **Région** | **+14 %** | **+16 %** (West Riding) |
+
+Écart moyen : un facteur 1,23. Les bourgs de vallée où s'installent les moulins (Halifax, Dewsbury, Holmfirth) poussent trop vite, et les petits bourgs agricoles de l'est perdent leurs services au profit de Leeds. Ce sont les deux pistes du prochain réglage. Le salaire réel moyen passe de 0,72 à 0,86, et la part urbaine de 34 % à 39 %.
+
+### 18.3 Les critères, sur quatre graines
+
+| Critère | Résultat | Mesure (graines 1 à 4) |
+|---|---|---|
+| C1 ouverte | ✓ | Prix réels du grain et du drap : 2 % de variation. |
+| C1 fermée | ≈ | Population stable (257 000 → 259 000–262 000), sans famine ; salaire réel entre 1,08 et 1,34. Mais les prix réels du drap varient encore de 11 à 28 % selon la graine et le moteur : sans débouché, le drap s'ajuste par à-coups. |
+| C2 | ✓ | +37 à +47 modules les quatre premières années, +9 à +13 les cinq dernières. |
+| C3 | ✓ | 27 à 35 % du filé en fabrique ; 9 000 à 12 000 fileuses à domicile. |
+| C4 | ✓ | 74 % des moulins hydrauliques dans les vallées ; 74 à 79 % de la vapeur dans les bourgs à charbon. |
+| C5 | ✓ | Loyer de 1 s 11 d par semaine là où l'emploi croît le plus, contre 11 d là où il croît le moins ; 30 % de logements bâtis en plus contre 6 %. |
+| C6 | ✓ | 12 à 20 modules à vapeur avec un charbon trois fois plus cher, contre 33 à 41. |
+| C7 | ≈ | 33 à 37 modules à vapeur avec une main-d'œuvre abondante, contre 33 à 41 : l'effet est faible et change de signe selon la graine. |
+| C8 | ≈ | Le canal attire les fabriques (24 à 31 modules à Halifax et Hebden Bridge, contre 14 à 15). Mais le charbon de Hebden **monte** : le canal ouvre le Lancashire, où le charbon est plus cher, au charbon du Yorkshire, et les prix se rejoignent. Bridgewater faisait l'inverse parce qu'il menait le charbon bon marché vers la ville chère. Le test est à refaire sur une ligne de ce type. |
+
+**Pourquoi C7 résiste.** La région prend le prix du filé et du drap au dehors. Un travail moins cher rend alors **toutes** les recettes plus rentables, la fabrique comprise. La thèse d'Allen suppose un **choix de technique** : à prix donné du produit, le marchand compare la fabrique au travail à domicile. Ici, l'investissement se décide sur un rendement absolu. C'est un point de conception à reprendre, avec le § 8.3.
+
+**Le même modèle ne donne pas les mêmes modules dans Node et dans le navigateur.** Les populations concordent, mais les modules à vapeur diffèrent de quelques unités. Les deux moteurs JavaScript n'arrondissent pas tout à fait de la même façon `exp` et `pow`, et une décision d'investissement est un seuil qui amplifie l'écart. Le moteur en Rust devra donc utiliser des fonctions mathématiques portables (crate `libm`) pour être reproductible d'une machine à l'autre. Les critères, eux, doivent se juger sur plusieurs graines.
