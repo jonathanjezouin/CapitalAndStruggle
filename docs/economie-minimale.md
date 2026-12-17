@@ -1,6 +1,12 @@
 # Capital & Struggle : l'économie minimale
 
-*Premier modèle économique du moteur, pour un premier scénario réel : le West Riding du Yorkshire, de 1750 à 1850. Ce document répond à la question ouverte n° 5 de `fondations.md` et précise l'étape 3 de sa feuille de route. Les valeurs numériques sont des points de départ, à régler dans la maquette.*
+*Premier modèle économique du moteur, pour un premier scénario réel : le West Riding du Yorkshire **vers 1800**, simulé sur quelques années **à technologie fixe**. Ce document répond à la question ouverte n° 5 de `fondations.md` et précise l'étape 3 de sa feuille de route. Les valeurs numériques sont des points de départ, à régler dans la maquette (`prototypes/economie/`).*
+
+**Décisions arrêtées (17 décembre 2026) :**
+
+- **Technologie fixe.** La diffusion des techniques est un sujet de conception à part entière. Le premier modèle simule un état donné, vers 1800, sur 10 à 20 ans, avec les techniques de cette date. Toutes les recettes de 1800 sont connues partout. Ce qui reste simulé, c'est le **choix** entre elles, selon leur rentabilité aux prix locaux.
+- **1800 plutôt que 1750**, parce que le travail à domicile et les premières fabriques coexistent. La concurrence entre recettes est donc possible dès le départ.
+- **Le travail des femmes et des enfants et la durée du travail sont fixés pour la période**, par un taux d'activité par groupe. Ils dépendront plus tard des lois et des techniques.
 
 ---
 
@@ -16,23 +22,23 @@ On ne règle pas le modèle pour qu'il récite l'histoire. On vérifie qu'il pro
 
 | # | Critère | Comment on le vérifie |
 |---|---|---|
-| C1 | **Stabilité.** En économie fermée et sans changement technique, les prix et la population se stabilisent. | 100 ans simulés sans oscillation qui s'amplifie, sans famine ni pénurie en cascade. |
-| C2 | **La mécanisation apparaît seule** quand elle devient rentable : rare avant 1790, générale après 1820. | Nombre de fabriques par décennie. |
-| C3 | **Le travail se concentre.** Le filage et le tissage quittent les maisons pour les fabriques, et la population quitte les hameaux pour les villes. | Part du travail à domicile ; part de la population urbaine. |
-| C4 | **L'énergie déplace l'industrie.** Les premières fabriques s'installent sur les rivières des Pennines (énergie hydraulique). Avec la vapeur, elles se déplacent vers le charbon et les canaux. | Carte des fabriques en 1800, puis en 1840. |
-| C5 | **Les loyers montent là où les emplois se concentrent**, ce qui pousse à lotir. | Loyer par hexagone ; rythme de lotissement. |
-| C6 | **Contrefactuel « charbon cher ».** Avec le même scénario mais un charbon lointain, la mécanisation à vapeur est plus tardive ou n'a pas lieu. | Écart avec la partie de référence. |
-| C7 | **Contrefactuel « salaires bas ».** Si le travail est bon marché par rapport à l'énergie, on mécanise moins (thèse de Robert Allen). | Écart avec la partie de référence. |
-| C8 | **Test du canal.** Ouvrir un canal divise à peu près par deux le prix du charbon rendu, comme le canal de Bridgewater à Manchester en 1761, et attire des fabriques le long du tracé. | Prix du charbon avant et après ; implantations. |
+| C1 | **Stabilité.** En économie fermée comme ouverte, les prix, les salaires et la population se stabilisent. | 20 ans simulés sans oscillation qui s'amplifie, sans famine ni pénurie en cascade. |
+| C2 | **Les fabriques s'implantent seules** là où elles sont rentables, et s'arrêtent de croître quand elles ne le sont plus. | Le nombre de modules converge au lieu d'exploser. |
+| C3 | **Le partage entre travail à domicile et fabrique converge** vers un équilibre plausible pour 1800 : les deux coexistent. | Part du filage fait en fabrique ; part de la population urbaine. |
+| C4 | **Les fabriques s'installent aux bons endroits** : les moulins hydrauliques dans les vallées des Pennines, la vapeur près du charbon et des voies d'eau. | Carte des fabriques. |
+| C5 | **Les loyers montent là où les emplois se concentrent**, ce qui pousse à bâtir. | Loyer par zone ; rythme de construction. |
+| C6 | **Contrefactuel « charbon cher ».** Avec un charbon plus coûteux à extraire, la vapeur recule au profit de l'eau et du travail à domicile. | Comparaison avec la partie de référence. |
+| C7 | **Contrefactuel « main-d'œuvre abondante ».** Si le travail est bon marché par rapport à l'énergie, on mécanise moins (thèse de Robert Allen). | Comparaison avec la partie de référence. |
+| C8 | **Test du canal.** Ouvrir un canal fait nettement baisser le prix du charbon rendu au bout de la ligne, comme le canal de Bridgewater, qui l'a à peu près divisé par deux à Manchester en 1761. Il attire aussi des fabriques le long du tracé. | Prix du charbon avant et après ; implantations. |
 
-Les critères C6 à C8 sont les plus importants. Si le modèle les réussit, il **explique** quelque chose au lieu de le réciter.
+Les critères C6 à C8 sont les plus importants. Si le modèle les réussit, il **explique** quelque chose au lieu de le réciter. Avec une technologie fixe, ce ne sont plus des tendances sur un siècle mais des **comparaisons entre deux parties** au même point de départ, ce qui est plus propre à mesurer.
 
-## 3. Le scénario : le West Riding en 1750
+## 3. Le scénario : le West Riding vers 1800
 
 ### 3.1 Pourquoi cette région
 
 - **Elle est presque autosuffisante** pour l'industrie qui compte : moutons et laine, grain, charbon, rivières. On peut tester une économie fermée sans trahir l'histoire.
-- **Elle a vécu toute la transition** : une proto-industrie à domicile (le fermier-tisserand des collines autour de Halifax), puis les moulins hydrauliques, puis les fabriques à vapeur.
+- **Elle a vécu toute la transition** : une proto-industrie à domicile (le fermier-tisserand des collines autour de Halifax), puis les moulins hydrauliques, puis les fabriques à vapeur. **Vers 1800, on est au milieu du gué** : le tissage se fait encore à la main et à domicile, le filage se partage entre les jennies des maisons et les premières fabriques, hydrauliques pour la plupart, quelques-unes à vapeur.
 - **Ses institutions sont les plus simples à modéliser** pour l'époque : marché foncier actif, enclosures, travail salarié.
 
 ### 3.2 Le terrain
@@ -41,19 +47,22 @@ Les critères C6 à C8 sont les plus importants. Si le modèle les réussit, il 
 - **À l'ouest, les Pennines** : landes, pâtures à moutons, vallées encaissées, nombreuses chutes d'eau.
 - **À l'est, le bassin houiller** et des terres à grain plus riches.
 - **Deux branches textiles.** Le drap de laine cardée (*woollens*) domine autour de Leeds, Huddersfield et Wakefield. La laine peignée (*worsted*) domine autour de Halifax et Bradford. Le premier modèle peut les fusionner en un seul bien, le drap, et les distinguer plus tard.
-- **Le relief, les rivières et les affleurements de charbon** viennent de données ouvertes. Les routes, les rivières navigables et les bourgs à marché de 1750 viennent des cartes historiques. Le parcellaire est généré (détail paresseux, voir `fondations.md` § 3.3).
+- **Le relief, les rivières et les affleurements de charbon** viennent de données ouvertes. Les routes, les voies d'eau et les bourgs à marché de 1800 viennent des cartes historiques. Le parcellaire est généré (détail paresseux, voir `fondations.md` § 3.3).
 
 ### 3.3 L'infrastructure initiale et ses suites possibles
 
 | Ouvrage | Historique | Dans la simulation |
 |---|---|---|
-| Navigation de l'Aire et de la Calder | Ouverte vers 1700 (Leeds et Wakefield vers le Humber). | Présente en 1750. |
-| Routes à péage (*turnpikes*) | Se multiplient au milieu du XVIIIe siècle. | Une partie présente en 1750 ; les autres sont des projets possibles. |
-| Calder & Hebble jusqu'à Sowerby Bridge | Ouverte vers 1770. | Projet que des acteurs peuvent lancer. |
-| Canal de Leeds à Liverpool | Commencé en 1770, achevé en 1816. | Projet, et ouverture vers l'ouest. |
-| Canal étroit de Huddersfield | Ouvert en 1811. | Projet. |
+| Navigation de l'Aire et de la Calder | Ouverte vers 1700 (Leeds et Wakefield vers le Humber). | Présente en 1800. |
+| Routes à péage (*turnpikes*) | Se multiplient au milieu du XVIIIe siècle. | Le réseau principal est présent en 1800. |
+| Calder & Hebble jusqu'à Sowerby Bridge | Ouverte vers 1770. | Présente en 1800. |
+| Canal de Bradford et canal de Leeds à Liverpool (section Leeds–Skipton) | Ouverts dans les années 1770. | Présents en 1800, sans la traversée des Pennines. |
+| Canal de Sir John Ramsden (Huddersfield) | Ouvert vers 1780. | Présent en 1800. |
+| Canal de Barnsley | Ouvert vers 1799. | Présent en 1800. |
+| Canal de Rochdale (Sowerby Bridge–Manchester) | Ouvert en 1804. | **Ouvrage testable** : on l'ouvre ou non pour le critère C8. |
+| Canal étroit de Huddersfield | Ouvert en 1811. | Projet ultérieur. |
 
-Les canaux ne sont **pas** datés d'avance. Ce sont des projets qu'un groupe d'acteurs lance quand le trafic attendu paie l'ouvrage. Les dates historiques servent seulement à vérifier la cohérence.
+À terme, les canaux ne seront **pas** datés d'avance : ce seront des projets qu'un groupe d'acteurs lance quand le trafic attendu paie l'ouvrage. Dans le premier modèle, le canal de Rochdale est un interrupteur, pour mesurer son effet. Les dates historiques servent seulement à vérifier la cohérence.
 
 ### 3.4 L'extérieur
 
@@ -61,9 +70,8 @@ On ne simule pas le reste du monde. On le résume par quelques **marchés aux li
 
 | Marché | Rôle |
 |---|---|
-| **Hull** (par le Humber) | Exporte le drap, importe de la laine et du grain. |
-| **L'East Riding et le Lincolnshire** | Fournissent du grain. |
-| **Le Lancashire** (par les Pennines) | Échanges de drap et de filés ; plus tard, le coton. |
+| **Hull et l'East Riding** (par l'Aire et le Humber) | Achète le drap pour l'exportation ; vend de la laine et du grain. |
+| **Le Lancashire** (par les Pennines) | Échanges de drap, de filés et de charbon ; plus tard, le coton. |
 
 Chaque marché aux limites a un **prix donné par le scénario** pour chaque bien (constant, ou suivant une série) et une **capacité illimitée**. Il achète et vend à ce prix, plus le coût du transport jusqu'à lui.
 
@@ -132,7 +140,9 @@ La population est découpée en **groupes**, par hexagone de la grille de 1 km :
 | Marchands, fabricants, professions | Profits, honoraires. |
 | Propriétaires fonciers | Rente et loyers. |
 
-Chaque groupe a : un nombre de foyers, une taille moyenne de foyer, une épargne, un revenu, un taux d'emploi. Les personnages individuels viendront à l'étape 4 ; ici, les propriétaires et les entrepreneurs sont de simples **acteurs** avec un capital et des biens.
+Chaque groupe a : un nombre de foyers, une taille moyenne de foyer, une épargne, un revenu, un taux d'emploi, et un **taux d'activité** : la part de ses membres qui travaillent.
+
+**Le taux d'activité est fixé pour la période.** Il englobe le travail des femmes et des enfants, et un poste correspond à une journée de travail standard de l'époque. Le joueur voit toujours **deux chiffres et pas plus** : « 58 habitants, 23 travailleurs ». Quand les lois sur les fabriques entreront dans le jeu, ce taux dépendra des lois et des techniques, et on pourra détailler hommes, femmes et enfants. Les personnages individuels viendront à l'étape 4 ; ici, les propriétaires et les entrepreneurs sont de simples **acteurs** avec un capital et des biens.
 
 ### 6.2 La consommation
 
@@ -142,7 +152,9 @@ Chaque mois, chaque groupe dépense son revenu **par ordre de priorité** :
 2. le **logement** (le loyer) ;
 3. le **charbon** (le chauffage) ;
 4. le **drap** (les vêtements) ;
-5. le reste est **épargné**, ou dépensé en « autres » (un bien de luxe agrégé, sans production simulée, pour les groupes aisés).
+5. le reste est **épargné**, ou dépensé en « autres ».
+
+**Les « autres » dépenses** sont celles des groupes aisés pour des choses que le modèle ne produit pas : domestiques, meubles, thé, livres… Elles **partent vers les marchés aux limites**, sans production locale. En économie fermée, cet argent est épargné. Le circuit reste simple, et l'argent ne disparaît pas sans trace.
 
 Quand le revenu ne suffit pas, on réduit d'abord les derniers postes. Un groupe qui ne peut plus se nourrir subit une hausse de mortalité et tend à partir.
 
@@ -159,22 +171,21 @@ Quand le revenu ne suffit pas, on réduit d'abord les derniers postes. Un groupe
 
 ### 7.1 Les secteurs et leurs recettes
 
-| Secteur | Recette | Énergie | Lieu du travail | Disponible |
+Les recettes de 1800, toutes connues partout :
+
+| Secteur | Recette | Énergie | Lieu du travail | Forme |
 |---|---|---|---|---|
-| **Grain** | Champs ouverts | Humaine, animale | Champs | 1750 |
-| | Exploitation enclose et améliorée | Humaine, animale | Champs | 1750 (après enclosure) |
-| **Laine** | Pâture extensive | — | Pâtures, landes | 1750 |
-| **Filage** | Rouet, à domicile | Humaine | Maison | 1750 |
-| | Jenny, à domicile | Humaine | Maison | à partir de 1770 environ |
-| | Fabrique (cardage et filage mécaniques) | Hydraulique ou vapeur | Fabrique | à partir de 1780 environ |
-| **Tissage et finissage** | Métier à bras, à domicile, puis foulon | Humaine, puis hydraulique pour le foulon | Maison et moulin | 1750 |
-| | Métier mécanique | Vapeur | Fabrique | à partir de 1820 environ |
-| **Charbon** | Puits peu profond | Humaine, animale | Mine | 1750 |
-| | Puits profond avec pompe à vapeur | Vapeur | Mine | 1750 |
+| **Grain** | Agriculture de la zone | Humaine, animale | Champs | Agrégée |
+| **Laine** | Pâture | — | Pâtures, landes | Agrégée |
+| **Filage** | Jenny à domicile | Humaine | Maison | Agrégée (travail à domicile) |
+| | Filature hydraulique | Eau | Moulin, dans une vallée | Établissement à modules |
+| | Filature à vapeur | Charbon | Fabrique, en ville | Établissement à modules |
+| **Tissage et finissage** | Métier à bras à domicile, puis foulon | Humaine, eau pour le foulon | Maison | Agrégée (travail à domicile) |
+| **Charbon** | Puits avec pompe à vapeur | Charbon | Mine | Établissement à modules |
 
-Chaque recette définit pour un module : les postes (dont la part possible d'enfants et de femmes), les intrants par unité produite, l'énergie, la production mensuelle, le capital et la durée de construction.
+Chaque recette définit pour un module : les postes, les intrants par unité produite, l'énergie, la production, le capital et la durée de construction.
 
-**Les dates de disponibilité** fixent la **frontière technique** : ce qu'on sait faire à une date donnée. C'est le seul élément daté d'avance, et il est assumé. Les inventions elles-mêmes pourront devenir endogènes plus tard. Une recette disponible **n'est adoptée que si elle est connue localement et rentable aux prix locaux** (voir § 8.3).
+**La frontière technique est fixe** : le métier mécanique n'existe pas encore, et aucune recette n'apparaît en cours de partie. Faire évoluer cette frontière, puis rendre les inventions endogènes, sera un chantier de conception à part. Ce qui reste simulé, c'est **le choix** : un entrepreneur choisit la recette la plus rentable aux prix locaux (voir § 8.3).
 
 ### 7.2 Le travail à domicile (la proto-industrie)
 
@@ -196,6 +207,8 @@ C'est le point de départ du West Riding, et il est essentiel au critère C3.
 
 L'agriculture reste **agrégée** : un producteur représentatif par hexagone, pour le grain et la laine, avec une surface, une recette et un rendement qui dépend du sol, de la pente et de l'altitude. Le fermage va au propriétaire.
 
+**Les mauvaises récoltes** sont un aléa annuel par zone, désactivé par défaut. Sans aléa, on vérifie la stabilité. Une seule mauvaise récolte provoquée sert ensuite de test de choc : hausse du prix du grain, chômage, départs, puis retour au calme.
+
 L'**enclosure** est une décision des propriétaires d'un hexagone : elle coûte (haies, actes), elle augmente le rendement et réduit le besoin de journaliers. Les journaliers ainsi libérés deviennent des candidats à l'exode.
 
 ## 8. Les établissements et les entrepreneurs
@@ -213,9 +226,9 @@ Chaque établissement tient des comptes mensuels : ventes, achats d'intrants, sa
 - **Agrandir.** Un établissement rentable ajoute des modules plutôt que d'en créer un nouveau, s'il a la place.
 - **Fermer.** Un établissement qui perd de l'argent pendant plusieurs mois et n'a plus de trésorerie ferme un module, puis tout. Le chômage qui en résulte alimente l'exode et les tensions.
 
-### 8.3 L'adoption des recettes
+### 8.3 Le choix des recettes
 
-Une recette disponible est **connue localement** si elle est employée à proximité, ou si l'acteur est relié par son réseau à un lieu qui l'emploie. Elle est adoptée si elle est **plus rentable aux prix locaux** que la recette en place. Les techniques se diffusent donc par plaques.
+À technologie fixe, toutes les recettes de 1800 sont connues partout. Un entrepreneur choisit la recette et le lieu **les plus rentables aux prix locaux**. Le travail à domicile, lui, recule ou progresse selon ce qu'il rapporte face au salaire du lieu. La diffusion des techniques (une recette d'abord connue à un endroit, puis apprise de proche en proche) viendra plus tard.
 
 Le rapport entre le salaire et le prix de l'énergie décide de l'intérêt des machines : là où le travail est cher et le charbon bon marché, on mécanise plus tôt. C'est le critère C7.
 
@@ -329,14 +342,16 @@ Le pas de base est le **mois**. Certaines mises à jour sont **annuelles**. L'or
 On compare des **ordres de grandeur** et des **tendances**, jamais des dates :
 
 - les séries de prix et de salaires anglais (travaux de Robert Allen et de Gregory Clark) ;
-- la population des villes du West Riding aux recensements, à partir de 1801 ;
+- la population des villes du West Riding au premier recensement, en 1801 : c'est presque notre date de départ ;
 - l'effet d'un canal sur le prix du charbon (Bridgewater, 1761) ;
-- la chronologie de la mécanisation de la laine, plus lente que celle du coton.
+- la part du filage fait en fabrique vers 1800 et la persistance du tissage à domicile.
 
 ## 15. Hors périmètre
 
 Ces éléments sont laissés de côté pour ce premier modèle :
 
+- l'évolution de la frontière technique et la diffusion des techniques ;
+- le détail du travail des femmes et des enfants et la durée du travail (fixés par le taux d'activité) ;
 - le crédit, les banques et les sociétés par actions ;
 - le fer et les machines comme biens produits (une machine s'achète comme un capital, à un prix donné par le scénario) ;
 - l'État, l'impôt et les lois, en dehors des Settlement Laws ;
@@ -344,17 +359,19 @@ Ces éléments sont laissés de côté pour ce premier modèle :
 - la distinction entre laine cardée et laine peignée ;
 - le coton (il viendra comme un choc d'ouverture).
 
-## 16. Questions ouvertes
+## 16. Décisions prises sur les questions ouvertes
 
-1. **La taille de la carte et le nombre de marchés** : une quinzaine de bourgs à marché suffit-elle ?
-2. **La part des femmes et des enfants** dans les postes : un simple paramètre par recette, ou une composition des foyers ?
-3. **La diffusion des techniques** : à quelle distance et à quelle vitesse une recette devient-elle « connue localement » ?
-4. **Le bien « autres »** : faut-il simuler une production de biens de consommation des classes aisées, ou le garder comme une dépense sans effet ?
-5. **Les mauvaises récoltes** : un aléa climatique annuel par zone, dès ce modèle ?
+| Question | Décision |
+|---|---|
+| Diffusion des techniques | Hors périmètre : technologie fixe, vers 1800. |
+| Femmes, enfants, durée du travail | Taux d'activité fixe par groupe ; affichage « habitants, travailleurs ». |
+| Taille de la carte, nombre de marchés | Une douzaine de bourgs réels et deux marchés aux limites. |
+| Le bien « autres » | Une dépense qui part vers les marchés aux limites ; épargnée en économie fermée. |
+| Mauvaises récoltes | Un interrupteur, désactivé par défaut ; sert de test de choc. |
 
 ## 17. La suite
 
-1. **Une maquette jetable dans le navigateur.** Elle ne gère que les marchés, sans parcelles : une quinzaine de nœuds placés approximativement comme les bourgs du West Riding, avec leurs liaisons, simulés de 1750 à 1850. Elle affiche des courbes (prix, salaires réels, nombre de fabriques, population par ville, loyers) et une petite carte schématique des fabriques. Des curseurs permettent de régler les paramètres clés et de rejouer les contrefactuels C6 à C8.
+1. **Une maquette jetable dans le navigateur** (`prototypes/economie/`). Elle ne gère que les marchés, sans parcelles : une douzaine de bourgs placés comme dans le West Riding, avec leurs liaisons, simulés sur quelques années à partir de 1800. Elle affiche des courbes (prix, salaires réels, fabriques, population, loyers) et une carte schématique. Des réglages permettent de rejouer les contrefactuels C6 à C8 et de les comparer à la partie de référence.
 2. **Le réglage** des paramètres jusqu'à ce que les critères C1 à C8 tiennent.
 3. **Le branchement sur la v4** : la population et les fabriques de la maquette économique remplacent les courbes factices de la vue parcellaire.
 4. **Le portage en Rust**, avec le squelette de l'étape 1 de `fondations.md`.
