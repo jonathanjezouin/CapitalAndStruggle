@@ -376,7 +376,7 @@ Ces éléments sont laissés de côté pour ce premier modèle :
 1. **Une maquette jetable dans le navigateur** (`prototypes/economie/`). Elle ne gère que les marchés, sans parcelles : une douzaine de bourgs placés comme dans le West Riding, avec leurs liaisons, simulés sur quelques années à partir de 1800. Elle affiche des courbes (prix, salaires réels, fabriques, population, loyers) et une carte schématique. Des réglages permettent de rejouer les contrefactuels C6 à C8 et de les comparer à la partie de référence.
 2. **Le réglage** des paramètres jusqu'à ce que les critères C1 à C8 tiennent (fait en partie, voir § 18).
 3. **Le branchement sur la v4** : la population et les fabriques de la maquette économique remplacent les courbes factices de la vue parcellaire. *Fait en première version* : `vue-parcellaire/index.html?eco=halifax`. Après 1800, Kettleford bâtit au rythme du parc de logements du bourg simulé (en proportion), et y reçoit les filatures que les entrepreneurs simulés lancent dans ce bourg, avec leur nom et leur type (roue à eau sans cheminée, ou vapeur). Reste à faire : choisir le champ selon le loyer du lieu plutôt que selon une note fixe, et passer la vue sur un vrai bourg plutôt que sur Kettleford.
-4. **Le portage en Rust**, avec le squelette de l'étape 1 de `fondations.md`.
+4. **Le portage en Rust**, avec le squelette de l'étape 1 de `fondations.md`. *Fait* : `crates/sim-core` et `crates/sim-cli`, voir § 19.
 
 ## 18. Ce que le réglage a appris (décembre 2026)
 
@@ -420,7 +420,7 @@ Croissance de la population des bourgs sur 10 ans, simulée (graine 1) et observ
 | Critère | Résultat | Mesure (graines 1 à 4) |
 |---|---|---|
 | C1 ouverte | ✓ | Prix réels du grain et du drap : 2 % de variation. |
-| C1 fermée | ≈ | Population stable (257 000 → 259 000–262 000), sans famine ; salaire réel entre 1,08 et 1,34. Mais les prix réels du drap varient encore de 11 à 28 % selon la graine et le moteur : sans débouché, le drap s'ajuste par à-coups. |
+| C1 fermée | ≈ | Population stable (257 000 → 259 000–262 000), sans pénurie grave (quand le grain est cher, la ration descend à 85 %, comme le prévoit la demande élastique ; le banc d'essai du navigateur compte encore cela comme une famine) ; salaire réel entre 1,08 et 1,34. Mais les prix réels du drap varient encore de 11 à 28 % selon la graine et le moteur : sans débouché, le drap s'ajuste par à-coups. |
 | C2 | ✓ | +37 à +47 modules les quatre premières années, +9 à +13 les cinq dernières. |
 | C3 | ✓ | 27 à 35 % du filé en fabrique ; 9 000 à 12 000 fileuses à domicile. |
 | C4 | ✓ | 74 % des moulins hydrauliques dans les vallées ; 74 à 79 % de la vapeur dans les bourgs à charbon. |
@@ -431,4 +431,35 @@ Croissance de la population des bourgs sur 10 ans, simulée (graine 1) et observ
 
 **Pourquoi C7 résiste.** La région prend le prix du filé et du drap au dehors. Un travail moins cher rend alors **toutes** les recettes plus rentables, la fabrique comprise. La thèse d'Allen suppose un **choix de technique** : à prix donné du produit, le marchand compare la fabrique au travail à domicile. Ici, l'investissement se décide sur un rendement absolu. C'est un point de conception à reprendre, avec le § 8.3.
 
-**Le même modèle ne donne pas les mêmes modules dans Node et dans le navigateur.** Les populations concordent, mais les modules à vapeur diffèrent de quelques unités. Les deux moteurs JavaScript n'arrondissent pas tout à fait de la même façon `exp` et `pow`, et une décision d'investissement est un seuil qui amplifie l'écart. Le moteur en Rust devra donc utiliser des fonctions mathématiques portables (crate `libm`) pour être reproductible d'une machine à l'autre. Les critères, eux, doivent se juger sur plusieurs graines.
+**Le même modèle ne donne pas les mêmes modules dans Node et dans le navigateur.** Les populations concordent, mais les modules à vapeur diffèrent de quelques unités (33 contre 40 pour la graine 1). Les deux versions de V8 ne calculent pas `exp`, `log` et `pow` de la même façon : Node 22 garde les fonctions de fdlibm, le Chromium récent en a changé (écart d'un bit sur 2 % des tirages environ). Une décision d'investissement est un seuil qui amplifie l'écart dès la première année. Le moteur en Rust règle la question (§ 19) ; les critères, eux, doivent toujours se juger sur plusieurs graines.
+
+## 19. Le moteur en Rust
+
+Le moteur de la maquette est porté dans l'espace de travail Cargo du dépôt : `crates/sim-core` (le cœur, sans affichage) et `crates/sim-cli` (la ligne de commande). C'est l'étape 1 de `fondations.md`, réduite à l'économie : le parcellaire viendra avec l'étape 2.
+
+**Mêmes nombres que la maquette, au bit près.** Le portage suit `sim.js` opération par opération, dans le même ordre : une addition faite dans un autre ordre suffit à changer le dernier bit, et un seuil d'investissement transforme ce bit en fabrique. Sur sept scénarios de quinze ans (référence, économie fermée, canal, mauvaise récolte, charbon cher, main-d'œuvre abondante, plusieurs graines), le moteur Rust donne chaque mois les mêmes prix, salaires, loyers, populations, établissements et événements que la maquette lancée avec Node. Les mesures du banc d'essai sont identiques.
+
+**Les fonctions mathématiques.** `f64::exp` ou `powf` appellent la bibliothèque du système, qui varie d'une machine à l'autre. La crate `libm` (fdlibm) donne `exp` comme V8, mais ses `log` et `pow` suivent une variante (musl) qui diffère d'un bit une fois sur cent. On a donc recopié celles de V8 (`src/base/ieee754.cc`) dans `sim-core/src/math.rs`, y compris un parenthésage propre à V8 dans `pow`. Un test les compare à 800 valeurs calculées par Node.
+
+**Ce qui est vérifié** (`cargo test`) :
+
+- les fonctions mathématiques et le générateur de hasard, contre Node ;
+- trois parties complètes (référence graine 1, économie fermée graine 3, canal graine 2), mois par mois, contre la maquette ;
+- même graine, même partie ; autre graine, autre partie ;
+- en économie fermée, l'argent est conservé à 10⁻⁹ près chaque mois : il circule entre marchands, ménages, chantiers et entrepreneurs, sans fuite ni création ;
+- en économie fermée, la population reste à 5 % près de son niveau de départ.
+
+Les fixtures se régénèrent avec `node crates/sim-core/tests/fixtures/generer.js`. Règle : on change la maquette et le moteur ensemble, puis on régénère ; un test rouge signale un portage qui a divergé.
+
+**Vitesse.** Le banc d'essai complet (six parties de quinze ans, avec cinq ans de rodage chacune) prend environ 25 ms, contre une seconde dans Node.
+
+**Usage.**
+
+```
+cargo run --release -p sim-cli -- run --seed 1 --years 15 [--closed] [--rochdale] [--bad-harvest] [--coal 3] [--reservoir 0.75]
+cargo run --release -p sim-cli -- criteria --seed 1 --years 15
+```
+
+`run` écrit en JSON l'historique mensuel (totaux et état de chaque bourg), les établissements et le journal. `criteria` écrit les mesures du § 18.3.
+
+**Ce qui reste.** La maquette JavaScript reste l'outil de réglage, parce qu'elle s'affiche. Tant qu'elle évolue, chaque changement se fait des deux côtés. Quand le modèle sera stable, le sens s'inversera : le moteur Rust, compilé en WebAssembly, alimentera la page, et la maquette JavaScript sera retirée.
