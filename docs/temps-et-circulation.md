@@ -11,21 +11,44 @@ Décembre 2026. Ce document fixe deux règles du jeu avant la boucle de jeu du m
 
 ## 2. Le temps
 
-### 2.1 La vitesse de jeu
+### 2.1 Le pas de jeu : l'heure
 
-Le jeu avance en temps continu, comme Victoria 3 : **pause, ×1, ×2, ×3, ×4, ×5**. À ×1, un jour passe en deux secondes environ ; à ×5, une dizaine de jours par seconde, soit une décennie calme en cinq ou six minutes. Le jeu se met en pause de lui-même sur les événements qui demandent une décision du joueur, et ralentit pendant une crise qui le concerne.
+Le moteur avance **heure par heure**. Les personnages sont occupés à l'échelle de l'heure : un aller-retour à Leeds prend une journée, un rendez-vous chez le banquier une matinée, une tournée chez les fileuses un après-midi. Le temps du personnage devient une ressource (voir `boucle-marchand.md`).
 
-### 2.2 Les horloges
+La journée a donc une forme visible :
 
-| Horloge | Ce qui s'y passe |
+- les ateliers et les fabriques travaillent pendant leurs heures (en 1800, 12 à 14 heures par jour dans une fabrique, six jours sur sept) ;
+- la halle n'ouvre que certaines heures du jour de marché ;
+- à la sortie de la fabrique, les ouvriers rentrent à pied : on voit le flux ;
+- la nuit, rien ne produit, les charrettes s'arrêtent à l'auberge.
+
+### 2.2 La vitesse de jeu
+
+Le jeu avance en temps continu, comme Victoria 3 : **pause, ×1, ×2, ×3, ×4, ×5**.
+
+| Vitesse | Rythme | Pour quoi faire |
+|---|---|---|
+| ×1 | 1 heure par seconde | Suivre une journée : un marché, une négociation, une sortie d'usine. |
+| ×2 | 6 heures par seconde | Suivre une semaine de travail. |
+| ×3 | 1 jour par seconde | Le rythme courant. |
+| ×4 | 1 semaine par seconde | Attendre une récolte, un chantier. |
+| ×5 | 1 mois par seconde | Une décennie calme en deux minutes. |
+
+Le jeu se met en pause de lui-même sur les événements qui demandent une décision du joueur, et revient à ×1 pendant une crise qui le concerne.
+
+### 2.3 Les horloges
+
+Tout ne se calcule pas à chaque heure : la plupart des choses ne changent pas d'une heure à l'autre. Chaque processus a son rythme, et le moteur ne le réveille qu'à ce rythme.
+
+| Rythme | Ce qui s'y passe |
 |---|---|
-| **Le jour** (pas de base) | Production, consommation des ménages, avancée des charrettes et des péniches. |
+| **L'heure** | Agenda des personnages, déplacements, production pendant les heures de travail, ouverture des boutiques et de la halle, scènes de crise (émeute, grève, insurrection). |
+| **Le jour** | Consommation des ménages, avancée des charrettes et des péniches (étapes d'auberge en auberge). |
 | **Le jour de marché** (une ou deux fois par semaine selon le bourg) | Apport, demande, ventes et prix (§ 3.3). |
 | **La semaine** | Paie, loyers. |
-| **La saison et l'année** | Récolte, démographie, migrations, décisions d'investissement des personnages non joués. |
-| **L'heure** | Seulement dans une **scène de crise** locale : émeute, grève, insurrection, bataille. La scène a son propre déroulé, puis renvoie au monde un résultat (dégâts, arrestations, morts, concession obtenue). |
+| **La saison et l'année** | Récolte, tonte de la laine, démographie, migrations, décisions d'investissement des personnages non joués. |
 
-Les régions éloignées du joueur peuvent avancer à la semaine plutôt qu'au jour : un niveau de détail dans le temps, comme il en existe un dans l'espace.
+À ×5, le moteur calcule environ 700 heures par seconde : c'est possible si une heure ordinaire ne coûte presque rien, d'où ce découpage. Les régions éloignées du joueur peuvent aussi avancer par jours ou par semaines entières : un niveau de détail dans le temps, comme il en existe un dans l'espace.
 
 ## 3. Les marchandises
 
@@ -119,16 +142,18 @@ Un clic sur une liaison montre : le mode, la durée, le coût par unité, le tra
 
 | Aujourd'hui | Demain |
 |---|---|
-| Un pas par mois | Un pas par jour, marché une ou deux fois par semaine, paie et loyers à la semaine. |
+| Un pas par mois | Un pas d'une heure, chaque processus à son rythme (§ 2.3) ; marché une ou deux fois par semaine, paie et loyers à la semaine. |
 | Un stock commun par bien et par bourg, tenu par « les marchands » | Des stocks dans des bâtiments, avec leurs propriétaires. |
 | Le prix suit le niveau du stock et sa variation | Le prix suit l'écart entre apport et demande au marché (§ 3.3). |
 | Les expéditions arrivent dans le mois | Les marchandises voyagent dans des véhicules, avec une durée de trajet. |
 | Un coût de transport fixe par liaison | Un coût qui monte avec la densité du trafic (§ 4.2). |
 
-Les critères C1 à C8 restent les mêmes et servent de garde-fous : un moteur plus fin doit retrouver les comportements du moteur agrégé. Le pas journalier devrait aussi supprimer la dent de scie mensuelle des prix (`economie-minimale.md`, § 18.4).
+Les critères C1 à C8 restent les mêmes et servent de garde-fous : un moteur plus fin doit retrouver les comportements du moteur agrégé. Le pas plus fin devrait aussi supprimer la dent de scie mensuelle des prix (`economie-minimale.md`, § 18.4).
 
-## 6. Questions ouvertes
+## 6. Décisions par défaut
 
-1. **Combien de bâtiments simuler un par un ?** Le moulin et la halle du joueur, oui. Les 8 000 logements de Leeds, sans doute par îlots ou par rues, qui se détaillent quand on zoome.
-2. **Les ménages vont-ils tous au marché ?** En 1800, beaucoup achètent à la boutique, à crédit. La boutique pourrait être un acheteur au marché et un vendeur au comptoir.
-3. **Le prix au comptoir** suit-il le prix du marché du jour, ou celui de la semaine passée ?
+Trois questions restaient ouvertes. Voici les réponses retenues, à revoir si le jeu les dément.
+
+1. **Chaque bâtiment est simulé un par un.** Une rangée de 12 logements est un bâtiment, pas 12. Leeds en 1800, c'est 6 000 à 7 000 maisons, soit quelques centaines de bâtiments : c'est faisable. Le bâtiment garde ses habitants, ses stocks et son propriétaire.
+2. **La plupart des ménages achètent à la boutique, à crédit.** La boutique achète au marché et revend au comptoir ; le ménage paie le samedi, après la paie, et laisse une ardoise quand l'argent manque. L'ardoise est un lien : l'épicier sait qui est en difficulté, et une boutique qui coupe le crédit pendant une disette devient une cible.
+3. **Le prix au comptoir est le prix payé au dernier marché, plus une marge fixe de la boutique** (par exemple 15 %). Il change donc après chaque marché, et le joueur peut le recalculer de tête.
