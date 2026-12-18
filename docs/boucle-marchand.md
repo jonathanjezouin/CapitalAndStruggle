@@ -1,5 +1,7 @@
 # Capital & Struggle : la boucle de jeu du marchand-fabricant
 
+> **En attente.** Le joueur n'est pas encore dans le jeu. On construit d'abord le monde qu'il lira : la simulation horaire de Halifax et de ses cinq villages (`halifax.md`), avec une chaîne en trois étapes qui passent toutes par le marché (laine, drap, habits). Le cycle détaillé du § 3 (fileuses, tisserands, foulon) et les contrats directs reviendront quand on placera le joueur.
+
 Décembre 2026. Premier profil jouable : un marchand-fabricant de Halifax, de 1800 à 1815. Ce document dit qui est le joueur, ce qu'il gère, ce qu'il peut faire, et ce qu'il voit. Il s'appuie sur `temps-et-circulation.md` (pas d'une heure, marchandises dans les bâtiments, règle du prix) et sur le modèle de `economie-minimale.md`, qui fait vivre le monde autour de lui.
 
 ## 1. Le personnage
@@ -34,7 +36,7 @@ Tout le reste (la ville, les autres marchands, les prix, les loyers, la populati
 
 ## 3. Le cycle du drap
 
-Une pièce de drap passe par six étapes. Chacune est un lieu, une personne et une durée.
+Version détaillée, mise de côté pour l'instant (voir l'encadré en tête). Une pièce de drap passe par six étapes. Chacune est un lieu, une personne et une durée.
 
 | Étape | Où | Qui | Durée indicative |
 |---|---|---|---|
@@ -115,7 +117,7 @@ Le plus petit périmètre qui permette de sentir la boucle :
 | Dedans | Hors périmètre pour l'instant |
 |---|---|
 | Halifax et cinq villages, avec leurs bâtiments | Le reste du West Riding (simulé en agrégé, comme aujourd'hui) |
-| Un seul cycle : laine → filé → pièce | Les autres biens (grain, charbon) : présents, mais seulement lus |
+| Un seul cycle : laine → drap → habits, par le marché | Les autres biens (grain, charbon) : présents, mais seulement lus |
 | Le Piece Hall, le marché aux laines, un moulin à foulon | Les relations sociales, la politique, les scènes de crise |
 | Le personnage, un commis, l'agenda, le livre de comptes | La famille et la succession |
 | Dix marchands concurrents simulés qui font la même chose | Les fabriques (elles existent dans le monde, le joueur ne peut pas encore en construire) |

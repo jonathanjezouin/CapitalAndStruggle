@@ -10,5 +10,6 @@
 #![allow(clippy::needless_range_loop)]
 
 pub mod economy;
+pub mod halifax;
 pub mod math;
 pub mod rng;

@@ -26,13 +26,15 @@ La journée a donc une forme visible :
 
 Le jeu avance en temps continu, comme Victoria 3 : **pause, ×1, ×2, ×3, ×4, ×5**.
 
-| Vitesse | Rythme | Pour quoi faire |
-|---|---|---|
-| ×1 | 1 heure par seconde | Suivre une journée : un marché, une négociation, une sortie d'usine. |
-| ×2 | 6 heures par seconde | Suivre une semaine de travail. |
-| ×3 | 1 jour par seconde | Le rythme courant. |
-| ×4 | 1 semaine par seconde | Attendre une récolte, un chantier. |
-| ×5 | 1 mois par seconde | Une décennie calme en deux minutes. |
+| Vitesse | Rythme |
+|---|---|
+| ×1 | 1 heure par seconde |
+| ×2 | 2 heures par seconde |
+| ×3 | 3 heures par seconde |
+| ×4 | 4 heures par seconde |
+| ×5 | 5 heures par seconde |
+
+À ×1, une journée de travail passe en une douzaine de secondes ; à ×5, une semaine passe en un peu plus d'une demi-minute. On suit le monde de près : on voit partir les charrettes dans la nuit du vendredi au samedi, la halle se remplir, les ouvriers rentrer à pied le soir. Des vitesses plus rapides viendront si les parties le demandent.
 
 Le jeu se met en pause de lui-même sur les événements qui demandent une décision du joueur, et revient à ×1 pendant une crise qui le concerne.
 
@@ -48,7 +50,19 @@ Tout ne se calcule pas à chaque heure : la plupart des choses ne changent pas d
 | **La semaine** | Paie, loyers. |
 | **La saison et l'année** | Récolte, tonte de la laine, démographie, migrations, décisions d'investissement des personnages non joués. |
 
-À ×5, le moteur calcule environ 700 heures par seconde : c'est possible si une heure ordinaire ne coûte presque rien, d'où ce découpage. Les régions éloignées du joueur peuvent aussi avancer par jours ou par semaines entières : un niveau de détail dans le temps, comme il en existe un dans l'espace.
+À ×5, le moteur calcule 5 heures par seconde : la maquette de Halifax (environ 30 000 habitants, 6 300 foyers, 2 900 bâtiments) le fait sans peine, une année entière se calcule en un peu plus d'une seconde. Les régions éloignées du joueur pourront avancer par jours ou par semaines entières : un niveau de détail dans le temps, comme il en existe un dans l'espace.
+
+### 2.4 La chaîne de production
+
+La chaîne est réduite à trois étapes, et **chaque étape passe par le marché**. Il n'y a pas de contrat direct pour l'instant.
+
+| Étape | Qui | Ce qui entre | Ce qui sort |
+|---|---|---|---|
+| 1. La laine | Les fermes, et les marchands du dehors | Du travail | Des toisons (tonte en juin) |
+| 2. Le drap | Les drapiers | 16 toisons | Une pièce de drap |
+| 3. Les habits | Les tailleurs | Une pièce | 12 habits |
+
+Le grain suit la même voie : les fermes et le dehors l'apportent à la halle, les boutiques l'y achètent et le revendent aux foyers. La maquette de Halifax applique cette chaîne (`halifax.md`).
 
 ## 3. Les marchandises
 

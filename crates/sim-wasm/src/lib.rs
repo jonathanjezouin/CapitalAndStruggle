@@ -4,6 +4,7 @@
 //! Construire : `scripts/build-wasm.sh` (compile et intègre le module dans `prototypes/economie/sim-wasm.js`).
 
 use sim_core::economy::{export, Params, World};
+use sim_core::halifax;
 
 static mut OUT: Vec<u8> = Vec::new();
 
@@ -62,4 +63,68 @@ pub extern "C" fn run(p: *const u8, len: usize) -> usize {
 #[no_mangle]
 pub extern "C" fn criteria(seed: u32, years: u32) -> usize {
     put(export::criteria_json(seed, years))
+}
+
+// ---------------------------------------------------------------- Halifax et cinq villages, heure par heure
+
+static mut HX: Option<halifax::World> = None;
+
+fn hx() -> &'static mut halifax::World {
+    // SAFETY : WebAssembly sans fils d'exécution ; `hx_new` est appelé avant tout le reste.
+    unsafe { (*std::ptr::addr_of_mut!(HX)).get_or_insert_with(|| halifax::World::new(1)) }
+}
+
+/// Crée le monde de Halifax (1er janvier 1800, minuit).
+#[no_mangle]
+pub extern "C" fn hx_new(seed: u32) {
+    // SAFETY : voir `hx`.
+    unsafe { *std::ptr::addr_of_mut!(HX) = Some(halifax::World::new(seed)) };
+}
+
+/// Avance de `n` heures.
+#[no_mangle]
+pub extern "C" fn hx_step(n: u32) {
+    hx().run_hours(n as u64);
+}
+
+/// La carte : lieux, routes, bâtiments.
+#[no_mangle]
+pub extern "C" fn hx_static() -> usize {
+    put(hx().static_json())
+}
+
+/// L'état de l'heure.
+#[no_mangle]
+pub extern "C" fn hx_frame() -> usize {
+    put(hx().frame_json())
+}
+
+/// La fiche d'un bâtiment.
+#[no_mangle]
+pub extern "C" fn hx_building(id: u32) -> usize {
+    put(hx().building_json(id as usize))
+}
+
+/// La fiche d'un lieu.
+#[no_mangle]
+pub extern "C" fn hx_place(id: u32) -> usize {
+    put(hx().place_json(id as usize))
+}
+
+/// La halle.
+#[no_mangle]
+pub extern "C" fn hx_market() -> usize {
+    put(hx().market_json())
+}
+
+/// L'historique, semaine par semaine.
+#[no_mangle]
+pub extern "C" fn hx_history() -> usize {
+    put(hx().history_json())
+}
+
+/// Les trajets à pied (logement, lieu de travail, nombre).
+#[no_mangle]
+pub extern "C" fn hx_commutes() -> usize {
+    put(hx().commutes_json())
 }
