@@ -5,6 +5,7 @@ Simulation historique du capitalisme mondial, 1750–1950.
 - `docs/conception.md` : document de conception initial.
 - `docs/fondations.md` : document de départ (modèle spatial, acteurs, processus de croissance, pistes, choix techniques, feuille de route).
 - `docs/economie-minimale.md` : premier modèle économique (West Riding du Yorkshire vers 1800, techniques fixes) : unités, population, production, marchés, transport, critères de réussite.
+- `docs/temps-et-circulation.md` : le temps de jeu (vitesses, horloges, scènes de crise) et la circulation des marchandises (stocks dans les bâtiments, règle du prix au marché, coût et densité du transport).
 - `prototypes/economie/index.html` : maquette jouable de ce modèle dans le navigateur, avec carte, courbes, journal et banc d'essai des critères. Elle tourne sur le moteur Rust compilé en WebAssembly (`sim-wasm.js`, chargé par l'adaptateur `sim.js`, aussi utilisable avec Node) et s'ouvre directement depuis le disque.
 - `crates/sim-core` : cœur de simulation en Rust, déterministe. Contient le moteur de l'économie minimale, seule référence du modèle ; `cargo test` vérifie les critères C1 à C8 sur quatre graines. Voir `docs/economie-minimale.md`, § 19.
 - `crates/sim-wasm` : le même cœur compilé en WebAssembly pour les pages. Après une modification du moteur, relancer `scripts/build-wasm.sh`.
