@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>West Riding vers 1800 : maquette économique</title>
+<style>
+:root{--ink:#1f2421;--mut:#5d655f;--line:#dcdbd0;--bg:#f7f6f0;--card:#fff;
+ --water:#257de0;--steam:#f47230;--mine:#00b894;--town:#6a4ce2;--country:#008a17;--grain:#f2a600;--drap:#ee7fac;--coal:#6a4ce2;
+ --road:#a39b88;--river:#5b8fc7}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 24px 8px}
+h1{font:600 27px/1.15 Georgia,"Times New Roman",serif;margin:0}
+header p{margin:4px 0 0;color:var(--mut);max-width:96ch}
+h2{font:600 19px/1.2 Georgia,serif;margin:18px 0 8px}
+h3{font:600 15px/1.2 Georgia,serif;margin:12px 0 6px}
+#ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fbfaf5}
+#ctl label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+#ctl .k{color:var(--mut)}
+#ctl input[type=range]{width:110px;accent-color:#1f2421}
+#ctl output{font-variant-numeric:tabular-nums;min-width:3.2em;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:5px 10px;font:13px system-ui;cursor:pointer;color:var(--ink);border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--ink);color:#fff}
+#busy{color:var(--mut);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0;min-height:560px}
+#mapw{position:relative;border-right:1px solid var(--line);background:#eef0e6}
+#map{display:block;width:100%;height:560px;cursor:pointer}
+#yr{position:absolute;left:16px;top:10px;font:600 40px/1 Georgia,serif;color:var(--ink);opacity:.85;pointer-events:none}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.95);border-radius:10px;padding:8px 12px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#bar button{width:38px;height:32px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-size:15px;cursor:pointer}
+#bar input{flex:1;accent-color:#1f2421}
+#leg{position:absolute;right:12px;top:10px;background:rgba(255,255,255,.93);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,.15);line-height:1.6}
+#leg i{display:inline-block;width:12px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+#leg .ln{display:inline-block;width:18px;height:0;margin-right:6px;vertical-align:3px}
+aside{padding:4px 18px 18px;overflow:auto;max-height:560px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-variant-numeric:tabular-nums}
+.kv span:nth-child(even){text-align:right;font-weight:600}
+.kv .sub{color:var(--mut);font-weight:400!important}
+.note{color:var(--mut);font-size:13px}
+.ests div{padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ests b{font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+#charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:6px 24px 10px}
+.ch{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px 6px;position:relative}
+.ch h3{margin:0 0 2px;font-size:14.5px}
+.ch .u{color:var(--mut);font-size:12px;margin-bottom:4px}
+.ch canvas{display:block;width:100%;height:190px}
+.tip{position:absolute;pointer-events:none;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px;box-shadow:0 2px 6px rgba(0,0,0,.15);display:none;white-space:nowrap;z-index:5;font-variant-numeric:tabular-nums}
+.sec{padding:0 24px}
+#ev{font-size:13px;max-height:220px;overflow:auto}
+#ev div{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#ev div:hover{background:#efeee6}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:8px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:#f1f0e8}
+td.v{white-space:nowrap;font-weight:600}
+.ok{color:#0b6b1d}.ko{color:#a3271c}.mid{color:#8a5a00}
+button.big{border:0;border-radius:8px;background:var(--ink);color:#fff;padding:8px 14px;font:14px system-ui;cursor:pointer}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+ul.tight{margin:4px 0;padding-left:18px}ul.tight li{margin:3px 0}
+@media (max-width:1000px){main{grid-template-columns:1fr}aside{max-height:none}#charts{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media (max-width:640px){#charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Le West Riding vers 1800 : la maquette économique</h1>
+<p>Une douzaine de bourgs, leurs campagnes, leurs routes et leurs voies d'eau. Les prix, les salaires, l'emploi, les fabriques et la population sortent de la simulation ; seule la technique est fixée (celle de 1800). Cliquez un bourg sur la carte pour lire son état. Jetable : les chiffres sont des ordres de grandeur, pas des données.</p>
+</header>
+
+<div id="ctl">
+ <span><span class="k">Économie</span> <span class="seg" id="open"><button data-v="1" class="on">ouverte</button><button data-v="0">fermée</button></span></span>
+ <label><input type="checkbox" id="rochdale"> Canal de Rochdale en 1804</label>
+ <label><input type="checkbox" id="harvest"> Mauvaise récolte en 1803</label>
+ <label><span class="k">Charbon, coût d'extraction</span><input type="range" id="coal" min="0.5" max="4" step="0.25" value="1"><output id="coalO"></output></label>
+ <label><span class="k">Main-d'œuvre extérieure</span><input type="range" id="res" min="0.6" max="1.4" step="0.05" value="1"><output id="resO"></output></label>
+ <label><span class="k">Settlement Laws</span><input type="range" id="set" min="0" max="3" step="0.25" value="1"><output id="setO"></output></label>
+ <label><span class="k">Durée</span><select id="years"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> ans</label>
+ <label><span class="k">Graine</span><input type="number" id="seed" value="1" min="1" max="999" style="width:58px"></label>
+ <label><input type="checkbox" id="cmp"> Comparer à la référence</label>
+ <span id="busy"></span>
+</div>
+
+<main>
+ <div id="mapw">
+  <canvas id="map"></canvas>
+  <div id="yr">1800</div>
+  <div id="leg"></div>
+  <div id="bar"><button id="play" title="Lecture">▶</button><input type="range" id="t" min="0" max="179" value="179"><span id="tl" class="note"></span></div>
+ </div>
+ <aside id="side"></aside>
+</main>
+
+<div id="charts"></div>
+
+<div class="sec cols">
+ <div>
+  <h2>Journal</h2>
+  <div id="ev"></div>
+ </div>
+ <div>
+  <h2>Banc d'essai des critères</h2>
+  <p class="note">Lance la partie de référence et ses variantes (même graine), puis compare. Les critères viennent de <code>docs/economie-minimale.md</code>, § 2.</p>
+  <button class="big" id="bench">Lancer les tests</button>
+  <div id="benchOut" style="margin-top:10px"></div>
+ </div>
+</div>
+
+<div class="sec" style="padding-bottom:30px">
+ <h2>Ce qui est simulé</h2>
+ <div class="cols">
+  <div>
+  <ul class="tight">
+   <li><b>Unités humaines.</b> 1 grain nourrit une personne un an ; 1 drap la vêt un an ; 1 charbon chauffe un foyer un an. Les prix se lisent donc « nourrir une personne un an coûte 4 £ 10 s ».</li>
+   <li><b>Chaque mois</b> : marche des fabriques, emploi, achats des ménages (grain, puis loyer, charbon, drap, puis services), production, échanges entre marchés, prix (selon le stock face à la demande), salaires, loyers.</li>
+   <li><b>Chaque année</b> : naissances et décès (selon le salaire réel et la faim), migrations (vers un meilleur salaire réel, moins le coût du départ), construction de logements, fermetures, investissements.</li>
+   <li><b>Fabriques</b> : filatures hydrauliques (sites de moulin limités, dans les vallées), filatures à vapeur (charbon), houillères. Chacune a un propriétaire, des modules de 40 postes et des comptes. Un entrepreneur investit au meilleur rendement attendu, une fois par an au plus, en anticipant l'effet de sa production sur le prix.</li>
+   <li><b>Choix de technique</b> : un marchand ne bâtit une filature que si le travail qu'elle économise, face aux fileuses à domicile, paie son charbon, son loyer et l'intérêt de son capital. Là où le travail est bon marché, il étend plutôt son réseau de fileuses (thèse de Robert Allen).</li>
+   <li><b>Marchands</b> : ils expédient vers le marché le plus cher, sans dépasser ce qu'il peut absorber, et gardent sur place de quoi servir la consommation locale (deux mois pour le grain : la coutume s'oppose à ce qu'on emporte le grain d'un marché qui en manque).</li>
+  </ul>
+  </div>
+  <div>
+  <ul class="tight">
+   <li><b>Travail à domicile</b> : filage à la jenny et tissage à bras, payés au salaire du lieu ; le marchand-fabricant garde la marge. Les rendements baissent quand le réseau de fileuses s'étend.</li>
+   <li><b>Marchés extérieurs</b> : Hull (drap exporté, laine et grain importés) et le Lancashire. Grands mais pas infinis : leur prix baisse quand on leur vend beaucoup.</li>
+   <li><b>L'argent circule</b> : les marchands de chaque bourg tiennent le stock, paient le travail et encaissent les ventes. L'argent n'entre ou ne sort de la région que par les marchés extérieurs et la rente dépensée au dehors.</li>
+   <li><b>Paroisse</b> : secours aux chômeurs et, comme à Speenhamland (1795), complément de revenu pour acheter la ration de pain.</li>
+   <li><b>Rodage et calibrage</b> : cinq ans non affichés où seuls les prix, les salaires et l'emploi s'ajustent. On mesure alors l'« attachement au lieu » (potager, communaux, famille) qui fait de la population de 1801 un équilibre : ensuite, seuls les changements déplacent les gens.</li>
+   <li><b>Lieux centraux</b> : rentiers et marchands dépensent dans les bourgs proches, d'autant plus qu'ils sont gros.</li>
+   <li><b>Moteur</b> : écrit en Rust (<code>crates/sim-core</code>) et compilé en WebAssembly ; même graine, même partie, sur toutes les machines.</li>
+   <li><b>Limites connues</b> : en économie fermée, on rattache à la région son arrière-pays agricole. Populations de départ calées sur le recensement de 1801, mais la croissance par bourg s'écarte encore de celle de 1801–1811 (voir la documentation, § 18.2). Les prix oscillent d'un mois sur l'autre aux carrefours (Leeds, Wakefield), d'où des courbes de prix en moyenne sur 3 mois.</li>
+  </ul>
+  </div>
+ </div>
+</div>
+
+<script src="sim-wasm.js"></script>
+<script src="sim.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { water: css('--water'), steam: css('--steam'), mine: css('--mine'), town: css('--town'), country: css('--country'), grain: css('--grain'), drap: css('--drap'), coal: css('--coal'), road: css('--road'), river: css('--river'), ink: css('--ink'), mut: css('--mut'), line: css('--line') };
+
+// ---------- formats lisibles ----------
+const nf = new Intl.NumberFormat('fr-FR');
+const fmtN = x => nf.format(Math.round(x));
+const fmtK = x => x >= 10000 ? nf.format(Math.round(x / 1000)) + ' 000' : x >= 1000 ? nf.format(Math.round(x / 100) * 100) : nf.format(Math.round(x));
+function lsd(pounds) {                      // livres, shillings, pence
+  let d = Math.round(pounds * 240); const L = Math.floor(d / 240); d -= L * 240; const s = Math.floor(d / 12); d -= s * 12;
+  const p = []; if (L) p.push(L + ' £'); if (s) p.push(s + ' s'); if (d && !L) p.push(d + ' d'); return p.join(' ') || '0';
+}
+const perWeek = yearly => lsd(yearly / 52);
+const yearOf = m => 1800 + Math.floor(m / 12);
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const dateOf = m => MOIS[m % 12] + ' ' + yearOf(m);
+
+// ---------- état ----------
+let W = null, REF = null, M = 0, SEL = 'leeds', playing = null;
+const par = () => ({ open: $('open').querySelector('.on').dataset.v === '1', rochdale: $('rochdale').checked, badHarvest: $('harvest').checked,
+  coalMult: +$('coal').value, reservoir: +$('res').value, settlement: +$('set').value, years: +$('years').value, seed: +$('seed').value || 1 });
+function outputs() {
+  $('coalO').textContent = '×' + (+$('coal').value).toLocaleString('fr-FR');
+  const r = +$('res').value; $('resO').textContent = r < .9 ? 'abondante' : r > 1.1 ? 'rare' : 'normale';
+  $('setO').textContent = '×' + (+$('set').value).toLocaleString('fr-FR');
+}
+let timer = null;
+function rerun() {
+  outputs(); $('busy').textContent = 'calcul…';
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const p = par();
+    W = SIM.run(p);
+    REF = $('cmp').checked ? SIM.run({ years: p.years, seed: p.seed }) : null;
+    const max = W.hist.length - 1; $('t').max = max; if (M > max || !playing) M = max; $('t').value = M;
+    $('busy').textContent = ''; drawAll();
+  }, 30);
+}
+
+// ---------- la carte ----------
+const map = $('map'), mx = map.getContext('2d');
+let view = null;
+function fit() {
+  const r = map.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  map.width = r.width * dpr; map.height = r.height * dpr; mx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const x0 = -27, x1 = 77, y0 = -2, y1 = 50, s = Math.min(r.width / (x1 - x0), (r.height - 60) / (y1 - y0));
+  view = { s, ox: (r.width - (x1 - x0) * s) / 2 - x0 * s, oy: (r.height - 60 + (y1 - y0) * s) / 2 + y0 * s, w: r.width, h: r.height };
+}
+const P = n => [view.ox + n.x * view.s, view.oy - n.y * view.s];
+function estAt(e, m) {
+  if (e.ready > m || (e.end !== null && e.end <= m)) return 0;
+  let k = 0; for (const [mm, v] of e.hist) if (mm <= m) k = v; return k;
+}
+function drawMap() {
+  fit(); const h = W.hist[M], yi = Math.min(W.years.length - 1, Math.floor(M / 12));
+  mx.clearRect(0, 0, view.w, view.h);
+  // relief schématique : les Pennines à l'ouest
+  const g = mx.createLinearGradient(P({ x: -10, y: 0 })[0], 0, P({ x: 25, y: 0 })[0], 0);
+  g.addColorStop(0, 'rgba(120,110,80,.18)'); g.addColorStop(1, 'rgba(120,110,80,0)');
+  mx.fillStyle = g; mx.fillRect(0, 0, view.w, view.h);
+  mx.fillStyle = 'rgba(80,70,50,.45)'; mx.font = 'italic 13px Georgia'; mx.fillText('Pennines', P({ x: -4, y: 44 })[0], P({ x: 0, y: 44 })[1]);
+  // liaisons, épaisseur selon le trafic de l'année
+  const fl = (W.years[yi] || {}).flows || {};
+  const canalOpen = W.par.rochdale && yearOf(M) >= W.par.rochdaleYear;
+  for (const e of W.edges) {
+    if (e.project && !canalOpen) continue;
+    const [ax, ay] = P(e.a), [bx, by] = P(e.b);
+    const key = e.a.id < e.b.id ? e.a.id + '|' + e.b.id : e.b.id + '|' + e.a.id;
+    const f = fl[key] || 0, wdt = 1 + Math.min(6, Math.sqrt(f / 12) / 25);
+    mx.strokeStyle = e.mode === 'eau' ? C.river : C.road; mx.lineWidth = e.mode === 'eau' ? wdt + .5 : wdt;
+    mx.setLineDash(e.mode === 'eau' ? [] : [5, 3]);
+    const off = e.mode === 'eau' ? 2.5 : -2.5, dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L * off, ny = dx / L * off;
+    mx.beginPath(); mx.moveTo(ax + nx, ay + ny); mx.lineTo(bx + nx, by + ny); mx.stroke();
+  }
+  mx.setLineDash([]);
+  // marchés aux limites
+  for (const n of W.nodes) if (n.boundary) {
+    const [x, y] = P(n); mx.fillStyle = '#fff'; mx.strokeStyle = C.mut; mx.lineWidth = 1;
+    const tw = Math.max(mx.measureText(n.name).width, 90) + 16;
+    mx.beginPath(); mx.roundRect(x - tw / 2, y - 18, tw, 36, 6); mx.fill(); mx.stroke();
+    mx.fillStyle = C.ink; mx.font = '600 13px system-ui'; mx.textAlign = 'center'; mx.fillText(n.name, x, y - 2);
+    mx.fillStyle = C.mut; mx.font = '11.5px system-ui'; mx.fillText('marché extérieur', x, y + 12); mx.textAlign = 'left';
+  }
+  // bourgs
+  for (const n of W.nodes) if (!n.boundary) {
+    const d = h.nodes[n.id], [x, y] = P(n), pop = d.popT + d.popC;
+    const R = Math.sqrt(pop) / 9, r = Math.sqrt(d.popT) / 9;
+    mx.fillStyle = 'rgba(0,138,23,.16)'; mx.strokeStyle = n.id === SEL ? C.ink : 'rgba(0,0,0,.25)'; mx.lineWidth = n.id === SEL ? 2.5 : 1;
+    mx.beginPath(); mx.arc(x, y, R, 0, 7); mx.fill(); mx.stroke();
+    mx.fillStyle = 'rgba(106,76,226,.55)'; mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fill();
+    // fabriques : un carré par module
+    const mods = []; for (const e of W.ests) { if (e.node !== n) continue; const k = estAt(e, M); for (let i = 0; i < k; i++) mods.push(e.rec); }
+    mods.sort((a, b) => 'water steam mine'.indexOf(a) - 'water steam mine'.indexOf(b));
+    const per = 10, sz = 6, gx = x - Math.min(mods.length, per) * (sz + 2) / 2;
+    mods.forEach((rc, i) => {
+      mx.fillStyle = C[rc]; const cx = gx + (i % per) * (sz + 2), cy = y + R + 4 + Math.floor(i / per) * (sz + 2);
+      if (rc === 'mine') { mx.beginPath(); mx.moveTo(cx, cy + sz); mx.lineTo(cx + sz / 2, cy); mx.lineTo(cx + sz, cy + sz); mx.fill(); }
+      else mx.fillRect(cx, cy, sz, sz);
+    });
+    mx.fillStyle = C.ink; mx.font = '600 13px system-ui'; mx.textAlign = 'center';
+    mx.fillText(n.name, x, y - R - 16); mx.font = '12px system-ui'; mx.fillStyle = C.mut;
+    mx.fillText(fmtK(pop) + ' hab.', x, y - R - 3); mx.textAlign = 'left';
+  }
+  $('yr').textContent = yearOf(M); $('tl').textContent = dateOf(M);
+}
+$('leg').innerHTML = `<div><i style="background:${C.water}"></i>filature hydraulique (1 module)</div><div><i style="background:${C.steam}"></i>filature à vapeur</div>
+ <div><i style="background:${C.mine};clip-path:polygon(50% 0,100% 100%,0 100%)"></i>houillère</div>
+ <div><i style="background:rgba(106,76,226,.55);border-radius:50%"></i>bourg <i style="background:rgba(0,138,23,.25);border-radius:50%;margin-left:6px"></i>campagne</div>
+ <div><span class="ln" style="border-top:3px solid ${C.river}"></span>voie d'eau <span class="ln" style="border-top:2px dashed ${C.road};margin-left:6px"></span>route</div>
+ <div class="note" style="font-size:11.5px">épaisseur : trafic de l'année</div>`;
+map.addEventListener('click', ev => {
+  const r = map.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; let best = null, bd = 1e9;
+  for (const n of W.nodes) if (!n.boundary) { const [px, py] = P(n), d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = n; } }
+  if (best && bd < 60) { SEL = best.id; drawAll(); }
+});
+
+// ---------- le panneau du bourg ----------
+function drawSide() {
+  const n = W.byId[SEL], d = W.hist[M].nodes[SEL], pop = d.popT + d.popC, act = W.par.act;
+  const e = d.emp, R = SIM.REC;
+  const ests = W.ests.filter(x => x.node === n && estAt(x, M) > 0);
+  const col = { water: C.water, steam: C.steam, mine: C.mine };
+  const estHtml = ests.map(x => {
+    const k = estAt(x, M), r = R[x.rec], q = x.rec === 'mine' ? SIM.mineQ(n, x) * k : r.q * x.prod * k;
+    const what = x.rec === 'mine' ? `chauffe ${fmtK(q)} foyers par an` : `file de quoi vêtir ${fmtK(q)} personnes par an`;
+    return `<div><span class="sw" style="background:${col[x.rec]}"></span><b>${r.nom}</b> · ${x.owner.name}${x.start >= 0 ? ', ' + yearOf(x.start) : ''}<br><span class="note">${k} module${k > 1 ? 's' : ''}, ${k * r.postes} postes ; ${what}</span></div>`;
+  }).join('') || '<div class="note">Aucune.</div>';
+  $('side').innerHTML = `<h2>${n.name}, ${dateOf(M)}</h2>
+  <div class="kv">
+   <span>Habitants</span><span>${fmtN(pop)}</span>
+   <span class="sub">dont au bourg / en campagne</span><span class="sub">${fmtK(d.popT)} / ${fmtK(d.popC)}</span>
+   <span>Travailleurs</span><span>${fmtN(pop * act)}</span>
+  </div>
+  <h3>Qui travaille à quoi</h3>
+  <div class="kv">
+   <span>Champs (grain)</span><span>${fmtK(e.grain)}</span>
+   <span>Pâtures (laine)</span><span>${fmtK(e.laine)}</span>
+   <span>Fileuses à domicile</span><span>${fmtK(e.spin)}</span>
+   <span>Tisserands à domicile</span><span>${fmtK(e.weave)}</span>
+   <span>Fabriques et mines</span><span>${fmtK(e.mill)}</span>
+   <span>Services (boutique, métier, domesticité, transport)</span><span>${fmtK(e.serv)}</span>
+   <span>Sans emploi</span><span>${fmtK(d.unemp)}</span>
+  </div>
+  <h3>Vivre ici</h3>
+  <div class="kv">
+   <span>Salaire, au bourg</span><span>${perWeek(d.wageT)} / sem.</span>
+   <span>Loyer d'un logement, au bourg</span><span>${perWeek(d.rentT)} / sem.</span>
+   <span>Salaire réel, bourg / campagne</span><span>${d.rwT.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} / ${d.rwC.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}</span>
+  </div>
+  <p class="note" style="margin:4px 0 0">Salaire réel : revenu d'un foyer rapporté à son panier de base (grain, drap, charbon, loyer). 1 = il le couvre tout juste.</p>
+  <h3>Prix au marché</h3>
+  <div class="kv">
+   <span>Nourrir une personne un an</span><span>${lsd(d.price.grain)}</span>
+   <span>Vêtir une personne un an (drap)</span><span>${lsd(d.price.drap)}</span>
+   <span>Filé pour la vêtir</span><span>${lsd(d.price.file)}</span>
+   <span>Laine pour la vêtir</span><span>${lsd(d.price.laine)}</span>
+   <span>Chauffer un foyer un an</span><span>${lsd(d.price.charbon)}</span>
+  </div>
+  <h3>Fabriques et mines</h3><div class="ests">${estHtml}</div>`;
+}
+
+// ---------- les courbes ----------
+const CH = [
+  { id: 'pop', t: 'Population', u: 'habitants, toute la région', fmt: v => fmtK(v), s: h => [
+    { n: 'bourgs', c: C.town, v: h.map(x => Object.values(x.nodes).reduce((s, d) => s + d.popT, 0)) },
+    { n: 'campagnes', c: C.country, v: h.map(x => Object.values(x.nodes).reduce((s, d) => s + d.popC, 0)) }] },
+  { id: 'mods', t: 'Fabriques et mines', u: 'modules en activité (40 postes chacun)', fmt: v => fmtN(v), s: h => [
+    { n: 'hydrauliques', c: C.water, v: h.map(x => x.t.water) },
+    { n: 'à vapeur', c: C.steam, v: h.map(x => x.t.steam) },
+    { n: 'houillères', c: C.mine, v: h.map(x => x.t.mine) }] },
+  { id: 'share', t: 'Le filage passe en fabrique', u: 'part du filé produit en fabrique, moyenne sur 12 mois', fmt: v => Math.round(v) + ' %', s: h => [
+    { n: 'en fabrique', c: C.ink, v: smooth(h.map(x => 100 * x.t.fileMill / Math.max(1, x.t.fileMill + x.t.fileHome)), 12) }] },
+  { id: 'price', t: () => 'Prix à ' + W.byId[SEL].name, u: 'en livres, par unité humaine ; moyenne sur 3 mois', fmt: v => lsd(v), s: h => [
+    { n: 'grain', c: C.grain, v: smooth(h.map(x => x.nodes[SEL].price.grain), 3) },
+    { n: 'drap', c: C.drap, v: smooth(h.map(x => x.nodes[SEL].price.drap), 3) },
+    { n: 'charbon', c: C.coal, v: smooth(h.map(x => x.nodes[SEL].price.charbon), 3) }] },
+  { id: 'rw', t: 'Salaire réel moyen', u: '1 = le revenu couvre tout juste le panier de base ; moyenne sur 12 mois', fmt: v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 }), s: h => [
+    { n: 'région', c: C.ink, v: smooth(h.map(x => x.rw), 12) }] },
+  { id: 'trade', t: "Échanges avec l'extérieur", u: 'unités par an (drap : vêtir une personne ; grain : la nourrir)', fmt: v => fmtK(v), s: h => [
+    { n: 'drap exporté', c: C.drap, v: rate(h, 'export_drap') },
+    { n: 'grain importé', c: C.grain, v: rate(h, 'import_grain') }] },
+];
+function smooth(a, k) { const o = []; let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= k) s -= a[i - k]; o.push(s / Math.min(i + 1, k)); } return o; }
+function rate(h, key) { return h.map((x, i) => { const j = Math.max(0, i - 12), a = (h[j].flows[key] || 0), b = (x.flows[key] || 0); return (b - a) * 12 / Math.max(1, i - j); }).map((v, i, a) => i ? v : a[1] || 0); }
+
+$('charts').innerHTML = CH.map(c => `<div class="ch" id="c_${c.id}"><h3></h3><div class="u">${c.u}</div><canvas></canvas><div class="tip"></div></div>`).join('');
+function drawChart(c) {
+  const box = $('c_' + c.id), cv = box.querySelector('canvas'), x = cv.getContext('2d');
+  box.querySelector('h3').textContent = typeof c.t === 'function' ? c.t() : c.t;
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.height * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const S = c.s(W.hist), Sr = REF ? c.s(REF.hist) : [];
+  const all = S.concat(Sr).flatMap(s => s.v), n = W.hist.length;
+  let hi = Math.max(...all), lo = Math.min(0, ...all); if (hi <= lo) hi = lo + 1;
+  // graduations rondes
+  const raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw);
+  hi = lo + Math.ceil((hi - lo) / stp) * stp; const nt = Math.round((hi - lo) / stp);
+  const L = 58, Rm = 104, T = 8, B = 20, w = r.width - L - Rm, hgt = r.height - T - B;
+  const X = i => L + i / (n - 1) * w, Y = v => T + hgt - (v - lo) / (hi - lo) * hgt;
+  x.clearRect(0, 0, r.width, r.height);
+  // grille et axes, discrets
+  x.strokeStyle = '#ecebe3'; x.lineWidth = 1; x.fillStyle = C.mut; x.font = '11px system-ui';
+  for (let k = 0; k <= nt; k++) { const v = lo + stp * k, yy = Y(v); x.beginPath(); x.moveTo(L, yy); x.lineTo(L + w, yy); x.stroke(); x.textAlign = 'right'; x.fillText(c.fmt(v), L - 4, yy + 3.5); }
+  x.textAlign = 'center';
+  const ny = Math.round(n / 12); const step = ny > 20 ? 5 : ny > 10 ? 2 : 1;
+  for (let yv = 0; yv <= ny; yv += step) { const i = Math.min(n - 1, yv * 12); x.fillText(1800 + yv, X(i), r.height - 5); }
+  x.textAlign = 'left';
+  // marqueur du mois affiché
+  x.strokeStyle = 'rgba(31,36,33,.35)'; x.setLineDash([2, 3]); x.beginPath(); x.moveTo(X(M), T); x.lineTo(X(M), T + hgt); x.stroke(); x.setLineDash([]);
+  const line = (s, dash, alpha) => { x.strokeStyle = s.c; x.globalAlpha = alpha; x.lineWidth = 2; x.setLineDash(dash); x.beginPath(); s.v.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; };
+  Sr.forEach(s => line(s, [5, 4], .45));
+  S.forEach(s => line(s, [], 1));
+  // étiquettes directes en bout de ligne, écartées si elles se chevauchent
+  const labs = S.map(s => ({ s, y: Y(s.v[n - 1]) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 13) labs[i].y = labs[i - 1].y + 13;
+  x.font = '12px system-ui';
+  for (const l of labs) { x.fillStyle = l.s.c; x.fillRect(L + w + 6, l.y - 4, 8, 8); x.fillStyle = C.ink; x.fillText(l.s.n, L + w + 18, l.y + 4); }
+  if (REF) { x.fillStyle = C.mut; x.font = '11px system-ui'; x.fillText('tirets : référence', L + 4, T + 11); }
+  c.geo = { X, L, w, n, S, Sr };
+}
+function hookTips() {
+  for (const c of CH) {
+    const box = $('c_' + c.id), cv = box.querySelector('canvas'), tip = box.querySelector('.tip');
+    cv.addEventListener('mousemove', ev => {
+      const g = c.geo; if (!g) return; const r = cv.getBoundingClientRect(), px = ev.clientX - r.left;
+      const i = Math.max(0, Math.min(g.n - 1, Math.round((px - g.L) / g.w * (g.n - 1))));
+      tip.style.display = 'block';
+      tip.innerHTML = `<b>${dateOf(i)}</b>` + g.S.map((s, k) => `<div><span class="sw" style="background:${s.c}"></span>${s.n} : ${c.fmt(s.v[i])}${g.Sr[k] ? ` <span class="note">(réf. ${c.fmt(g.Sr[k].v[i])})</span>` : ''}</div>`).join('');
+      const tx = Math.min(px + 14, r.width - tip.offsetWidth - 4); tip.style.left = (tx + 12) + 'px'; tip.style.top = (ev.clientY - box.getBoundingClientRect().top + 10) + 'px';
+    });
+    cv.addEventListener('mouseleave', () => tip.style.display = 'none');
+    cv.addEventListener('click', ev => { const g = c.geo, r = cv.getBoundingClientRect(); M = Math.max(0, Math.min(g.n - 1, Math.round((ev.clientX - r.left - g.L) / g.w * (g.n - 1)))); $('t').value = M; drawAll(); });
+  }
+}
+
+// ---------- journal ----------
+function drawEvents() {
+  $('ev').innerHTML = W.events.filter(e => e.m <= M).slice().reverse().map(e => `<div data-m="${e.m}"><b>${yearOf(e.m)}</b><span>${e.t}</span></div>`).join('') || '<div class="note">Rien encore.</div>';
+}
+$('ev').addEventListener('click', ev => { const d = ev.target.closest('div[data-m]'); if (d) { M = +d.dataset.m; $('t').value = M; drawAll(); } });
+
+function drawAll() { drawMap(); drawSide(); CH.forEach(drawChart); drawEvents(); }
+
+// ---------- banc d'essai ----------
+$('bench').addEventListener('click', () => {
+  $('benchOut').innerHTML = '<p class="note">Calcul de six parties…</p>';
+  setTimeout(() => {
+    const seed = +$('seed').value || 1, c = SIM.criteria(seed, 15);
+    const pct = v => Math.round(v) + ' %', nm = ids => ids.map(id => SIM.NODES.find(d => d[0] === id)[1]).join(', ');
+    const v = (ok, t) => `<td class="v ${ok === true ? 'ok' : ok === false ? 'ko' : 'mid'}">${ok === true ? '✓ tenu' : ok === false ? '✗ non tenu' : '≈ en partie'}</td><td>${t}</td>`;
+    const closedOk = Math.abs(c.popClosed[1] / c.popClosed[0] - 1) < .05 && c.famine > .97, damped = c.volClosed < 10 && c.volClosed < .5 * c.volClosedEarly;
+    const rateE = c.growthEarly / 4, rateL = c.growthLate / 5;
+    const rows = [
+      ['C1 Stabilité, économie ouverte', v(c.volOpen < 5, `Variation des prix réels (rapportés au salaire) du grain et du drap à Leeds sur les 3 dernières années : ${c.volOpen.toFixed(1)} %.`)],
+      ['C1 Stabilité, économie fermée', v(closedOk && damped ? true : closedOk ? null : false, `Population ${fmtK(c.popClosed[0])} → ${fmtK(c.popClosed[1])} ; au pire moment, ${pct(100 * c.famine)} de la ration minimale de grain trouvée au marché ; salaire réel entre ${c.rwClosed[0].toFixed(2)} et ${c.rwClosed[1].toFixed(2)}. Les prix réels du grain et du drap s'amortissent : ${c.volClosedEarly.toFixed(0)} % de variation en 1802–1804, ${c.volClosed.toFixed(0)} % à la fin.`)],
+      ['C2 Les fabriques s\'arrêtent de croître', v(rateL < .65 * rateE ? true : rateL < rateE ? null : false, `Modules de filature : +${c.growthEarly} les 4 premières années (${rateE.toFixed(1)} par an), +${c.growthLate} les 5 dernières (${rateL.toFixed(1)} par an), ${c.spinMods} au total. Les sites hydrauliques saturent ; la vapeur ne suit plus que la croissance de la population.`)],
+      ['C3 Domicile et fabrique coexistent', v(c.share > 10 && c.share < 80, `Part du filé produit en fabrique au bout de 15 ans : ${pct(c.share)} ; il reste ${fmtK(c.spinners)} fileuses à domicile.`)],
+      ['C4 Les fabriques aux bons endroits', v(c.waterValleys > .6 && c.steamCoal > .5, `${pct(100 * c.waterValleys)} des moulins hydrauliques dans les vallées des Pennines ; ${pct(100 * c.steamCoal)} des filatures à vapeur dans des bourgs à charbon.`)],
+      ['C5 Les loyers suivent l\'emploi', v(c.rentTop > c.rentBot && c.builtTop > c.builtBot, `Dans les 4 bourgs où l'emploi croît le plus (${nm(c.jobsTop)}), loyer moyen ${perWeek(c.rentTop)} par semaine et ${pct(100 * c.builtTop)} de logements en plus ; dans les 4 où il croît le moins (${nm(c.jobsBot)}), ${perWeek(c.rentBot)} et ${pct(100 * c.builtBot)}.`)],
+      ['C6 Charbon trois fois plus cher', v(c.steamCoalX3 < c.steamRef, `Modules à vapeur : ${c.steamCoalX3}, contre ${c.steamRef} dans la référence. Part du filé en fabrique : ${pct(c.shareCoal)} contre ${pct(c.share)}.`)],
+      ['C7 Main-d\'œuvre abondante', v(c.shareLab < c.share - 3 && c.wageLab < c.wageRef ? true : c.shareLab < c.share ? null : false, `Des campagnes plus peuplées et des migrants moins exigeants font baisser le salaire moyen à ${perWeek(c.wageLab)} par semaine, contre ${perWeek(c.wageRef)}. Le marchand compare alors la filature aux fileuses à domicile : la fabrique ne vaut la peine que si le travail qu'elle économise paie son charbon et son capital. Part du filé en fabrique : ${pct(c.shareLab)} contre ${pct(c.share)} ; modules à vapeur : ${c.steamLab} contre ${c.steamRef}.`)],
+      ['C8 Canal de Rochdale', v(c.hebCoalCanal < .8 * c.hebCoalRef && c.millsHHCanal > c.millsHHRef ? true : c.hebCoalCanal < c.hebCoalRef || c.millsHHCanal > c.millsHHRef ? null : false, `Charbon rendu à Hebden Bridge (1805–1814) : ${lsd(c.hebCoalCanal)} avec le canal, ${lsd(c.hebCoalRef)} sans : la barge remplace la charrette depuis les houillères de Halifax. Modules de filature à Halifax et Hebden Bridge : ${c.millsHHCanal} avec le canal, ${c.millsHHRef} sans.`)],
+      ['Choc : mauvaise récolte de 1803', v(c.grainHarv[1] > c.grainRef[1], `Grain à Leeds, 1802 / 1803 / 1804 : ${c.grainHarv.map(lsd).join(' / ')}, contre ${c.grainRef.map(lsd).join(' / ')} sans la mauvaise récolte. Les importations par Hull amortissent le choc.`)],
+    ];
+    $('benchOut').innerHTML = `<table><tr><th>Critère</th><th>Résultat</th><th>Mesure</th></tr>${rows.map(r => `<tr><td>${r[0]}</td>${r[1]}</tr>`).join('')}</table>`;
+  }, 20);
+});
+
+// ---------- commandes ----------
+$('open').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; $('open').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); rerun(); });
+['rochdale', 'harvest', 'coal', 'res', 'set', 'years', 'seed', 'cmp'].forEach(id => $(id).addEventListener(id === 'coal' || id === 'res' || id === 'set' ? 'input' : 'change', rerun));
+$('t').addEventListener('input', () => { M = +$('t').value; drawAll(); });
+$('play').addEventListener('click', () => {
+  if (playing) { clearInterval(playing); playing = null; $('play').textContent = '▶'; return; }
+  if (M >= W.hist.length - 1) M = 0;
+  $('play').textContent = '❚❚';
+  playing = setInterval(() => { M = Math.min(W.hist.length - 1, M + 2); $('t').value = M; drawAll(); if (M >= W.hist.length - 1) { clearInterval(playing); playing = null; $('play').textContent = '▶'; } }, 60);
+});
+window.addEventListener('resize', () => W && drawAll());
+hookTips();
+rerun();
+</script>
+</body>
+</html>

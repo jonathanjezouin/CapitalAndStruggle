@@ -1,0 +1,11 @@
+[package]
+name = "sim-cli"
+description = "Exécute un scénario de Capital & Struggle et exporte ses résultats."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sim-core = { path = "../sim-core" }
+serde_json = "1"
