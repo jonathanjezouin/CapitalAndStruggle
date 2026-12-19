@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hollin Beck : des maisons, des gens, des postes</title>
+<style>
+/* VOICE : un atelier de cartographe ; le hameau parle, l'interface se tait.
+   IDEA : suivre à l'œil le chemin d'une pierre de laine, de la maison au poste et du poste à la halle.
+   COLOUR : couleurs de matériaux (herbe, pierre, eau) ; une couleur par lieu de travail, une couleur par marchandise. */
+:root{--ink:#1f2421;--mut:#5d655f;--line:#dcdbd0;--bg:#f7f6f0;--card:#fff;--acc:#8a3b12;
+  --foulon:#2f6db5;--carde:#cf7a1c;--filature:#b13f78;--tissage:#6a45b8;--porteur:#1f2421;
+  --brute:#eadfc4;--cardee:#ffffff;--fil:#d9a33c;--ecru:#a8916f;--foule:#365a8c;
+  --travaille:#2f8a52;--attend:#d9a441;--sans:#9a9a94}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100vh}
+header{padding:12px 18px 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-end}
+h1{font:700 24px/1.1 Georgia,"Times New Roman",serif;margin:0;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mut);max-width:70ch}
+main{flex:1 1 auto;min-height:520px;display:grid;grid-template-columns:minmax(0,1fr) 400px}
+#mapwrap{position:relative;overflow:hidden;background:#7f9c57;border-right:1px solid var(--line);touch-action:none}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas.drag{cursor:grabbing}
+#clock{position:absolute;left:12px;top:10px;color:#fff;text-shadow:0 1px 6px #000b;pointer-events:none}
+#clock b{display:block;font:400 clamp(26px,3.4vw,38px)/1 Georgia,serif}
+#clock span{font:600 14px system-ui}
+.ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.seg{display:inline-flex;border:1px solid #0003;border-radius:8px;overflow:hidden;background:#fffffff2;box-shadow:0 1px 4px #0003}
+.seg button{border:0;border-left:1px solid #0002;background:none;padding:0 10px;font:600 14px system-ui;cursor:pointer;color:var(--ink);min-width:40px;min-height:38px}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #2f6fa3;outline-offset:1px}
+.chk{background:#fffffff2;border:1px solid #0003;border-radius:8px;padding:4px 10px;display:flex;gap:6px;align-items:center;font:600 13px system-ui;box-shadow:0 1px 4px #0003;min-height:36px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.go{position:absolute;left:10px;bottom:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.go .seg{pointer-events:auto}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:13px;display:none;max-width:280px;box-shadow:0 2px 8px #0003;z-index:3}
+#busy{position:absolute;inset:0;display:none;place-items:center;background:#0004;color:#fff;font:600 18px Georgia,serif;z-index:4}
+aside{overflow:auto;background:var(--bg);padding:12px 16px 30px}
+h2{font:700 18px/1.2 Georgia,serif;margin:18px 0 6px}
+aside section:first-child h2{margin-top:2px}
+h3{font:700 14px/1.3 system-ui;margin:12px 0 4px}
+.sub{color:var(--mut);margin:0 0 6px}
+.eps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 8px}
+.eps button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 4px;font:600 12px/1.2 system-ui;color:var(--mut);cursor:pointer;min-height:44px;text-align:center}
+.eps button.on{border-color:var(--ink);color:var(--ink);background:#fff8e8;box-shadow:inset 0 -3px 0 var(--acc)}
+.eps button.past{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.kv>div:nth-child(odd){color:var(--mut)}
+.kv>div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin:4px 0}
+td,th{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{font-weight:600;color:var(--mut);font-size:12px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+a.l{color:#24548f;cursor:pointer;text-decoration:underline;text-decoration-color:#24548f55}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;padding:1px 8px;margin:2px 2px 0 0;font-size:12px;background:#fff;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--ink)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid #0005;vertical-align:-1px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0005;vertical-align:-1px}
+.bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;min-width:40px}
+.bar i{display:block;height:100%;background:var(--travaille)}
+.st-travaille{color:var(--travaille);font-weight:600}.st-attend{color:#a8741a;font-weight:600}.st-vide,.st-repos,.st-absent{color:var(--mut)}
+.bad{color:#a3271d;font-weight:600}
+.story{list-style:none;padding:0;margin:6px 0 0;border-left:2px solid var(--line)}
+.story li{padding:3px 0 5px 10px;position:relative}
+.story li::before{content:"";position:absolute;left:-5px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--c,#999);border:1px solid #0004}
+.story .w{color:var(--mut);font-size:12px;display:block}
+.log div{padding:5px 0;border-bottom:1px solid var(--line)}
+.log span{color:var(--mut);font-size:12px;display:block}
+.log .epoque{font-weight:600}
+.log .perte{color:#8a2a1d}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;font-size:13px}
+svg.chart{width:100%;height:auto;display:block}
+.muted{color:var(--mut)}
+.hint{color:var(--mut);font-style:italic}
+@media(max-width:900px){body{height:auto}main{grid-template-columns:minmax(0,1fr)}#mapwrap{height:64vh;min-height:380px;border-right:0;border-bottom:1px solid var(--line)}aside{overflow:visible}}
+@media(max-width:560px){.seg button{padding:0 7px;min-width:34px;font-size:13px}#speeds [data-v="2"],#speeds [data-v="4"]{display:none}h1{font-size:20px}header p{font-size:13px}#clock b{font-size:22px}#clock span{font-size:12px}.chk{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>Hollin Beck : des maisons, des gens, des postes</h1>
+  <p>Maquette : un hameau fictif du West Riding, minute par minute. Chaque pierre de laine et chaque pièce de drap est une chose qu'on peut suivre. Un demi-siècle (1795–1830) est resserré en dix semaines. Le joueur ne fait rien encore : on regarde.</p>
+ </div>
+</header>
+<main>
+ <div id="mapwrap">
+  <canvas id="cv" aria-label="Vue de dessus du hameau de Hollin Beck"></canvas>
+  <div id="clock"><b id="c1"></b><span id="c2"></span></div>
+  <div class="ctl">
+   <div class="seg" id="speeds" role="group" aria-label="Vitesse">
+    <button data-v="0" aria-label="Pause">❚❚</button><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="3">×3</button><button data-v="4">×4</button><button data-v="5">×5</button><button data-v="24" title="Un jour par seconde">×24</button>
+   </div>
+   <label class="chk"><input type="checkbox" id="fils" checked> Fils domicile → travail</label>
+  </div>
+  <div class="go"><div class="seg" id="views" role="group" aria-label="Aller à">
+   <button data-go="vallee">Vallée</button><button data-go="fold">Hollin Fold</button><button data-go="hill">Hill Top</button><button data-go="moulins">Les moulins</button><button data-go="magasin">Magasin</button>
+  </div></div>
+  <div id="tip"></div>
+  <div id="busy">Le hameau avance jusqu'à cette époque…</div>
+ </div>
+ <aside id="side">
+  <section id="ep"></section>
+  <section id="sel"></section>
+  <section id="ham"></section>
+  <section id="pieces"></section>
+  <section id="jr"></section>
+  <section id="leg"></section>
+ </aside>
+</main>
+<script src="sim.js"></script>
+<script>
+'use strict';
+const Hm = Hameau, GEO = Hm.GEO, BIENS = Hm.BIENS, POSTES = Hm.POSTES, EPOQUES = Hm.EPOQUES;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COUL = { foulon: css('--foulon'), carde: css('--carde'), filature: css('--filature'), tissage: css('--tissage'), magasin: css('--porteur') };
+const GC = { brute: css('--brute'), cardee: css('--cardee'), fil: css('--fil'), ecru: css('--ecru'), foule: css('--foule') };
+const ETAT = { travaille: css('--travaille'), attend: css('--attend'), sans: css('--sans') };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let W = null;
+function demarrer(ep) {
+  W = Hm.creer(1800);
+  Hm.avancer(W, EPOQUES[ep].debut + 5 * 60 + 30);
+}
+demarrer(0);
+
+// ---------- le décor (calculé une fois) ----------
+function rngT(seed) { let s = seed >>> 0; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+const R = rngT(11);
+function yAt(line, x) { for (let i = 1; i < line.length; i++) if (x <= line[i][0]) { const a = line[i - 1], b = line[i], u = (x - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u; } return line[line.length - 1][1]; }
+const ROUTE = GEO.routes[0].pts;
+const FIELDS = [], TREES = [], MOOR = [];
+{
+  const S = 92, NX = Math.ceil(GEO.W / S) + 1, NY = Math.ceil(GEO.H / S) + 1, P = [];
+  for (let i = 0; i <= NX; i++) { P[i] = []; for (let j = 0; j <= NY; j++) P[i][j] = [i * S + (i && i < NX ? (R() - .5) * 46 : 0), j * S + (j && j < NY ? (R() - .5) * 46 : 0)]; }
+  const greens = ['#86a35b', '#7f9d55', '#8fab62', '#93ad5f', '#7a9852', '#9db46a', '#88a65a'];
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
+    const q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]];
+    const cx = q.reduce((a, p) => a + p[0], 0) / 4, cy = q.reduce((a, p) => a + p[1], 0) / 4;
+    const yr = yAt(GEO.ruisseau, cx);
+    if (cy < 95) { MOOR.push(q); continue; }
+    if (cy > yr - 70 && cy < yr + 45) {
+      for (let k = 0; k < 22; k++) { const x = cx + (R() - .5) * S, y = cy + (R() - .5) * S; if (Math.abs(y - yAt(GEO.ruisseau, x)) > 9) TREES.push([x, y, 3 + R() * 3.5]); }
+      continue;
+    }
+    const split = R() < .45; // certains champs sont recoupés en deux
+    const col = R() < .1 ? '#b3ad68' : greens[Math.floor(R() * greens.length)];
+    if (split) {
+      const m1 = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], m2 = [(q[3][0] + q[2][0]) / 2, (q[3][1] + q[2][1]) / 2];
+      FIELDS.push({ q: [q[0], m1, m2, q[3]], c: col }, { q: [m1, q[1], q[2], m2], c: greens[Math.floor(R() * greens.length)] });
+    } else FIELDS.push({ q, c: col });
+  }
+  for (const f of FIELDS) { f.x0 = Math.min(...f.q.map(p => p[0])); f.x1 = Math.max(...f.q.map(p => p[0])); f.y0 = Math.min(...f.q.map(p => p[1])); f.y1 = Math.max(...f.q.map(p => p[1])); }
+  // arbres le long des murs
+  for (const f of FIELDS) if (R() < .25) { const a = f.q[Math.floor(R() * 4)]; TREES.push([a[0] + (R() - .5) * 8, a[1] + (R() - .5) * 8, 3 + R() * 3]); }
+  // on dégage les bâtiments et les chemins
+  const pres = (x, y) => W.batis.some(b => Math.abs(x - b.x) < b.w / 2 + 10 && Math.abs(y - b.y) < b.h / 2 + 10) || GEO.routes.some(r => r.pts.some((p, k) => k && distSeg(x, y, r.pts[k - 1], p) < 9));
+  for (let k = TREES.length - 1; k >= 0; k--) if (pres(TREES[k][0], TREES[k][1])) TREES.splice(k, 1);
+}
+function distSeg(x, y, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy); }
+
+// ---------- la caméra ----------
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), wrap = document.getElementById('mapwrap');
+let dpr = 1, cw = 0, ch = 0;
+const cam = { x: 1000, y: 560, s: 0.5 };
+let fly = null;
+function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); cw = wrap.clientWidth; ch = wrap.clientHeight; cv.width = cw * dpr; cv.height = ch * dpr; }
+function fitAll() { return Math.min(cw / GEO.W, ch / (GEO.H - 120)) * 1.02; }
+resize(); cam.s = fitAll();
+window.addEventListener('resize', () => { resize(); });
+const VUES = { vallee: () => ({ x: 1000, y: 560, s: fitAll() }), fold: () => ({ x: 898, y: 421, s: 11 }), hill: () => ({ x: 289, y: 182, s: 12 }), moulins: () => ({ x: 1310, y: 745, s: 5 }), magasin: () => ({ x: 1105, y: 900, s: 12 }) };
+function allerVers(v) { fly = { from: { ...cam }, to: v, t0: performance.now(), d: 900 }; }
+const toWorld = (sx, sy) => [(sx - cw / 2) / cam.s + cam.x, (sy - ch / 2) / cam.s + cam.y];
+const INT = 3.2; // au-delà de 3,2 pixels par mètre, on voit l'intérieur des bâtiments
+
+// ---------- dessin ----------
+let hits = [], nuitG = 0;
+const px = n => n / cam.s;
+function rr(x, y, w, h) { ctx.fillRect(x - w / 2, y - h / 2, w, h); }
+function poly(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); }
+function grossi(b) { return Math.min(3.5, Math.max(1, 7 / (Math.min(b.w, b.h) * cam.s))); }
+function couleurLieu(id) { return COUL[id] || '#444'; }
+function heureFrac() { return Hm.hDe(W.t); }
+
+function dessiner(now) {
+  hits = [];
+  const s = cam.s;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#7f9c57'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (cw / 2 - cam.x * s), dpr * (ch / 2 - cam.y * s));
+  const vx0 = cam.x - cw / 2 / s - 20, vx1 = cam.x + cw / 2 / s + 20, vy0 = cam.y - ch / 2 / s - 20, vy1 = cam.y + ch / 2 / s + 20;
+  const vis = (x, y, m = 0) => x > vx0 - m && x < vx1 + m && y > vy0 - m && y < vy1 + m;
+
+  // lande
+  ctx.fillStyle = '#8f8461'; for (const q of MOOR) { poly(q); ctx.fill(); }
+  ctx.fillStyle = '#8a7b63'; ctx.fillRect(0, -50, GEO.W, 60);
+  // champs et murs de pierre sèche
+  ctx.lineWidth = Math.max(0.7, px(0.8)); ctx.strokeStyle = '#4f5246b0'; ctx.lineJoin = 'round';
+  for (const f of FIELDS) { if (f.x1 < vx0 || f.x0 > vx1 || f.y1 < vy0 || f.y0 > vy1) continue; poly(f.q); ctx.closePath(); ctx.fillStyle = f.c; ctx.fill(); ctx.stroke(); }
+  // ruisseau et bief
+  const eau = (pts, w, c) => { ctx.lineCap = 'round'; ctx.strokeStyle = c; ctx.lineWidth = w; poly(pts); ctx.stroke(); };
+  eau(GEO.ruisseau, 9, '#4c6f55'); eau(GEO.ruisseau, 6.5, '#5f8faa'); eau(GEO.ruisseau, 2.5, '#7fb0c8');
+  eau(GEO.bief, 3, '#5f8faa');
+  // arbres (ombre puis houppier)
+  ctx.fillStyle = 'rgba(20,30,15,.35)'; for (const [x, y, r] of TREES) if (vis(x, y, 10)) { ctx.beginPath(); ctx.arc(x + r * .35, y + r * .45, r, 0, 7); ctx.fill(); }
+  for (const [x, y, r] of TREES) if (vis(x, y, 10)) { ctx.fillStyle = '#3f6131'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.fillStyle = '#557a3e'; ctx.beginPath(); ctx.arc(x - r * .3, y - r * .3, r * .55, 0, 7); ctx.fill(); }
+  // chemins
+  const largeur = r => r.type === 'route' ? 5.5 : r.type === 'chemin' ? 3 : 2;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#7a6a4c';
+  for (const r of GEO.routes) { ctx.lineWidth = Math.max(largeur(r) + 1, px(2.4)); poly(r.pts); ctx.stroke(); }
+  ctx.lineWidth = Math.max(2.2, px(2)); for (const [a, b] of W.G.spurs) { poly([a, b]); ctx.stroke(); }
+  for (const r of GEO.routes) { ctx.strokeStyle = r.type === 'route' ? '#c9b48a' : '#d2c19b'; ctx.lineWidth = Math.max(largeur(r), px(1.4)); poly(r.pts); ctx.stroke(); }
+  ctx.strokeStyle = '#d2c19b'; ctx.lineWidth = Math.max(1.4, px(1)); for (const [a, b] of W.G.spurs) { poly([a, b]); ctx.stroke(); }
+  // ponts
+  for (const [x, y] of GEO.ponts) { ctx.fillStyle = '#8d877a'; rr(x, y, 5.5, 11); ctx.fillStyle = '#b2aa98'; rr(x, y, 3.8, 11); }
+
+  // fils domicile → travail
+  const selB = sel && sel.type === 'b' ? sel.id : null, selP = sel && sel.type === 'p' ? W.gens[sel.id] : null;
+  if (fils || selB || selP) {
+    for (const p of W.gens) {
+      let dest = null;
+      if (p.role === 'fabrique' && p.poste) dest = p.poste.bld; else if (p.role === 'porteur') dest = 'magasin'; else continue;
+      const hl = selP ? selP === p : selB ? (selB === dest || selB === p.home) : false;
+      if (!fils && !hl) continue;
+      const a = W.b[p.home], b = W.b[dest];
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
+      const k = ((p.id % 7) - 3) * 0.025 + 0.12;
+      ctx.strokeStyle = couleurLieu(dest); ctx.globalAlpha = hl ? .95 : (selB || selP ? .12 : .4); ctx.lineWidth = px(hl ? 2.6 : 1.5);
+      ctx.setLineDash(p.role === 'porteur' ? [px(5), px(4)] : []);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx - dy * k, my + dx * k, b.x, b.y); ctx.stroke();
+      if (L < 1) { ctx.beginPath(); ctx.arc(a.x, a.y, px(6), 0, 7); ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1; ctx.setLineDash([]);
+  }
+
+  // nuit : le paysage s'assombrit, les bâtiments et les gens restent lisibles
+  const h = heureFrac();
+  const nuit = h < 5 || h >= 21.5 ? 1 : h < 7 ? (7 - h) / 2 : h > 19 ? (h - 19) / 2.5 : 0;
+  nuitG = nuit;
+  if (nuit > 0) {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(14,20,44,${0.55 * nuit})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore();
+  }
+  // qui est dans quel bâtiment
+  const dedans = {};
+  for (const p of W.gens) if (!p.walk) (dedans[p.loc] = dedans[p.loc] || []).push(p);
+
+  // bâtiments
+  const interieur = s >= INT;
+  for (const b of W.batis) {
+    if (!b.ouvert || !vis(b.x, b.y, 40)) continue;
+    const sh = Math.max(1.2, px(2));
+    const kk = interieur ? 1 : grossi(b);
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; rr(b.x + sh * .6, b.y + sh, b.w * kk, b.h * kk);
+    if (interieur) dessinerInterieur(b, dedans[b.id] || [], now);
+    else { dessinerToit(b); if (nuit > .3 && (dedans[b.id] || []).length && b.kind !== 'chapelle' && h > 5 && h < 22.5) { ctx.fillStyle = '#ffc861'; const k = grossi(b); rr(b.x - b.w * k * .22, b.y, Math.max(1, px(2.5)), Math.max(1, px(2.5))); rr(b.x + b.w * k * .22, b.y, Math.max(1, px(2.5)), Math.max(1, px(2.5))); } }
+    if (selB === b.id) { const w = b.w * kk, h = b.h * kk; ctx.strokeStyle = '#fff'; ctx.lineWidth = px(3); ctx.strokeRect(b.x - w / 2 - px(3), b.y - h / 2 - px(3), w + px(6), h + px(6)); ctx.strokeStyle = '#1f2421'; ctx.lineWidth = px(1.2); ctx.strokeRect(b.x - w / 2 - px(3), b.y - h / 2 - px(3), w + px(6), h + px(6)); }
+  }
+  // roue du moulin à foulon
+
+  // convois et charrettes
+  for (const c of W.convois) {
+    if (c.fini) continue;
+    if (c.kind === 'convoi') for (let k = 0; k < 6; k++) { const [x, y, a] = Hm.posSur(c.c, c.d - k * 5); ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#5b4330'; ctx.fillRect(-1.6, -0.6, 3.2, 1.2); ctx.fillStyle = GC.brute; ctx.fillRect(-1, -1.1, 2, 2.2); ctx.restore(); hits.push({ x, y, r: Math.max(3, px(8)), kind: 'convoi', ref: c }); }
+    else { const [x, y, a] = Hm.posSur(c.c, c.d); ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#4a3626'; ctx.fillRect(-3, -1.5, 6, 3); ctx.fillStyle = GC.foule; ctx.fillRect(-2.4, -1.1, 4.4, 2.2); ctx.fillStyle = '#5b4330'; ctx.fillRect(3.2, -0.6, 3, 1.2); ctx.restore(); hits.push({ x, y, r: Math.max(4, px(9)), kind: 'convoi', ref: c }); }
+  }
+
+  // les gens qui marchent
+  const rP = Math.max(1.3, px(3.2));
+  for (const p of W.gens) {
+    if (!p.walk) continue;
+    const [x, y] = Hm.position(W, p);
+    if (!vis(x, y, 10)) continue;
+    const dest = p.walk.dest, from = p.walk.from;
+    let c = '#f4efe2';
+    if (p.role === 'porteur') c = '#2a2a2a';
+    else if (p.poste && (dest === p.poste.bld || from === p.poste.bld) && p.role === 'fabrique') c = couleurLieu(p.poste.bld);
+    const r = p.age < 14 ? rP * .78 : rP;
+    ctx.fillStyle = c; ctx.strokeStyle = '#1a1a1acc'; ctx.lineWidth = px(1);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+    if (p.carry.length) { const g = p.carry[0].g, q = Math.min(p.carry.length, 6); ctx.fillStyle = GC[g]; const w = r * (0.9 + q * .18); ctx.fillRect(x + r * .5, y - r * 1.6, w, w); ctx.strokeRect(x + r * .5, y - r * 1.6, w, w); }
+    if (selP === p) { ctx.strokeStyle = '#fff'; ctx.lineWidth = px(2.5); ctx.beginPath(); ctx.arc(x, y, r + px(4), 0, 7); ctx.stroke(); }
+    hits.push({ x, y, r: Math.max(r * 1.6, px(9)), kind: 'p', ref: p.id });
+  }
+  // chemin de la personne choisie
+  if (selP && selP.walk) { const c = selP.walk.c; ctx.strokeStyle = '#fff'; ctx.globalAlpha = .8; ctx.setLineDash([px(4), px(4)]); ctx.lineWidth = px(2); poly(c.pts); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+
+  // fumée des cheminées
+  for (const b of W.batis) if (b.ouvert && b.cheminee && b.postes.some(p => p.etat === 'travaille') && vis(b.x, b.y, 80)) {
+    const [x, y] = b.cheminee; ctx.fillStyle = '#4a3a30'; rr(x, y, 2.4, 2.4);
+    for (let j = 0; j < 7; j++) { const ph = ((now * .00012 + j / 7) % 1), d = ph * 40; ctx.globalAlpha = (1 - ph) * .35; ctx.fillStyle = '#5d5a55'; ctx.beginPath(); ctx.arc(x + d + Math.sin(ph * 8 + j) * 2, y - d * .4, 1.5 + ph * 7, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+
+  // pastilles d'activité et noms (à l'écran)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const S = (x, y) => [(x - cam.x) * s + cw / 2, (y - cam.y) * s + ch / 2];
+  if (!interieur && s > 0.75) {
+    for (const b of W.batis) {
+      if (!b.ouvert || !b.postes.length || !vis(b.x, b.y, 40)) continue;
+      const [X, Y] = S(b.x, b.y - b.h * grossi(b) / 2);
+      const n = b.postes.length, sz = 4, gap = 1.5, cols = Math.min(n, 12), rows = Math.ceil(n / cols);
+      const W0 = cols * (sz + gap) - gap;
+      ctx.fillStyle = '#ffffffd8'; ctx.fillRect(X - W0 / 2 - 2, Y - 6 - rows * (sz + gap) - 2, W0 + 4, rows * (sz + gap) + 2);
+      b.postes.forEach((po, i) => { const c = i % cols, r = Math.floor(i / cols); ctx.fillStyle = po.etat === 'travaille' ? ETAT.travaille : po.etat === 'attend' ? ETAT.attend : '#b9b7ae'; ctx.fillRect(X - W0 / 2 + c * (sz + gap), Y - 6 - (rows - r) * (sz + gap), sz, sz); });
+    }
+  }
+  ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  for (const l of GEO.lieux) {
+    const [X, Y] = S(l.x, l.y); if (X < -100 || X > cw + 100 || Y < -20 || Y > ch + 20) continue;
+    ctx.font = (l.eau ? 'italic 400 ' : '400 ') + (s > 2 ? 18 : 15) + 'px Georgia,serif';
+    ctx.lineWidth = 4; ctx.strokeStyle = l.eau ? '#1c3a4ccc' : '#1a1d16cc'; ctx.strokeText(l.nom, X, Y); ctx.fillStyle = l.eau ? '#d9eef7' : '#fff'; ctx.fillText(l.nom, X, Y);
+  }
+  if (s > 1.1) {
+    ctx.font = '600 12px system-ui';
+    for (const b of W.batis) {
+      if (!b.ouvert || !b.nom || !vis(b.x, b.y, 40)) continue;
+      const [X, Y] = S(b.x, b.y + b.h / 2); ctx.lineWidth = 3.5; ctx.strokeStyle = '#1a1d16d0'; ctx.strokeText(b.nom, X, Y + 14); ctx.fillStyle = '#fff'; ctx.fillText(b.nom, X, Y + 14);
+    }
+  }
+  // échelle
+  const m = s > 5 ? 10 : s > 2 ? 25 : s > 0.9 ? 100 : 200;
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffffffe8'; ctx.fillRect(cw - m * s - 30, ch - 74, m * s + 20, 26);
+  ctx.fillStyle = '#1f2421'; ctx.fillRect(cw - m * s - 20, ch - 56, m * s, 3); ctx.font = '12px system-ui'; ctx.fillText(m + ' m', cw - m * s - 20, ch - 60);
+}
+
+function dessinerToit(b0) {
+  const k = grossi(b0), b = { ...b0, w: b0.w * k, h: b0.h * k };
+  const roof = b.kind === 'fabrique' ? '#5c5953' : b.kind === 'chapelle' ? '#6f655a' : b.kind === 'magasin' ? '#6e6458' : '#6a665e';
+  ctx.fillStyle = roof; rr(b.x, b.y, b.w, b.h);
+  ctx.strokeStyle = '#2f2d29'; ctx.lineWidth = px(1); ctx.strokeRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h);
+  ctx.strokeStyle = '#8c877c'; ctx.lineWidth = Math.max(0.5, px(1));
+  if (b.shed) { for (let x = b.x - b.w / 2 + 3; x < b.x + b.w / 2; x += 4) { ctx.beginPath(); ctx.moveTo(x, b.y - b.h / 2 + .5); ctx.lineTo(x, b.y + b.h / 2 - .5); ctx.stroke(); } }
+  else if (b.w >= b.h) { ctx.beginPath(); ctx.moveTo(b.x - b.w / 2 + .6, b.y); ctx.lineTo(b.x + b.w / 2 - .6, b.y); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.moveTo(b.x, b.y - b.h / 2 + .6); ctx.lineTo(b.x, b.y + b.h / 2 - .6); ctx.stroke(); }
+  if (COUL[b.id]) { ctx.fillStyle = COUL[b.id]; rr(b.x - b.w / 2 + 1.5, b.y - b.h / 2 + 1.5, 2.2, 2.2); }
+}
+
+// Disposition des postes à l'intérieur : une grille, une bande en bas pour le stock et les gens au repos
+const LAY = new Map();
+function disposition(b) {
+  const n = b.postes.length, k = b.id + ':' + n;
+  if (LAY.has(k)) return LAY.get(k);
+  const m = 0.7, bande = Math.min(2.6, b.h * .3), aw = b.w - 2 * m, ah = b.h - 2 * m - bande;
+  let best = null;
+  for (let cols = 1; cols <= Math.max(1, n); cols++) { const rows = Math.ceil(Math.max(1, n) / cols), c = Math.min(aw / cols, ah / rows); if (!best || c > best.c) best = { cols, rows, c }; }
+  const pos = [];
+  for (let i = 0; i < n; i++) { const c = i % best.cols, r = Math.floor(i / best.cols); pos.push([b.x - aw / 2 + (c + .5) * aw / best.cols, b.y - b.h / 2 + m + (r + .5) * ah / best.rows]); }
+  const L = { pos, cell: best.c, bandeY: b.y + b.h / 2 - m - bande / 2, bande, x0: b.x - b.w / 2 + m, x1: b.x + b.w / 2 - m };
+  LAY.set(k, L); return L;
+}
+
+function dessinerInterieur(b, presents, now) {
+  const sol = b.kind === 'fabrique' ? '#cfc6b2' : b.kind === 'chapelle' ? '#d8cbb0' : '#ddd0b4';
+  ctx.fillStyle = sol; rr(b.x, b.y, b.w, b.h);
+  // dalles
+  ctx.strokeStyle = '#00000014'; ctx.lineWidth = px(1);
+  for (let x = b.x - b.w / 2 + 1.5; x < b.x + b.w / 2; x += 1.5) { ctx.beginPath(); ctx.moveTo(x, b.y - b.h / 2); ctx.lineTo(x, b.y + b.h / 2); ctx.stroke(); }
+  // murs
+  ctx.strokeStyle = '#3a352d'; ctx.lineWidth = .5; ctx.strokeRect(b.x - b.w / 2 + .25, b.y - b.h / 2 + .25, b.w - .5, b.h - .5);
+  if (nuitG > 0) { ctx.fillStyle = `rgba(255,170,60,${.18 * nuitG})`; rr(b.x, b.y, b.w, b.h); }
+  if (b.kind === 'maison') { ctx.fillStyle = '#6a3d28'; rr(b.x + b.w / 2 - 1, b.y - b.h / 2 + 1, 1.2, 1.2); } // le foyer (l'âtre)
+  if (b.kind === 'chapelle') { ctx.fillStyle = '#8b6a45'; for (let y = b.y - b.h / 2 + 2; y < b.y + b.h / 2 - 1; y += 1.4) rr(b.x, y, b.w - 4, .5); }
+  const L = disposition(b);
+  const auPoste = new Set();
+  b.postes.forEach((po, i) => {
+    const [x, y] = L.pos[i], c = L.cell * .82, P = POSTES[po.type];
+    dessinerPoste(po.type, x, y, c, po, now);
+    if (po.lot || po.etat === 'travaille') { // avancement
+      const f = po.prog / P.dur; ctx.fillStyle = '#00000030'; ctx.fillRect(x - c / 2, y + c / 2 - c * .08, c, c * .08); ctx.fillStyle = ETAT.travaille; ctx.fillRect(x - c / 2, y + c / 2 - c * .08, c * f, c * .08);
+    }
+    if (po.lot) { ctx.fillStyle = GC[P.ent]; ctx.strokeStyle = '#0006'; ctx.lineWidth = px(1); const z = c * .16; ctx.fillRect(x + c / 2 - z * 1.2, y - c / 2 + z * .2, z, z); ctx.strokeRect(x + c / 2 - z * 1.2, y - c / 2 + z * .2, z, z); }
+    const o = po.occ != null ? W.gens[po.occ] : null;
+    if (o && o.loc === b.id && !o.walk) {
+      auPoste.add(o.id);
+      const r = Math.min(.55, c * .2) * (o.age < 14 ? .8 : 1), ox = x - c * .32, oy = y + c * .22;
+      ctx.fillStyle = po.etat === 'travaille' ? ETAT.travaille : po.etat === 'attend' ? ETAT.attend : '#d7d2c4'; ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = px(1);
+      ctx.beginPath(); ctx.arc(ox, oy, r, 0, 7); ctx.fill(); ctx.stroke();
+      if (sel && sel.type === 'p' && sel.id === o.id) { ctx.strokeStyle = '#fff'; ctx.lineWidth = px(2.5); ctx.beginPath(); ctx.arc(ox, oy, r + px(3), 0, 7); ctx.stroke(); }
+      hits.push({ x: ox, y: oy, r: Math.max(r * 1.4, px(8)), kind: 'p', ref: o.id });
+    }
+  });
+  // la bande du bas : le stock à gauche, les gens au repos à droite
+  const z = Math.min(.85, L.bande * .42), gap = z * .22, yS = L.bandeY;
+  let x = L.x0 + z / 2;
+  const xMax = b.x + (b.w / 2 - .7) * (presents.length ? .25 : 1);
+  let restants = 0;
+  const rows = 2;
+  let row = 0;
+  for (const g of Object.keys(BIENS)) for (const u of b.stock[g]) {
+    if (x > xMax - z / 2) { if (row < rows - 1) { row++; x = L.x0 + z / 2; } else { restants++; continue; } }
+    const yy = yS - z * .6 + row * (z + gap);
+    ctx.fillStyle = GC[g]; ctx.strokeStyle = '#0008'; ctx.lineWidth = px(1); ctx.fillRect(x - z / 2, yy - z / 2, z, z); ctx.strokeRect(x - z / 2, yy - z / 2, z, z);
+    hits.push({ x, y: yy, r: Math.max(z * .7, px(5)), kind: 'u', ref: u });
+    x += z + gap;
+  }
+  if (restants) { ctx.fillStyle = '#1f2421'; ctx.font = `${Math.max(z * .9, px(9))}px system-ui`; ctx.textAlign = 'right'; ctx.fillText('+' + restants, xMax, yS + z * .9); }
+  // gens au repos
+  const libres = presents.filter(p => !auPoste.has(p.id));
+  let xi = L.x1 - .5;
+  for (const p of libres) {
+    const r = (p.age < 6 ? .3 : p.age < 14 ? .38 : .46);
+    let c = '#f4efe2'; if (p.role === 'aucun' && p.age >= 6 && p.age < 65 && b.kind === 'maison') c = ETAT.sans; if (p.role === 'porteur') c = '#2a2a2a';
+    ctx.fillStyle = c; ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = px(1);
+    const yy = yS + ((p.id % 2) ? -.5 : .45) * z;
+    ctx.beginPath(); ctx.arc(xi, yy, r, 0, 7); ctx.fill(); ctx.stroke();
+    if (sel && sel.type === 'p' && sel.id === p.id) { ctx.strokeStyle = '#fff'; ctx.lineWidth = px(2.5); ctx.beginPath(); ctx.arc(xi, yy, r + px(3), 0, 7); ctx.stroke(); }
+    hits.push({ x: xi, y: yy, r: Math.max(r * 1.5, px(7)), kind: 'p', ref: p.id });
+    xi -= r * 2 + .18;
+    if (xi < b.x - b.w / 2 + 1) { xi = L.x1 - .5; }
+  }
+  if (b.kind === 'chapelle' && libres.length > 30) { /* dimanche : la chapelle est pleine */ }
+}
+
+function dessinerPoste(type, x, y, c, po, now) {
+  ctx.lineWidth = px(1); ctx.strokeStyle = '#2a211a';
+  const actif = po.etat === 'travaille', t = now * .004;
+  if (type === 'metier' || type === 'mecanique') {
+    ctx.fillStyle = type === 'mecanique' ? '#6b7078' : '#8b6a45'; const w = c * .74, h = c * .62;
+    ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+    ctx.fillStyle = po.lot ? GC.fil : '#d9cbb0'; ctx.fillRect(x - w * .38, y - h * .32, w * .76, h * .5); // la chaîne
+    ctx.strokeStyle = '#0004'; for (let i = 1; i < 6; i++) { const xx = x - w * .38 + i * w * .76 / 6; ctx.beginPath(); ctx.moveTo(xx, y - h * .32); ctx.lineTo(xx, y + h * .18); ctx.stroke(); }
+    ctx.fillStyle = '#3a2a1c'; const nav = actif ? Math.sin(t * (type === 'mecanique' ? 3 : 1.4)) * w * .34 : 0; ctx.fillRect(x + nav - w * .05, y + h * .2, w * .1, h * .1); // la navette
+  } else if (type === 'rouet') {
+    const r = c * .3; ctx.fillStyle = '#a07e52'; ctx.beginPath(); ctx.arc(x, y - c * .05, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#4a3828'; const a0 = actif ? t * 2 : 0; for (let i = 0; i < 4; i++) { const a = a0 + i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * r, y - c * .05 - Math.sin(a) * r); ctx.lineTo(x + Math.cos(a) * r, y - c * .05 + Math.sin(a) * r); ctx.stroke(); }
+  } else if (type === 'cardes') {
+    ctx.fillStyle = '#9c7b52'; const w = c * .3, h = c * .2; ctx.fillRect(x - w - c * .03, y - h / 2, w, h); ctx.fillRect(x + c * .03, y - h / 2 + (actif ? Math.sin(t * 3) * h * .4 : 0), w, h);
+  } else if (type === 'maillets') {
+    ctx.fillStyle = '#5a4630'; const w = c * .7, h = c * .5; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+    ctx.fillStyle = '#2f2419'; const u = actif ? (Math.sin(t * 3) > 0 ? .18 : 0) : 0; ctx.fillRect(x - w * .35, y - h * (.15 + u), w * .25, h * .3); ctx.fillRect(x + w * .1, y - h * (.15 + (actif ? .18 - u : 0)), w * .25, h * .3);
+  } else if (type === 'carde_m') {
+    ctx.fillStyle = '#7d756a'; const w = c * .78, h = c * .5; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+    ctx.fillStyle = '#e9e3d4'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x - w * .3 + i * w * .3, y, h * .3, 0, 7); ctx.fill(); ctx.stroke(); }
+  } else if (type === 'jenny') {
+    ctx.fillStyle = '#86786a'; const w = c * .84, h = c * .34; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+    const off = actif ? (Math.sin(t) * .5 + .5) * h * .5 : 0;
+    ctx.fillStyle = GC.fil; for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.arc(x - w * .42 + i * w * .12, y - h * .12 + off * .3, h * .12, 0, 7); ctx.fill(); }
+  }
+}
+
+// ---------- interactions ----------
+let sel = null, fils = true;
+const tip = document.getElementById('tip');
+function trouver(sx, sy) {
+  const [x, y] = toWorld(sx, sy);
+  let best = null;
+  for (const h of hits) { const d = Math.hypot(h.x - x, h.y - y); if (d <= h.r && (!best || d < best.d)) best = { ...h, d }; }
+  if (best) return best;
+  for (const b of W.batis) { const k = cam.s >= INT ? 1 : grossi(b); if (b.ouvert && Math.abs(x - b.x) <= b.w * k / 2 + px(4) && Math.abs(y - b.y) <= b.h * k / 2 + px(4)) return { kind: 'b', ref: b.id }; }
+  return null;
+}
+function montrerSel() { const el = document.getElementById('sel'); if (side.scrollHeight > side.clientHeight + 4) side.scrollTo({ top: el.offsetTop - side.offsetTop - 8, behavior: 'smooth' }); }
+function choisir(h) {
+  if (!h) { sel = null; }
+  else if (h.kind === 'b') sel = { type: 'b', id: h.ref };
+  else if (h.kind === 'p') sel = { type: 'p', id: h.ref };
+  else if (h.kind === 'u') sel = { type: 'u', u: h.ref };
+  else if (h.kind === 'convoi') sel = { type: 'c', c: h.ref };
+  panneau(true); if (sel) montrerSel();
+}
+const pts = new Map(); let drag = null, pinch = null, moved = false;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); moved = false; fly = null;
+  if (pts.size === 1) drag = { x: e.offsetX, y: e.offsetY, cx: cam.x, cy: cam.y }; else if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: cam.s, m: toWorld((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; drag = null; }
+  cv.classList.add('drag'); });
+cv.addEventListener('pointermove', e => {
+  if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.offsetX, e.offsetY]);
+  if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch.s * d / pinch.d / cam.s); moved = true; return; }
+  if (drag) { const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; cam.x = drag.cx - dx / cam.s; cam.y = drag.cy - dy / cam.s; return; }
+  if (e.pointerType === 'mouse') { const h = trouver(e.offsetX, e.offsetY); if (h) { tip.style.display = 'block'; tip.innerHTML = bulle(h); tip.style.left = Math.min(e.offsetX + 14, cw - 290) + 'px'; tip.style.top = (e.offsetY + 14) + 'px'; } else tip.style.display = 'none'; }
+});
+const fin = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { if (drag && !moved) choisir(trouver(e.offsetX, e.offsetY)); drag = null; cv.classList.remove('drag'); } };
+cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+cv.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+function zoomAt(sx, sy, f) { const [wx, wy] = toWorld(sx, sy); cam.s = Math.max(0.25, Math.min(18, cam.s * f)); const [nx, ny] = toWorld(sx, sy); cam.x += wx - nx; cam.y += wy - ny; }
+cv.addEventListener('wheel', e => { e.preventDefault(); fly = null; zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+function bulle(h) {
+  if (h.kind === 'b') { const b = W.b[h.ref]; return `<b>${esc(Hm.nomBati(W, b))}</b><br>${b.postes.length ? b.postes.filter(p => p.etat === 'travaille').length + ' postes au travail sur ' + b.postes.length : ''}`; }
+  if (h.kind === 'p') { const p = W.gens[h.ref]; return `<b>${esc(Hm.nomPers(p))}</b>, ${p.age} ans<br>${esc(Hm.activite(W, p))}`; }
+  if (h.kind === 'u') return `<b>${esc(Hm.nomUnite(h.ref))}</b> · ${BIENS[h.ref.g].nom}<br>toucher pour son histoire`;
+  if (h.kind === 'convoi') return h.ref.kind === 'convoi' ? `<b>Convoi de laine</b> : ${h.ref.load.length} pierres` : `<b>Charrette d'Ackroyd</b> : ${h.ref.load.length} pièces pour Halifax`;
+  return '';
+}
+
+// vitesses
+let vitesse = 1, acc = 0;
+const sp = document.getElementById('speeds');
+function majVitesse() { sp.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === vitesse)); }
+sp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vitesse = +b.dataset.v; majVitesse(); });
+document.addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; if (e.key === ' ') { e.preventDefault(); vitesse = vitesse ? 0 : 1; majVitesse(); } else if (/^[1-5]$/.test(e.key)) { vitesse = +e.key; majVitesse(); } });
+majVitesse();
+document.getElementById('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) allerVers(VUES[b.dataset.go]()); });
+document.getElementById('fils').addEventListener('change', e => { fils = e.target.checked; });
+
+// ---------- le panneau ----------
+const side = document.getElementById('side');
+side.addEventListener('click', e => {
+  const a = e.target.closest('[data-b],[data-p],[data-u],[data-ep],[data-go]'); if (!a) return;
+  if (a.dataset.ep != null) { sauter(+a.dataset.ep); return; }
+  if (a.dataset.b) { sel = { type: 'b', id: a.dataset.b }; const b = W.b[a.dataset.b]; if (a.dataset.go != null) allerVers({ x: b.x, y: b.y, s: Math.max(cam.s, b.kind === 'fabrique' ? 5 : 7) }); }
+  else if (a.dataset.p) { sel = { type: 'p', id: +a.dataset.p }; if (a.dataset.go != null) { const [x, y] = Hm.position(W, W.gens[+a.dataset.p]); allerVers({ x, y, s: Math.max(cam.s, 6) }); } }
+  else if (a.dataset.u) { const u = uniteParId(+a.dataset.u); if (u) sel = { type: 'u', u }; }
+  panneau(true);
+  const el = document.getElementById('sel'); if (side.scrollHeight > side.clientHeight + 4) montrerSel(); else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+function sauter(ep) {
+  const busy = document.getElementById('busy'); busy.style.display = 'grid';
+  setTimeout(() => { demarrer(ep); sel = null; LAY.clear(); busy.style.display = 'none'; panneau(true); }, 30);
+}
+function uniteParId(id) {
+  for (const b of W.batis) { for (const g in b.stock) for (const u of b.stock[g]) if (u.id === id) return u; for (const po of b.postes) if (po.lot) for (const u of po.lot) if (u.id === id) return u; }
+  for (const p of W.gens) for (const u of p.carry) if (u.id === id) return u;
+  for (const c of W.convois) for (const u of c.load) if (u.id === id) return u;
+  for (const u of W.expediees) if (u.id === id) return u;
+  return null;
+}
+function ouEst(u) {
+  for (const b of W.batis) { if (b.stock[u.g].includes(u)) return { txt: `dans le stock, ${Hm.aBati(W, b)}`, b: b.id }; for (const po of b.postes) if (po.lot && po.lot.includes(u)) return { txt: `en travail ${POSTES[po.type].a}, ${Hm.aBati(W, b)}`, b: b.id }; }
+  for (const p of W.gens) if (p.carry.includes(u)) return { txt: `dans les bras de ${Hm.nomPers(p)}, porteur`, p: p.id };
+  for (const c of W.convois) if (c.load.includes(u)) return { txt: c.kind === 'convoi' ? 'sur le convoi de laine' : "sur la charrette d'Ackroyd" };
+  if (W.expediees.includes(u)) return { txt: 'vendue à la halle de Halifax' };
+  return { txt: 'tissée dans une pièce' };
+}
+const lienB = (id, txt) => `<a class="l" data-b="${id}" data-go>${esc(txt ?? Hm.nomBati(W, W.b[id]))}</a>`;
+const lienP = p => `<a class="l" data-p="${p.id}" data-go>${esc(Hm.nomPers(p))}</a>`;
+const puce = u => `<button class="chip" data-u="${u.id}"><span class="sw" style="background:${GC[u.g]}"></span>n° ${u.n}</button>`;
+const etatTxt = { travaille: 'travaille', attend: 'attend la matière', vide: 'personne', repos: 'hors des heures', absent: 'pas encore là' };
+function besoinFoyer(f) { const n = f.membres.filter(i => W.gens[i].age >= 2).length; return n * 18 + 18; } // pain et loyer : 1 s 6 d par personne, 1 s 6 d de loyer
+
+function carteBati(b) {
+  let h = `<h2>${esc(Hm.nomBati(W, b))}</h2>`;
+  const sous = b.kind === 'maison' ? (b.hameau ? `Maison, ${b.hameau}` : 'Maison') : b.kind === 'fabrique' ? "À Jeremiah Ackroyd, marchand-fabricant" : b.kind === 'magasin' ? "La laine arrive ici le lundi ; les pièces foulées partent le samedi pour Halifax." : '';
+  if (b.id === 'foulon') h += `<p class="sub">Au meunier Hartley. On y foule les pièces pour le marchand, à l'heure.</p>`; else if (sous) h += `<p class="sub">${esc(sous)}</p>`;
+  for (const fi of b.foyers) {
+    const f = W.foyers[fi], m = f.membres.map(i => W.gens[i]);
+    const besoin = besoinFoyer(f);
+    h += `<div class="card"><h3 style="margin-top:0">Le foyer ${esc(f.nom)} · ${m.length} personnes</h3><table><tr><th>Qui</th><th>Âge</th><th>Ce qu'il fait</th></tr>`;
+    for (const p of m) {
+      const ou = p.poste && p.poste.bld !== b.id ? `<br><span class="muted">${esc(POSTES[p.poste.type].nom)} ${lienB(p.poste.bld, Hm.aBati(W, W.b[p.poste.bld]))}, ${p.minutesMarche} min à pied</span>` : p.poste ? `<br><span class="muted">${esc(POSTES[p.poste.type].nom)}, à la maison</span>` : p.role === 'porteur' ? '<br><span class="muted">porteur d\'Ackroyd</span>' : '';
+      h += `<tr><td>${lienP(p)}<br><span class="muted">${esc(p.lien)}</span></td><td class="n">${p.age}</td><td>${esc(Hm.activite(W, p))}${ou}</td></tr>`;
+    }
+    h += `</table>`;
+    if (!f.bourgeois) h += `<div class="kv" style="margin-top:6px"><div>Gagné cette semaine</div><div>${Hm.argent(f.gainSem)}</div><div>La semaine dernière</div><div class="${W.semaines.length && f.gainPrec < besoin ? 'bad' : ''}">${W.semaines.length ? Hm.argent(f.gainPrec) : '—'}</div><div>Pain et loyer, par semaine</div><div>${Hm.argent(besoin)}</div></div>`;
+    h += `</div>`;
+  }
+  if (b.postes.length) {
+    h += `<h3>Les postes</h3><table><tr><th>Poste</th><th>Qui</th><th>État</th><th></th></tr>`;
+    for (const po of b.postes) {
+      const P = POSTES[po.type], o = po.occ != null ? W.gens[po.occ] : null;
+      h += `<tr><td>${esc(P.nom)}<br><span class="muted">${P.k} ${BIENS[P.ent].court} → 1 ${BIENS[P.sort].court}, ${Math.round(P.dur / 60 * 10) / 10} h</span></td><td>${o ? lienP(o) + `<br><span class="muted">${o.age} ans${o.home !== b.id ? ', ' + esc(W.b[o.home].hameau || '') + ', ' + o.minutesMarche + ' min' : ''}</span>` : '—'}</td><td class="st-${po.etat}">${etatTxt[po.etat]}</td><td><div class="bar"><i style="width:${Math.round(po.prog / P.dur * 100)}%"></i></div></td></tr>`;
+    }
+    h += `</table><p class="muted" style="margin:2px 0 0">${b.kind === 'fabrique' ? 'Payé à l\'heure de présence.' : 'Payé à l\'unité faite : ' + b.postes.map(p => p.type).filter((v, i, a) => a.indexOf(v) === i).map(t => `${POSTES[t].nom}, ${Hm.argent(POSTES[t].piece)} par ${BIENS[POSTES[t].sort].unite}`).join(' ; ') + '.'}</p>`;
+  }
+  const gs = Object.keys(BIENS).filter(g => b.stock[g].length);
+  h += `<h3>Ce qu'il y a dedans</h3>`;
+  if (!gs.length) h += `<p class="muted">Rien.</p>`;
+  for (const g of gs) { const st = b.stock[g]; h += `<div style="margin:4px 0"><span class="sw" style="background:${GC[g]}"></span> <b>${st.length}</b> ${BIENS[g].unite}${st.length > 1 ? 's' : ''} de ${BIENS[g].nom}<br>${st.slice(0, 12).map(puce).join('')}${st.length > 12 ? ` <span class="muted">et ${st.length - 12} autres</span>` : ''}</div>`; }
+  const enCours = b.postes.filter(p => p.lot);
+  if (enCours.length) h += `<div style="margin:4px 0"><span class="muted">Sur les postes :</span><br>${enCours.flatMap(p => p.lot).slice(0, 12).map(puce).join('')}</div>`;
+  return h;
+}
+function cartePers(p) {
+  const f = W.foyers[p.foyer];
+  let h = `<h2>${esc(Hm.nomPers(p))}</h2><p class="sub">${p.age} ans, ${esc(p.lien)} · ${lienB(p.home, 'chez les ' + f.nom)}${W.b[p.home].hameau ? ', ' + esc(W.b[p.home].hameau) : ''}</p>`;
+  h += `<div class="card"><div class="kv"><div>Maintenant</div><div>${esc(Hm.activite(W, p))}</div>`;
+  if (p.poste) h += `<div>Son poste</div><div>${esc(POSTES[p.poste.type].nom)}, ${p.poste.bld === p.home ? 'à la maison' : lienB(p.poste.bld, Hm.aBati(W, W.b[p.poste.bld]))}</div>`;
+  if (p.role === 'fabrique') h += `<div>Le trajet</div><div>${p.minutesMarche} min à pied, matin et soir</div><div>Part de chez lui</div><div>vers ${Hm.hm(Math.round((6 * 60 - p.minutesMarche - 4)))}</div>`;
+  if (p.role === 'porteur') h += `<div>Son travail</div><div>porter la matière d'Ackroyd</div>`;
+  if (!p.poste && p.role === 'aucun' && p.age >= 6 && p.age < 65) h += `<div>Ouvrage</div><div class="bad">aucun</div>`;
+  if (p.role !== 'maître') h += `<div>Gagné cette semaine</div><div>${Hm.argent(p.gainSem)}</div><div>La semaine dernière</div><div>${W.semaines.length ? Hm.argent(p.gainPrec) : '—'}</div><div>Unités faites</div><div>${p.faits}</div>`;
+  h += `</div>`;
+  if (p.carry.length) h += `<div style="margin-top:6px">Porte : ${p.carry.map(puce).join('')}</div>`;
+  if (p.tache) h += `<p class="muted" style="margin:6px 0 0">Course : ${p.tache.q} ${BIENS[p.tache.g].unite}s de ${BIENS[p.tache.g].nom}, de ${esc(Hm.leBati(W, W.b[p.tache.src]))} à ${esc(Hm.leBati(W, W.b[p.tache.dst]))}.</p>`;
+  h += `</div>`;
+  return h;
+}
+function carteUnite(u) {
+  const o = ouEst(u);
+  let h = `<h2>${esc(Hm.nomUnite(u))}</h2><p class="sub"><span class="sw" style="background:${GC[u.g]}"></span> ${BIENS[u.g].nom} · ${esc(o.txt)}</p>`;
+  if (u.parts) h += `<p style="margin:4px 0">Faite de ${u.parts.length} pierres de fil : ${u.parts.map(x => 'n° ' + x.n).join(', ')}.</p>`;
+  const lignes = Hm.histoire(u), groupes = [];
+  for (const l of lignes) { const g = groupes[groupes.length - 1]; if (g && g.t === l.t && g.txt === l.txt) g.qui.push(l.qui); else groupes.push({ t: l.t, txt: l.txt, qui: [l.qui] }); }
+  const couleur = txt => /achet|décharg/.test(txt) ? GC.brute : /cardée/.test(txt) ? '#ddd' : /filée/.test(txt) ? GC.fil : /tissée/.test(txt) ? GC.ecru : /foulée|halle|charrette/.test(txt) ? GC.foule : '#999';
+  h += `<ol class="story">`;
+  for (const g of groupes) {
+    const qui = g.qui.length > 1 ? 'Pierres n° ' + g.qui.map(q => q.replace(/^\D+/, '')).join(', ') : g.qui[0];
+    const txt = g.qui.length > 1 ? g.txt.replace(/^prise /, 'prises ').replace(/(\S+ée)(?=[\s,]|$)/g, '$1s') : g.txt;
+    h += `<li style="--c:${couleur(g.txt)}"><span class="w">${g.t < 0 ? 'au début' : esc(Hm.quand(g.t))}</span><b>${esc(qui)}</b> : ${esc(txt)}</li>`;
+  }
+  h += `</ol>`;
+  return h;
+}
+
+let dernier = 0, clicPanneau = false;
+side.addEventListener('pointerdown', () => { clicPanneau = true; });
+window.addEventListener('pointerup', () => { setTimeout(() => { clicPanneau = false; }, 50); });
+function panneau(force) {
+  const now = performance.now(); if (!force && (now - dernier < 400 || clicPanneau)) return; dernier = now;
+  const E = EPOQUES[W.epoque];
+  document.getElementById('ep').innerHTML = `<h2>${esc(E.annee)} : ${esc(E.titre)}</h2><div class="eps">${EPOQUES.map((e, i) => `<button data-ep="${i}" class="${i === W.epoque ? 'on' : i < W.epoque ? 'past' : ''}" title="Recommencer à cette époque">${esc(e.annee.replace('vers ', ''))}<br>${esc(e.titre.replace(/^(Tout se fait à la maison)$/, 'À la maison').replace(/^Le |^La /, ''))}</button>`).join('')}</div><p style="margin:0">${esc(E.texte)}</p>${W.epoque < EPOQUES.length - 1 ? `<p class="muted" style="margin:6px 0 0">Prochaine étape : ${esc(EPOQUES[W.epoque + 1].titre.toLowerCase())}, semaine ${EPOQUES[W.epoque + 1].debut / Hm.MS + 1}.</p>` : ''}`;
+  let s = '';
+  if (sel && sel.type === 'b') s = carteBati(W.b[sel.id]);
+  else if (sel && sel.type === 'p') s = cartePers(W.gens[sel.id]);
+  else if (sel && sel.type === 'u') s = carteUnite(sel.u);
+  else if (sel && sel.type === 'c') s = sel.c.fini ? '<p class="muted">Arrivé.</p>' : `<h2>${sel.c.kind === 'convoi' ? 'Le convoi de laine' : "La charrette d'Ackroyd"}</h2><p class="sub">${sel.c.load.length} ${sel.c.kind === 'convoi' ? 'pierres de laine brute, de Halifax au magasin' : 'pièces foulées pour la halle de Halifax'}</p>${sel.c.load.slice(0, 30).map(puce).join('')}`;
+  else s = `<h2>Sélection</h2><p class="hint">Touchez une maison, une fabrique, une personne en chemin, ou (en zoomant) une pierre de laine ou une pièce dans un bâtiment.</p>`;
+  document.getElementById('sel').innerHTML = s;
+
+  const st = Hm.stats(W);
+  const fs = W.foyers.filter(f => !f.bourgeois);
+  const max = Math.max(1, ...fs.map(f => Math.max(f.gainPrec, besoinFoyer(f)))) * 1.05;
+  const bw = 300 / fs.length;
+  let svg = `<svg class="chart" viewBox="0 0 320 128" role="img" aria-label="Ce que chaque foyer a gagné la semaine dernière">`;
+  fs.forEach((f, i) => { const v = W.semaines.length ? f.gainPrec : f.gainSem, hgt = v / max * 100, bs = besoinFoyer(f) / max * 100, x = 18 + i * bw; svg += `<g data-b="${f.bld}" style="cursor:pointer"><rect x="${x}" y="0" width="${bw}" height="112" fill="transparent"/><rect x="${x + 1}" y="${108 - hgt}" width="${bw - 2}" height="${hgt}" fill="${v < besoinFoyer(f) ? '#c0573f' : '#4f7d5c'}" rx="1"><title>${f.nom} : ${Hm.argent(v)} (pain et loyer : ${Hm.argent(besoinFoyer(f))})</title></rect><line x1="${x}" x2="${x + bw}" y1="${108 - bs}" y2="${108 - bs}" stroke="#1f2421" stroke-width="1.4"/><text x="${x + bw / 2}" y="122" font-size="8" text-anchor="middle" fill="#5d655f">${f.bld === 'meunier' ? 'M' : f.bld}</text></g>`; });
+  svg += `<line x1="18" x2="318" y1="108" y2="108" stroke="#999"/></svg>`;
+  const sem = W.semaines.slice(-12), mp = Math.max(10, ...sem.map(x => x.pieces));
+  const epC = ['#9a948a', '#cf7a1c', '#b13f78', '#6a45b8'];
+  let sv2 = `<svg class="chart" viewBox="0 -12 320 82" role="img" aria-label="Pièces vendues à Halifax chaque semaine">`;
+  sem.forEach((x, i) => { const hh = x.pieces / mp * 48; sv2 += `<rect x="${10 + i * 25}" y="${54 - hh}" width="19" height="${hh}" fill="${epC[x.epoque]}" rx="1"><title>Semaine ${x.n} : ${x.pieces} pièces</title></rect><text x="${19.5 + i * 25}" y="${50 - hh}" font-size="9" text-anchor="middle" fill="#1f2421">${x.pieces}</text><text x="${19.5 + i * 25}" y="66" font-size="8" text-anchor="middle" fill="#5d655f">s${x.n}</text>`; });
+  if (!sem.length) sv2 += `<text x="10" y="35" font-size="11" fill="#5d655f">Rien de vendu encore : la charrette part samedi à 14 h.</text>`;
+  sv2 += `</svg>`;
+  document.getElementById('ham').innerHTML = `<h2>Le hameau</h2><div class="card"><div class="kv">
+   <div>Habitants</div><div>${st.habitants}</div>
+   <div>Travaillent chez eux</div><div>${st.maison}</div>
+   <div>Travaillent dans une fabrique</div><div>${st.fabrique}</div>
+   <div>Porteurs du marchand</div><div>${st.porteurs}</div>
+   <div>Sans ouvrage (6 à 64 ans)</div><div>${st.sans}</div>
+   <div>Marche moyenne vers la fabrique</div><div>${st.fabrique ? Math.round(st.marcheMoy) + ' min' : '—'}</div></div></div>
+   <h3>Ce que chaque foyer a gagné ${W.semaines.length ? 'la semaine dernière' : 'depuis lundi'}</h3><p class="sub">Le trait : le pain et le loyer d'une semaine. Toucher une barre pour voir la maison.</p>${svg}
+   <h3>Pièces vendues à Halifax, par semaine</h3>${sv2}`;
+  const pv = W.expediees.slice(-8).reverse();
+  document.getElementById('pieces').innerHTML = `<h2>Dernières pièces vendues</h2>${pv.length ? `<p class="sub">Chacune raconte son chemin, de la laine à la halle.</p>${pv.map(puce).join('')}` : '<p class="muted">Aucune encore.</p>'}`;
+  document.getElementById('jr').innerHTML = `<h2>Journal</h2><div class="log">${W.journal.slice(-14).reverse().map(j => `<div class="${j.type}"><span>${esc(Hm.quand(j.t))}</span>${esc(j.txt)}</div>`).join('')}</div>`;
+}
+document.getElementById('leg').innerHTML = `<h2>Légende</h2><div class="legend">
+ <span><span class="dot" style="background:${ETAT.travaille}"></span> au travail</span>
+ <span><span class="dot" style="background:${ETAT.attend}"></span> attend la matière</span>
+ <span><span class="dot" style="background:${ETAT.sans}"></span> sans ouvrage</span>
+ <span><span class="dot" style="background:#f4efe2"></span> à la maison, en chemin</span>
+ <span><span class="dot" style="background:${COUL.foulon}"></span> va au moulin à foulon</span>
+ <span><span class="dot" style="background:${COUL.carde}"></span> va au moulin à carder</span>
+ <span><span class="dot" style="background:${COUL.filature}"></span> va à la filature</span>
+ <span><span class="dot" style="background:${COUL.tissage}"></span> va au tissage</span>
+ <span><span class="dot" style="background:#2a2a2a"></span> porteur du marchand</span>
+ <span></span>
+ ${Object.keys(BIENS).map(g => `<span><span class="sw" style="background:${GC[g]}"></span> ${BIENS[g].nom}</span>`).join('')}
+</div><p class="muted">Zoomez sur une maison ou une fabrique pour voir l'intérieur : les postes, qui y travaille, la matière qui attend. Au loin, les petits carrés au-dessus des toits montrent l'état de chaque poste. Espace : pause ; touches 1 à 5 : vitesse.</p>`;
+
+// ---------- la boucle ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (fly) { const u = Math.min(1, (now - fly.t0) / fly.d), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; const ls = Math.log(fly.from.s) + (Math.log(fly.to.s) - Math.log(fly.from.s)) * e; cam.s = Math.exp(ls); cam.x = fly.from.x + (fly.to.x - fly.from.x) * e; cam.y = fly.from.y + (fly.to.y - fly.from.y) * e; if (u >= 1) fly = null; }
+  if (vitesse) { acc += dt * vitesse * 60; const n = Math.floor(acc); acc -= n; Hm.avancer(W, n); }
+  const j = Hm.JOURS[Hm.jourDe(W.t)];
+  document.getElementById('c1').textContent = j[0].toUpperCase() + j.slice(1) + ' ' + Hm.hm(W.t);
+  document.getElementById('c2').textContent = `Semaine ${Hm.semDe(W.t)} · ${EPOQUES[W.epoque].annee}`;
+  dessiner(now);
+  panneau(false);
+  requestAnimationFrame(frame);
+}
+panneau(true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
