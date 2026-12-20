@@ -65,7 +65,9 @@ label.ck{display:block;margin:4px 0;cursor:pointer}
 #lf .rl{display:flex;justify-content:space-between;color:var(--mut);margin-top:-4px}
 #lf .it{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center}
 #lf svg{width:34px;height:16px}
-#yr{font-size:34px}
+#yr{font-size:26px}
+#bar .spd{display:flex;gap:3px}#bar .spd button{width:auto;min-width:38px;padding:0 8px;background:#e9e7dc;color:var(--ink);font:600 13px system-ui}#bar .spd button.on{background:var(--acc);color:#fff}
+#bar button:focus-visible{outline:2px solid #1f5f86;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#rh i{transition:none}}
 .why{font-size:13px;margin:8px 0 0;padding:6px 8px;background:#efeee6;border-radius:6px}
 aside h3{font:600 14px/1.2 Georgia,serif;margin:12px 0 4px}
@@ -79,7 +81,7 @@ aside h3{font:600 14px/1.2 Georgia,serif;margin:12px 0 4px}
 <body>
 <header>
 <h1>Kettleford : une pop pour cent habitants</h1>
-<p>Maquette des jetons. Chaque rond est une pop : 100 personnes, dont 40 actifs, logées dans un lotissement de la vue parcellaire. Chaque matin, les pops qui ont un emploi marchent jusqu’à leur filature et occupent une de ses places ; le soir, elles rentrent. Ce qu’on voit est exactement ce qui est simulé.</p>
+<p>Maquette des jetons. Chaque rond est une pop : 100 personnes, dont 40 actifs, logées dans un lotissement de la vue parcellaire. À 6 h, les pops qui ont un emploi sont à leur filature et occupent une de ses places ; à 19 h, elles rentrent. Ce qu’on voit est exactement ce qui est simulé.</p>
 </header>
 <main>
 <div id="wrap">
@@ -87,7 +89,7 @@ aside h3{font:600 14px/1.2 Georgia,serif;margin:12px 0 4px}
  <div id="yr">1750</div>
  <div class="seg" id="zoom"><button data-z="ville" class="on">Ville entière</button><button data-z="quartier">Quartier</button><button data-z="maisons">Maisons</button></div>
  <div class="seg" id="modes"><button data-m="paysage" class="on">Paysage</button><button data-m="owners">Propriétaires</button><button data-m="age">Âge du lotissement</button></div>
- <div id="bar"><button id="play" aria-label="Lecture">▶</button><input id="year" type="range" min="1750" max="1850" value="1750" step="1"><span class="lab" id="ylab">1750</span></div>
+ <div id="bar"><button id="play" aria-label="Lecture">▶</button><div class="spd" id="spd" role="group" aria-label="Vitesse"><button data-s="0" class="on">×1</button><button data-s="1">×2</button><button data-s="2">×3</button><button data-s="3">×4</button><button data-s="4">×5</button></div><input id="year" type="range" min="1750" max="1850" value="1750" step="1"><span class="lab" id="ylab">1750</span></div>
  <div id="tip"></div>
 </div>
 <aside>
@@ -99,6 +101,9 @@ aside h3{font:600 14px/1.2 Georgia,serif;margin:12px 0 4px}
   <div id="rm"><i></i><div><b>Affectation, chaque mois.</b> Chaque pop a une chance de réévaluer sa place : une sur trois au chômage, une sur vingt au travail, plus si le trajet est long. Elle prend la meilleure place libre, salaire moins coût du trajet, et la raison entre dans sa mémoire.</div></div>
   <div id="rs"><i></i><div><b>Structure, chaque année.</b> On lotit des champs : de nouvelles pops arrivent. Une filature s’ouvre ou s’agrandit : de nouvelles places. Un patron qui a des places vides monte son salaire.</div></div>
  </div>
+ <h2>La journée</h2>
+ <p class="note" style="color:var(--ink)">Les pops partent à 5 h 30 et sont à l’usine à 6 h. Elles en sortent à 19 h et sont rentrées à 19 h 30. Pas de travail le dimanche. Tout le monde marche le même temps, quelle que soit la distance : seule l’heure compte. Ces horaires deviendront des règles du jeu, que les lois et les grèves feront bouger.</p>
+ <p class="note">Vitesses : ×1, un jour en 48 secondes ; ×2, 12 s ; ×3, 4 s ; ×4, 1 s ; ×5, un quart de seconde. À ×4 et ×5, la carte montre une journée type, en plein travail.</p>
  <h2>Kettleford ce mois-ci</h2>
  <div id="fst"></div>
  <h2>Lecture des flux</h2>
@@ -537,7 +542,7 @@ function dyn(time){gd.setTransform(1,0,0,1,0,0);gd.clearRect(0,0,dy.width,dy.hei
  const puff=(x,y,i,n,str)=>{for(let j=0;j<n;j++){const ph=(((time*.00022+j/n+x*.013+i*.37)%1)+1)%1,r=2.5+ph*13;gd.fillStyle=`rgba(${str?'70,66,62':'235,235,232'},${(.42*(1-ph)).toFixed(3)})`;gd.beginPath();gd.arc(x+ph*55+Math.sin(ph*6+i)*4,y-ph*18+Math.cos(ph*5+i)*3,r,0,6.283);gd.fill()}};
  MILLS.forEach((m,i)=>{if(alive(m.ch,t))puff(m.ch.w[0],m.ch.w[1],i,7,true)});
  if(t>=1838){const u=(time*.00003)%2,d=(u<1?u:2-u)*(RLEN-60)+10;for(let c=0;c<6;c++){const[x,y,a]=along(RLW,Math.max(0,d-c*13*(u<1?-1:1)+ (u<1?65:0)));gd.save();gd.translate(x,y);gd.rotate(a);gd.fillStyle=c===0?'#2a2a2a':'#6d3b2c';gd.fillRect(-5.5,-1.6,11,3.2);gd.restore();if(c===0)puff(x,y,99,4,false)}}gd.setTransform(dpr,0,0,dpr,0,0);drawMarks(gd)}
-function loop(time){if(dirty)draw();dyn(time);requestAnimationFrame(loop)}
+function loop(time){clock(time);if(dirty)draw();dyn(time);requestAnimationFrame(loop)}
 /* ---------- 9. interface ---------- */
 function setYear(y){YEAR=Math.max(1750,Math.min(1850,y|0));$('year').value=YEAR;$('yr').textContent=YEAR;$('ylab').textContent=YEAR;dirty=true;fluxYear(YEAR);panel()}
 function panel(){const t=YEAR;let h=0,mills=0;OBB.forEach(o=>{if(alive(o,t))h+=o.cnt});MILLS.forEach(m=>{if(m.y0<=t)mills++});const fp=PA.filter(p=>p.y0<=t&&p.y1>t&&p.devY>t&&!p.noDev).length,ow=new Set(PA.filter(p=>p.y0<=t&&p.y1>t).map(p=>ownerAt(p,t))).size,dv=PA.filter(p=>p.devY>1700&&p.devY<=t).length;
@@ -547,7 +552,7 @@ function legend(){const L=$('leg');if(MODE==='paysage'){$('legt').textContent='L
  else if(MODE==='owners'){$('legt').textContent='Propriétaires';L.innerHTML=[[O[LORD].color,'Lord Ashby'],[O[CHURCH].color,'Paroisse'],[O[COMM].color,'Communaux (avant 1797)'],[O[BOURG].color,'Marchands du bourg'],['hsl(140,30%,58%)','Petits propriétaires (une couleur chacun)'],['#de8a35','Entrepreneurs'],['#9b3a32','Filateurs'],['#444','Chemin de fer']].map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}
  else{$('legt').textContent='Année du premier lotissement';L.innerHTML='<div class="ramp"></div><div class="rl"><span>avant 1750</span><span>1790</span><span>1820</span><span>1850</span></div><span><i style="background:#ebebe1"></i>Encore cultivé</span>'}}
 $('year').addEventListener('input',e=>setYear(+e.target.value));
-let playing=null;const stopPlay=()=>{clearInterval(playing);playing=null;$('play').textContent='▶'};$('play').onclick=()=>{if(playing)return stopPlay();if(YEAR>=1850)setYear(1786);$('play').textContent='❚❚';playing=setInterval(tick,260)};
+let playing=null;const stopPlay=()=>{RUN=false;$('play').textContent='▶'};$('play').onclick=()=>{if(RUN)return stopPlay();if(YEAR>=1850&&MONTH>=11)setYear(1786);RUN=true;$('play').textContent='❚❚'};
 $('anim').onchange=()=>{};$('lab').onchange=()=>dirty=true;
 const Z={ville:()=>[0,-30,fitSc()],quartier:()=>[40,-40,1.35],maisons:()=>[-10,-40,4]};
 document.querySelectorAll('#zoom button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#zoom button').forEach(x=>x.classList.toggle('on',x===b));[vx,vy,sc]=Z[b.dataset.z]();dirty=true});
@@ -582,9 +587,11 @@ function nearV(x,y){let b=0,bd=1e18;for(let i=0;i<VX.length;i++){if(!OPENV[i])co
 const hs=s=>{let h=7;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
 function netYear(t){for(const e of ED){const k=e.road==='main'?'main':e.road==='lane'?'lane':(CD[e.c1]<=t&&CD[e.c2]<=t)?'rue':'sentier';e.k=k;e.cap=CAPK[k];e.blk=e.cross&&e!==BRIDGE&&e!==FORD;e.t0=e.len/WALK*(k==='sentier'?1.35:1)*(1+5*e.slope)*(e===FORD?2.5:1)}
  OPENV=VX.map((_,i)=>ADJ[i].some(e=>!e.blk&&e.k!=='sentier'))}
+/* places d’une filature : la surface de plancher du bâtiment dessiné, 8 m² par ouvrier, 40 ouvriers par pop */
+const M2=8;function millSize(m){if(m.slots)return;const b=OBB.find(o=>o.name===m.name&&o.info&&o.info.startsWith('Filature'));m.area=b?aabs(b.poly):900;m.et=b&&b.info.includes('5 étages')?5:4;m.slots=Math.max(4,Math.round(m.area*m.et/M2/ACT))}
 /* lieux de travail : un nombre de places de pop */
 function placesYear(t,nArt){const L=[];
- MILLS.forEach((m,i)=>{if(m.y0<=t)L.push({id:'m'+i,name:m.name,x:m.x,y:m.y,g:0,slots:Math.min(22,8+Math.floor((t-m.y0)/3)),base:9,mill:true})});
+ MILLS.forEach((m,i)=>{if(m.y0>t)return;millSize(m);L.push({id:'m'+i,name:m.name,x:m.x,y:m.y,g:0,slots:m.slots,base:9,mill:true,m})});
  L.push({id:'bourg',name:'Le bourg : boutiques, ateliers, marché',x:C[MKT].cx,y:C[MKT].cy,g:1,slots:Math.round(nArt*.85),base:7});
  if(t>=1839){const[x,y]=cen(C[STC].P);L.push({id:'gare',name:'Gare et dépôts',x,y,g:1,slots:6,base:8})}
  for(const w of L){if(!WST.has(w.id))WST.set(w.id,{wage:w.base,strike:false,touched:false});w.s=WST.get(w.id);w.v=nearV(w.x,w.y)}return L}
@@ -621,7 +628,7 @@ function medium(force){const WM=new Map(FW.map(w=>[w.id,w])),O_=new Map(FW.map(w
   let best=null,bu=cur?u(cur):U0[p.cls];
   for(const w of FW){if(w.g!==p.cls||w===cur||w.s.strike||!isFinite(w.sp.D[e.v])||O_.get(w.id)>=w.slots)continue;const x=u(w);if(x>bu){bu=x;best=w}}
   if(!best)continue;const T1=best.sp.D[e.v];
-  const why=!cur?`trouve une place à ${best.name} (${Math.round(T1)} min de marche)`:best.s.wage>cur.s.wage+.2?`part à ${best.name} : mieux payé (${fs(best.s.wage)} au lieu de ${fs(cur.s.wage)})`:T1<T0-2?`part à ${best.name} : plus près (${Math.round(T1)} min au lieu de ${Math.round(T0)})`:`part à ${best.name}`;
+  const why=!cur?`trouve une place à ${best.name} (${dist(T1)})`:best.s.wage>cur.s.wage+.2?`part à ${best.name} : mieux payé (${fs(best.s.wage)} au lieu de ${fs(cur.s.wage)})`:T1<T0-2?`part à ${best.name} : plus près de chez elle`:`part à ${best.name}`;
   if(cur)O_.set(cur.id,O_.get(cur.id)-1);O_.set(best.id,O_.get(best.id)+1);p.w=best.id;p.why=why;if(!force)remember(p,why)}}
 const evf=(t,txt,w)=>{if(!EV.some(e=>e.yr===t&&e.t===txt))EV.push({yr:t,t:txt,x:w.x,y:w.y})};
 function slowAdj(t){const idle=PL.filter(p=>p.cls===0&&!p.w).length;
@@ -630,32 +637,32 @@ function slowAdj(t){const idle=PL.filter(p=>p.cls===0&&!p.w).length;
 function fluxYear(t){const jump=FY===null||t!==FY+1;netYear(t);ensYear(t);popsYear(t,jump);FW=placesYear(t,PL.filter(p=>p.cls===1).length);
  for(const p of PL)if(p.w&&!FW.some(w=>w.id===p.w))p.w=null;
  for(const w of FW){const mine=PL.filter(p=>p.w===w.id);for(let i=w.slots;i<mine.length;i++){mine[i].w=null;remember(mine[i],`perd sa place à ${w.name}`)}}
- if(jump){for(const e of ED){e.v=0;e.r=0}MONTH=0;for(let i=0;i<6;i++){fast();medium(true)}for(let i=0;i<4;i++)fast()}else{slowAdj(t);fast()}
+ if(jump){for(const e of ED){e.v=0;e.r=0}MONTH=0;DAYM=1;HOUR=5;LBL='';for(let i=0;i<6;i++){fast();medium(true)}for(let i=0;i<4;i++)fast()}else{slowAdj(t);fast()}
  FY=t;if(SEL&&SEL.t==='w'&&!FW.some(w=>w.id===SEL.id))SEL=null;if(SEL&&SEL.t==='e'&&!ENS.has(SEL.id))SEL=null}
 function flash(id){const el=$(id);el.classList.add('on');setTimeout(()=>el.classList.remove('on'),180)}
 function tick(){MONTH++;if(MONTH>=12){if(YEAR>=1850){stopPlay();MONTH=11;return}MONTH=0;setYear(YEAR+1);flash('rs')}medium(false);fast();flash('rf');flash('rm');showFlux()}
 /* panneau */
 const popName=p=>`Pop de ${CL[p.cls].n}`;
-function popLine(p,home){const w=FW.find(x=>x.id===p.w),e=ENS.get(p.e);return`<div data-pop="${p.id}"><i style="background:${p.w||p.cls===2?CL[p.cls].c:'#b9b6aa'}"></i><span>${popName(p)}</span><em>${home?e.p.name+', '+Math.round(p.T)+' min':p.cls===2?'rentiers':w?(w.s.strike?'en grève':w.id==='bourg'?'bourg':w.id==='gare'?'gare':w.name.split(' (')[0]):'sans emploi'}</em></div>`}
-function showFlux(){$('yr').textContent=MOIS[MONTH]+' '+YEAR;const n=[0,0,0];let work=0,idle=0,strk=0;const WM=new Map(FW.map(w=>[w.id,w]));
+function popLine(p,home){const w=FW.find(x=>x.id===p.w),e=ENS.get(p.e);return`<div data-pop="${p.id}"><i style="background:${p.w||p.cls===2?CL[p.cls].c:'#b9b6aa'}"></i><span>${popName(p)}</span><em>${home?e.p.name+', '+dist(p.T):p.cls===2?'rentiers':w?(w.s.strike?'en grève':w.id==='bourg'?'bourg':w.id==='gare'?'gare':w.name.split(' (')[0]):'sans emploi'}</em></div>`}
+function showFlux(){const n=[0,0,0];let work=0,idle=0,strk=0;const WM=new Map(FW.map(w=>[w.id,w]));
  for(const p of PL){n[p.cls]++;if(p.cls===2)continue;const w=p.w&&WM.get(p.w);if(!w)idle++;else if(w.s.strike)strk++;else work++}
  const fil=FW.filter(w=>w.mill&&!w.s.strike).reduce((s,w)=>s+occ(w),0);let top=null;for(const e of ED)if(!top||e.r>top.r)top=e;
- $('fst').innerHTML=[['Pops (100 personnes chacune)',nf(PL.length)],...CL.map((c,i)=>[' · '+c.N.toLowerCase(),nf(n[i])]),['Au travail',nf(work)],['Sans emploi',nf(idle)],...(strk?[['En grève',nf(strk)]]:[]),['Trajet moyen à pied',Math.round(FST.trip)+' min'],['Fil produit',nf(fil)+' balles par jour'],['Tronçon le plus chargé',top?Math.round(top.r*100)+' % de sa capacité':'']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+ $('fst').innerHTML=[['Pops (100 personnes chacune)',nf(PL.length)],...CL.map((c,i)=>[' · '+c.N.toLowerCase(),nf(n[i])]),['Au travail',nf(work)],['Sans emploi',nf(idle)],...(strk?[['En grève',nf(strk)]]:[]),['Journée de travail',`${DEBUT} h – ${FIN} h, 6 jours sur 7`],['Fil produit',nf(fil)+' balles par jour'],['Tronçon le plus chargé',top?Math.round(top.r*100)+' % de sa capacité':'']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
  showSel()}
 function showSel(){const S=$('sel');if(document.activeElement&&S.contains(document.activeElement)&&SEL&&SEL.t==='w'&&S.dataset.id===SEL.id){refreshW();return}S.dataset.id=SEL?SEL.id:'';
  if(!SEL){S.innerHTML='<p class="note">Cliquez sur un jeton (une pop), une filature, un lotissement ou un chemin.</p>';return}
  const WM=new Map(FW.map(w=>[w.id,w]));
  if(SEL.t==='p'){const p=POPS.get(SEL.id);if(!p){SEL=null;return showSel()}const e=ENS.get(p.e),w=p.w&&WM.get(p.w);
-  S.innerHTML=`<b class="sn">${popName(p)}</b><div class="kv"><span>Personnes</span><span>100, dont ${p.cls===2?'aucun ouvrier':ACT+' actifs'}</span><span>Logement</span><span><a href="#" data-ens="${e.id}">${e.name}</a></span>${p.cls===2?'<span>Revenus</span><span>rentes, loyers, commerce</span>':`<span>Travail</span><span>${w?`<a href="#" data-w="${w.id}">${w.name}</a>${w.s.strike?', en grève':''}`:'sans emploi'}</span>${w?`<span>Salaire</span><span>${fs(w.s.wage)} par actif et par semaine</span><span>Trajet</span><span>${Math.round(p.T)} min à pied</span>${w.mill?'<span>Production</span><span>1 balle de fil par jour</span>':''}`:''}`}</div>
+  S.innerHTML=`<b class="sn">${popName(p)}</b><div class="kv"><span>Personnes</span><span>100, dont ${p.cls===2?'aucun ouvrier':ACT+' actifs'}</span><span>Logement</span><span><a href="#" data-ens="${e.id}">${e.name}</a></span>${p.cls===2?'<span>Revenus</span><span>rentes, loyers, commerce</span>':`<span>Travail</span><span>${w?`<a href="#" data-w="${w.id}">${w.name}</a>${w.s.strike?', en grève':''}`:'sans emploi'}</span>${w?`<span>Salaire</span><span>${fs(w.s.wage)} par actif et par semaine</span><span>Distance</span><span>${dist(p.T)}</span><span>Horaires</span><span>${DEBUT} h – ${FIN} h, sauf le dimanche</span>${w.mill?'<span>Production</span><span>1 balle de fil par jour</span>':''}`:''}`}</div>
   ${p.why?`<p class="why">Dernier choix : ${p.why}.</p>`:''}<h3>Mémoire</h3><div class="mem">${p.mem.length?p.mem.slice().reverse().map(m=>`<div><b>${MOIS[m.m].slice(0,4)}. ${m.y}</b><span>${m.t}</span></div>`).join(''):'<p class="note">Rien encore.</p>'}</div>`}
  else if(SEL.t==='w'){const w=WM.get(SEL.id);if(!w){SEL=null;return showSel()}const ps=PL.filter(p=>p.w===w.id),T=ps.length?ps.reduce((s,p)=>s+p.T,0)/ps.length:0;
-  S.innerHTML=`<b class="sn">${w.name}</b><div class="kv"><span>Places</span><span id="wocc">${ps.length} pops sur ${w.slots}</span><span>Ouvriers</span><span>${nf(ps.length*ACT)} actifs</span><span>Salaire</span><span id="wwage">${fs(w.s.wage)} par semaine</span><span>Trajet moyen</span><span>${Math.round(T)} min</span>${w.mill?`<span>Production</span><span>${w.s.strike?'arrêtée':ps.length+' balles de fil par jour'}</span><span>Charrettes</span><span>${w.s.strike?'aucune':nf(ps.length*(PROD.coton+PROD.charbon+PROD.fil))+' par jour'}</span>`:''}</div>
+  S.innerHTML=`<b class="sn">${w.name}</b><div class="kv"><span>Places</span><span id="wocc">${ps.length} pops sur ${w.slots}</span><span>Ouvriers</span><span>${nf(ps.length*ACT)} actifs</span><span>Salaire</span><span id="wwage">${fs(w.s.wage)} par semaine</span>${w.mill?`<span>Bâtiment</span><span>${nf(w.m.area)} m², ${w.m.et} étages</span><span>Postes</span><span>${nf(w.m.area*w.m.et/M2)} ouvriers, soit ${w.slots} places</span>`:''}${w.mill?`<span>Production</span><span>${w.s.strike?'arrêtée':ps.length+' balles de fil par jour'}</span><span>Charrettes</span><span>${w.s.strike?'aucune':nf(ps.length*(PROD.coton+PROD.charbon+PROD.fil))+' par jour'}</span>`:''}</div>
   <div class="btns"><button data-a="moins">Salaire − 0,5 s.</button><button data-a="plus">Salaire + 0,5 s.</button><button data-a="greve" class="${w.s.strike?'on':''}">${w.s.strike?'Lever la grève':'Grève'}</button></div>
   <h3>Ses pops et d’où elles viennent</h3><div class="dest">${ps.map(p=>popLine(p,true)).join('')||'<p class="note">Aucune.</p>'}</div>`}
  else if(SEL.t==='e'){const e=ENS.get(SEL.id);if(!e){SEL=null;return showSel()}const ps=PL.filter(p=>p.e===e.id),o=O[ownerAt(e.p,YEAR)];
   S.innerHTML=`<b class="sn">${e.name}</b><div class="kv"><span>Bâti en</span><span>${e.y<=1700?'avant 1750':e.y}</span><span>Propriétaire</span><span>${o.name}</span><span>Logements</span><span>${nf(e.h)}</span><span>Habitants</span><span>${nf(ps.length*100)}, soit ${ps.length} pop${ps.length>1?'s':''}</span></div><h3>Ses pops</h3><div class="dest">${ps.map(popLine).join('')}</div>`}
  else if(SEL.t==='t'){const e=ED[SEL.id],ps=PL.filter(p=>p.edges&&p.edges.includes(e));
-  S.innerHTML=`<b class="sn">${{main:'Grand-route',lane:'Chemin',rue:'Rue',sentier:'Sentier à travers champs'}[e.k]}</b><div class="kv"><span>Longueur</span><span>${Math.round(e.len)} m</span><span>Passage</span><span>${nf(e.pf+e.pb)} actifs par jour</span><span>Charrettes</span><span>${nf(e.gf+e.gb)} par jour</span><span>Charge</span><span>${Math.round(e.r*100)} % de sa capacité</span><span>Traversée</span><span>${(e.tm||e.t0).toFixed(1).replace('.',',')} min (${e.t0.toFixed(1).replace('.',',')} à vide)</span></div><h3>Pops qui y passent</h3><div class="dest">${ps.slice(0,30).map(popLine).join('')||'<p class="note">Aucune.</p>'}${ps.length>30?`<p class="note">et ${ps.length-30} autres.</p>`:''}</div>`}}
+  S.innerHTML=`<b class="sn">${{main:'Grand-route',lane:'Chemin',rue:'Rue',sentier:'Sentier à travers champs'}[e.k]}</b><div class="kv"><span>Longueur</span><span>${Math.round(e.len)} m</span><span>Passage</span><span>${nf(e.pf+e.pb)} actifs par jour</span><span>Charrettes</span><span>${nf(e.gf+e.gb)} par jour</span><span>Charge</span><span>${Math.round(e.r*100)} % de sa capacité</span></div><h3>Pops qui y passent</h3><div class="dest">${ps.slice(0,30).map(popLine).join('')||'<p class="note">Aucune.</p>'}${ps.length>30?`<p class="note">et ${ps.length-30} autres.</p>`:''}</div>`}}
 function refreshW(){const w=FW.find(x=>x.id===SEL.id);if(!w)return;$('wwage').textContent=fs(w.s.wage)+' par semaine';$('wocc').textContent=occ(w)+' pops sur '+w.slots}
 $('sel').addEventListener('click',e=>{const a=e.target.closest('[data-pop],[data-ens],[data-w]');if(a){e.preventDefault();SEL=a.dataset.pop?{t:'p',id:a.dataset.pop}:a.dataset.ens?{t:'e',id:+a.dataset.ens}:{t:'w',id:a.dataset.w};showSel();return}
  const b=e.target.closest('button[data-a]');if(!b||!SEL||SEL.t!=='w')return;const w=FW.find(x=>x.id===SEL.id);if(!w)return;const k=b.dataset.a;
@@ -668,8 +675,19 @@ const CONG=[[0,[255,205,80]],[.45,[247,150,50]],[.75,[222,80,36]],[1,[140,16,40]
 function epos(e,f){const P=e.wp,n=P.length-1,u=Math.min(n-1e-6,Math.max(0,f*n)),i=u|0,k=u-i,a=P[i],b=P[i+1],dx=b[0]-a[0],dy_=b[1]-a[1],l=Math.hypot(dx,dy_)||1;return[a[0]+dx*k,a[1]+dy_*k,-dy_/l,dx/l]}
 function along_(p,f){const L=p.cum[p.cum.length-1]*f;let i=1;while(i<p.cum.length-1&&p.cum[i]<L)i++;const a=p.pts[i-1],b=p.pts[i],s=p.cum[i]-p.cum[i-1]||1,k=Math.max(0,Math.min(1,(L-p.cum[i-1])/s));return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
 const toS=(x,y)=>[cw/2+(x-vx)*sc,ch/2+(y-vy)*sc];
-let DAY=0;
-function drawFlux(c,time,V){const px=1/sc;DAY=(time/10000)%1;
+/* l’horloge : vitesses ×1 à ×5, en secondes réelles par jour de jeu */
+const DEBUT=6,FIN=19,MARCHE=.5; // journée de travail (heures) et durée de la marche affichée, la même pour tous
+const SPDS=[48,12,4,1,.25],JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+let SPI=0,RUN=false,DAYM=1,HOUR=5,LASTT=null,LBL='';
+const mlen=(y,m)=>new Date(Date.UTC(y,m+1,0)).getUTCDate(),wday=()=>new Date(Date.UTC(YEAR,MONTH,DAYM)).getUTCDay();
+const fast4=()=>SPI>=3; // à ×4 et ×5 les jours défilent trop vite pour les montrer : on montre une journée type
+function clock(time){if(LASTT===null)LASTT=time;const dt=Math.min(.25,(time-LASTT)/1000);LASTT=time;
+ if(RUN){HOUR+=dt/SPDS[SPI]*24;while(HOUR>=24){HOUR-=24;DAYM++;if(DAYM>mlen(YEAR,MONTH)){DAYM=1;tick();if(!RUN)break}}}
+ const h=Math.floor(HOUR),mn=Math.floor((HOUR-h)*6)*10,l=fast4()?`${MOIS[MONTH]} ${YEAR}`:`${JOURS[wday()]} ${DAYM}${DAYM===1?'er':''} ${MOIS[MONTH]} ${YEAR}, ${h} h ${String(mn).padStart(2,'0')}`;if(l!==LBL){LBL=l;$('yr').textContent=l}}
+const workNow=()=>fast4()||(wday()!==0&&HOUR>=DEBUT&&HOUR<FIN);
+$('spd').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;SPI=+b.dataset.s;document.querySelectorAll('#spd button').forEach(x=>x.classList.toggle('on',x===b));LBL=''});
+const dist=T=>T<10?'proche':T<20?'assez loin':'loin';
+function drawFlux(c,time,V){const px=1/sc;
  const sp_=SEL&&SEL.t==='p'?POPS.get(SEL.id):null;
  c.lineCap='round';c.lineJoin='round';
  if(SEL&&SEL.t==='e'){const e=ENS.get(SEL.id);if(e){c.fillStyle='rgba(255,255,250,.35)';c.fill(e.p.path);c.strokeStyle='#1f2421';c.lineWidth=2.5*px;c.stroke(e.p.path)}}
@@ -680,18 +698,19 @@ function drawFlux(c,time,V){const px=1/sc;DAY=(time/10000)%1;
  const desire=(a,b,x,y,col)=>{const mx=(a+x)/2,my=(b+y)/2;c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(mx-(y-b)*.18,my+(x-a)*.18,x,y);c.strokeStyle='rgba(255,255,250,.8)';c.lineWidth=3.5*px;c.stroke();c.strokeStyle=col;c.lineWidth=1.6*px;c.stroke()};
  if(SEL&&(SEL.t==='w'||SEL.t==='e')){for(const p of PL){if(!p.w)continue;if(SEL.t==='w'?p.w!==SEL.id:p.e!==SEL.id)continue;const e=ENS.get(p.e),w=FW.find(x=>x.id===p.w);if(!w)continue;const[a,b]=W(e.cx,e.cy),[x,y]=W(w.x,w.y);desire(a,b,x,y,CL[p.cls].c)}}
  // charrettes
- if($('pt').checked){c.fillStyle='#16283f';const cs=3.2*px;
+ if($('pt').checked&&workNow()){c.fillStyle='#16283f';const cs=3.2*px;
   for(const e of ED){if(e.gf+e.gb<.3||!inV(e.bb,V))continue;const sp=.022*(e.t0/e.tm);
    for(let d=0;d<2;d++){const q=d?e.gb:e.gf;if(q<.3)continue;const n=Math.min(8,Math.ceil(q/1.5));for(let i=0;i<n;i++){let f=(time*sp/e.len+i/n+h2(e.key,i,9)*.5)%1;if(d)f=1-f;const[x,y,nx,ny]=epos(e,f),o=(d?1:-1)*3*px;c.save();c.translate(x+nx*o,y+ny*o);c.rotate(Math.atan2(nx,-ny));c.fillRect(-cs*.8,-cs*.45,cs*1.6,cs*.9);c.restore()}}}}}
 /* jetons, en coordonnées écran : un rond = une pop */
 const SLOT=(w,i)=>{const[a,b]=W(w.x,w.y),[X,Y]=toS(a,b),per=w.mill?6:12,r=i/per|0,cI=i%per;return[X+14+cI*9,Y-4+r*9]};
 const HOME=(e,k)=>{const[a,b]=W(e.cx,e.cy),[X,Y]=toS(a,b),per=Math.ceil(Math.sqrt(e.slots)),r=k/per|0,cI=k%per;return[X+(cI-(per-1)/2)*9,Y+(r-(Math.ceil(e.slots/per)-1)/2)*9]};
-function tokenPos(p,WM){const e=ENS.get(p.e),w=p.w&&WM.get(p.w),home=HOME(e,p.k);if(!w||w.s.strike||!p.pts||p.cls===2||!$('pt').checked)return[...home,0];
- const d0=.18+p.dep*.07,tr=Math.min(.12,.03+p.T/40*.08),d1=.66+p.dep*.07,ph=DAY;
- if(ph<d0||ph>=d1+tr)return[...home,0];
- if(ph<d0+tr){const[x,y]=along_(p,(ph-d0)/tr);return[...toS(x,y),1]}
- if(ph<d1){return[...SLOT(w,p.slot),2]}
- const[x,y]=along_(p,1-(ph-d1)/tr);return[...toS(x,y),1]}
+function tokenPos(p,WM){const e=ENS.get(p.e),w=p.w&&WM.get(p.w),home=HOME(e,p.k);
+ if(!w||w.s.strike||!p.pts||p.cls===2||!$('pt').checked||(!fast4()&&wday()===0))return[...home,0];
+ const H=fast4()?12:HOUR;
+ if(H<DEBUT-MARCHE||H>=FIN+MARCHE)return[...home,0];
+ if(H<DEBUT){const[x,y]=along_(p,(H-DEBUT+MARCHE)/MARCHE);return[...toS(x,y),1]}
+ if(H<FIN)return[...SLOT(w,p.slot),2];
+ const[x,y]=along_(p,1-(H-FIN)/MARCHE);return[...toS(x,y),1]}
 function drawMarks(c){const WM=new Map(FW.map(w=>[w.id,w]));const at=new Map();
  for(const w of FW){let i=0;for(const p of PL)if(p.w===w.id)p.slot=i++}
  for(const w of FW){const[a,b]=W(w.x,w.y),[X,Y]=toS(a,b);if(X<-60||X>cw+60||Y<-40||Y>ch+40)continue;const on=SEL&&SEL.id===w.id;
@@ -715,7 +734,7 @@ wrap.addEventListener('pointerup',e=>{if(!pd)return;const mv=Math.hypot(e.offset
  if(en&&!(be>=0&&bde<4/sc)){SEL={t:'e',id:en.id};return showSel()}
  if(be>=0){SEL={t:'t',id:be};return showSel()}
  SEL=null;showSel()});
-window.addEventListener('resize',resize);resize();[vx,vy,sc]=Z.ville();setYear(1805);requestAnimationFrame(loop);
+window.addEventListener('resize',resize);resize();[vx,vy,sc]=Z.ville();setYear(1835);RUN=true;$('play').textContent='❚❚';requestAnimationFrame(loop);
 window.__stats={cells:C.length,parcels:PA.length,objects:OB.length,trees:TR.length,H0,HC,mills:MILLS.length};
 </script>
 </body>
