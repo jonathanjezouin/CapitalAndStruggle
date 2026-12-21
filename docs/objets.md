@@ -1,192 +1,217 @@
 # Capital & Struggle : les objets du jeu
 
-*Spécification des objets simulés, de ce qu'on peut sélectionner et de ce qu'on affiche. Ce document précise le tableau des acteurs et objets de `fondations.md` (§4) et remplace les « groupes de population » par des **pops**. Il sert de base à la refonte de l'affichage et de la sélection de la maquette des flux (`prototypes/vue-flux/`).*
+*Décisions sur les objets simulés, le découpage de la carte, la propriété et les pops. Ce document précise `fondations.md` (§3 et §4) et le remplace quand ils divergent.*
 
 ---
 
 ## 1. Décisions
 
-- **Tout ce qu'on peut sélectionner est un objet**, avec une fiche commune (§2). Cliquer, c'est choisir un objet. La carte montre alors ses relations.
-- **Ce qui est calculé n'est pas un objet, c'est un calque** : charge du réseau, congestion, grille de calcul, prix, densité. On les affiche, on ne les sélectionne pas.
-- **La population est faite de pops.** Une pop représente environ **100 personnes** d'une même classe sociale et d'un même métier. Elle a un **logement** et, pour ses actifs, un **lieu de travail**.
-- **Le lien entre logement et lieu de travail produit le flux de déplacement.** Les flux ne sont pas stockés. On les recalcule chaque mois à partir des pops et du réseau.
-- **La densité vient de la capacité** : un ensemble de logements abrite un nombre de pops borné par ses logements, et un établissement emploie un nombre de pops borné par ses postes.
+- **Tout ce qu'on peut sélectionner est un objet**, avec une fiche commune (§9). **Ce qui est calculé est un calque** : charge du réseau, congestion, densité, ville, région naturelle.
+- **La tuile hexagonale est l'atome fixe du territoire.** Communes, régions, États et régions géographiques sont des ensembles de tuiles.
+- **La parcelle est l'atome de la propriété**, là où la zone est détaillée. Elle ne change jamais de limites : on la découpe ou on la fusionne, et une nouvelle parcelle garde la trace des anciennes.
+- **Le bâtiment occupe une parcelle.** La parcelle bâtie est le cœur de l'économie : lieu de vie, lieu de travail ou infrastructure.
+- **Une pop = 100 habitants, dont 50 actifs.** C'est un jeton de taille fixe, autonome économiquement : elle gagne son argent, paie son loyer, achète ce dont elle a besoin, épargne.
+- **Les capacités se comptent en pops** : un ensemble de logements a N places de pop, une filature a N places de pop. Le joueur ne voit ni postes ni mètres carrés.
+- **Les personnages possèdent et décident. Chaque personnage est adossé à une pop** : il en est le représentant, le dominant ou l'élu.
+- **Rien ne change sans un acte**, décidé par un personnage, une organisation ou un groupe de pops (§8).
 
-## 2. La fiche commune
+## 2. Les trois sortes de découpage
 
-Chaque type d'objet remplit les mêmes rubriques. C'est ce qui rend la sélection et l'affichage uniformes.
+### 2.1 Physique
 
-| Rubrique | Contenu |
+| Niveau | Rôle |
 |---|---|
-| **Identité** | Identifiant stable, type, nom, date de création, date de disparition éventuelle. |
-| **Lieu** | Où il se trouve : une parcelle, un bâtiment, un tronçon, ou un autre objet (une pop habite un ensemble de logements). |
-| **État** | Ce qui change au fil des mois : effectifs, salaires, stocks, état d'entretien, opinions… |
-| **Relations** | Les liens vers d'autres objets : propriétaire, occupants, employeur, fournisseurs, membres. |
-| **Histoire** | Journal des événements datés : vente, construction, embauche, grève, déménagement. |
-| **Affichage** | Ce que montre la fiche quand l'objet est sélectionné, et ce que la carte surligne. |
-| **Verbes** | Ce que le joueur peut faire sur l'objet, selon son rôle. |
+| **Monde** | Le support de tout. |
+| **Tuile** | Atome fixe. Porte l'état agrégé des zones non détaillées et sert d'index de voisinage. |
+| **Parcelle** | Là où la simulation a détaillé : propriété, usage, histoire. |
+| **Bâtiment** | Posé sur une parcelle. |
 
-## 3. Les objets
+Le réseau court le long des limites de parcelles, ou des bords de tuiles là où rien n'est détaillé.
 
-### 3.1 Le monde physique
+### 2.2 Politique
 
-| Objet | Ce que c'est | Lieu | État | Relations |
-|---|---|---|---|---|
-| **Parcelle** | Le polygone foncier, objet central du parcellaire (voir `fondations.md` §3.2). | Elle-même | Usage, valeur, contraintes | Propriétaire, voisines, limites, ce qui est bâti dessus |
-| **Bâtiment** | Une forme bâtie : maison, rangée, filature, entrepôt, église. | Une parcelle | Matériaux, étages, état, ornement, **capacité** (logements ou postes de travail) | Propriétaire, ensemble de logements ou établissement qu'il abrite |
-| **Ensemble de logements** | Le groupe de maisons d'un même lotissement : une rangée de dos-à-dos, une cour, un groupe de cottages. C'est **l'unité d'habitation des pops**. | Une parcelle (ou une partie) | Nombre de logements, loyer, salubrité, **occupation** | Propriétaire (bailleur), bâtiments qui le composent, pops qui y habitent |
-| **Tronçon** | Une arête du réseau : route, chemin, rue, sentier, canal, voie ferrée. | Une limite de parcelles (ou un tracé qui les coupe) | Nature, capacité, état, péage | Propriétaire (paroisse, compagnie, État), carrefours voisins |
+Trois niveaux emboîtés, chacun avec une autorité qui légifère, décide et prélève :
 
-**Pourquoi un ensemble de logements, et pas la maison ?** Une maison abrite 5 ou 6 personnes. Une pop de 100 personnes en occupe donc une vingtaine. Attacher la pop à une maison obligerait à la morceler. On l'attache à l'ensemble que le lotissement a produit, et qui a une vraie unité sociale : même bailleur, même époque, même type, même rue.
+| Niveau | Exemples de compétences |
+|---|---|
+| **État** | Lois nationales, impôt, douane, armée, monnaie. Il peut avoir des colonies ou des dépendances. |
+| **Région** (comté, province, département) | Justice, administration, circonscription électorale. |
+| **Commune** (ou paroisse) | Unité de base des décisions locales : état civil, assistance aux pauvres, communaux, actes locaux. |
 
-### 3.2 L'activité
+Un territoire est un ensemble de tuiles. Là où il y a des parcelles, chacune appartient à la tuile qui contient son centre : la frontière suit donc les limites des parcelles. Une frontière ne bouge que par un acte : traité, annexion, réforme administrative.
 
-| Objet | Ce que c'est | Lieu | État | Relations |
-|---|---|---|---|---|
-| **Établissement** | Une activité : filature, atelier, mine, boutique, banque, école, journal, église, gare. Il est distinct du bâtiment : il peut déménager, faire faillite ou changer de patron. | Un ou plusieurs bâtiments | Postes de travail, salaires, production, stocks, comptes, en grève ou non | Propriétaire (personnage ou organisation), pops employées, fournisseurs et clients (flux de marchandises) |
+### 2.3 Géographique
 
-### 3.3 Les acteurs
+Sur la même base de tuiles, mais indépendant du politique :
 
-| Objet | Ce que c'est | Lieu | État | Relations |
-|---|---|---|---|---|
-| **Pop** | Environ 100 personnes d'une même classe et d'un même métier, avec un logement et un travail communs (§4). | Un ensemble de logements | Taille, actifs, revenu, épargne, santé, opinions, conscience, mémoire | Logement, établissement, organisations dont elle est proche |
-| **Personnage** | Un individu simulé, dont le joueur. | Un logement (maison de maître, château…) | Fortune, réputation, prestige, idées, ambitions | Famille, réseau, biens, organisations, pop dont il est issu |
-| **Famille** | Un lignage : ce qui se transmet. | — | Patrimoine, rang, alliances | Personnages membres, biens, mariages |
-| **Organisation** | Une entité collective sans lieu propre : société, syndicat, parti, Église, commune, État, compagnie de chemin de fer. | Un siège éventuel | Fonds, membres, programme, influence | Établissements et parcelles possédés, personnages dirigeants, pops adhérentes |
+- **Les régions naturelles** (vallée, plateau, île, bassin houiller) se calculent à partir du relief, de l'eau et du sous-sol. Elles pèsent sur l'économie et les communications.
+- **Les régions historiques et culturelles** ont un nom, une mémoire, une identité. Leur population se lit dans les pops qui y vivent : langue, religion, culture.
 
-## 4. La pop
+**Une revendication** naît de l'écart entre une région culturelle et les territoires politiques qui la découpent, portée par des personnages et par l'opinion des pops. Irrédentismes, nationalismes et sécessions en découlent sans script.
 
-### 4.1 Définition
+### 2.4 Calculé
 
-Une pop est un groupe d'environ **100 personnes** qui partagent :
+**La ville** (tache bâtie continue), le quartier, le bassin d'emploi : ce sont des calques avec un nom, sans propriétaire ni autorité. **Une ville n'est pas une commune** : faire d'une agglomération une commune est un acte politique.
 
-- la **classe sociale** et le **métier** (fileurs, tisserands à bras, mineurs, journaliers, artisans, domestiques, employés…) ;
-- le **logement** : un même ensemble de logements ;
-- le **travail** : un même établissement pour ses actifs, ou le chômage.
+## 3. La tuile
 
-Elle peut aussi porter une religion, une origine (migrants irlandais, ruraux du comté), une langue.
+### 3.1 Ce qu'elle porte
 
-**Les 100 personnes sont des ménages entiers.** Elles comptent des enfants, des vieux et des actifs. Une pop a donc une **part d'actifs**, de l'ordre de 40 personnes, variable selon l'époque et la classe (le travail des enfants en filature, celui des femmes). Seuls les actifs se déplacent pour travailler.
+- **Le résumé du milieu physique** : altitude moyenne, pente, part d'eau, présence d'une rivière ou d'une côte, sol, climat, ressources.
+- **L'état agrégé, là où rien n'est détaillé** : occupation du sol (forêt, lande, bocage, champs ouverts, désert), type de paysage agraire, structure de la propriété (par exemple 60 % au seigneur, 30 % aux petits propriétaires, 10 % de communaux), pops rurales.
+- **Son appartenance** à une commune, et par elle à une région et un État ; à une région naturelle ; à une région culturelle.
 
-### 4.2 Attributs
+### 3.2 Ce qu'elle ne porte pas
+
+Le milieu physique n'est pas fait de tuiles. La tuile en garde un résumé pour le calcul et le territoire (§4).
+
+### 3.3 Échelle
+
+À 1 km, le monde compte environ 150 millions de tuiles. La grille a donc plusieurs niveaux : de grosses tuiles pour le monde, subdivisées en tuiles d'environ 1 km là où la simulation détaille, selon la règle du détail paresseux (`fondations.md` §3.3).
+
+## 4. Le milieu physique
+
+La vérité physique est faite de **champs continus** et de **tracés vectoriels**. La tuile n'en garde qu'un résumé.
+
+| Élément | Modèle | Pourquoi |
+|---|---|---|
+| **Altitude, pente** | Champ continu, calculé à la demande en tout point (bruit et données) | Les parcelles et les chemins ont besoin de la pente exacte, pas d'une moyenne par kilomètre. |
+| **Rivières** | Réseau de lignes, organisé en bassins versants (sources, confluents, embouchure), avec un débit | Une rivière en bords de tuiles ferait des zigzags. Les prés inondables, les moulins sur la berge et les ponts demandent un tracé précis. |
+| **Côtes, lacs** | Polygones | Même raison : ports, digues, marais. |
+| **Climat** | Champ grossier : température et pluie selon la latitude, l'altitude et la distance à la mer | Il varie lentement ; une résolution de quelques dizaines de kilomètres suffit. |
+| **Sol, sous-sol** | Champs et gisements (charbon, minerai) | Le sous-sol décide des mines et des bassins industriels. |
+
+C'est déjà ce que fait la maquette parcellaire : l'altitude est une fonction `HT(x,y)` et la rivière une courbe `ry(x)`, indépendantes de tout découpage.
+
+## 5. La parcelle
+
+### 5.1 Identité fixe, filiation
+
+- Une parcelle **ne change jamais de limites**.
+- **Découpage** : elle est remplacée par des parcelles filles, qui gardent sa trace.
+- **Fusion** : des parcelles voisines d'un même propriétaire sont remplacées par une parcelle qui garde leur trace.
+- **Vente** : seul le propriétaire change.
+- **Changement d'usage** (champ, puis rangées ouvrières, puis filature, puis friche) : il s'écrit dans l'histoire de la parcelle.
+
+On remonte toujours le temps par la filiation : « cette filature est sur l'ancien champ de Long Croft, découpé en 1797, vendu en 1805 ».
+
+### 5.2 L'apparition des parcelles
+
+Les parcelles n'existent pas partout. Elles apparaissent quand la simulation détaille une zone, de deux façons.
+
+**Sur une terre ancienne, cultivée de longue date**, on produit un état initial crédible par une **histoire accélérée**, jouée à la création de la zone :
+
+1. **Les lieux habités** : villages et hameaux placés près de l'eau, aux carrefours, à des distances régulières selon la densité de la tuile.
+2. **Les chemins** entre eux, qui évitent les pentes et passent les rivières aux gués et aux ponts.
+3. **Le paysage agraire autour de chaque village**, selon le type porté par la tuile :
+   - **champs ouverts** : village groupé, deux ou trois grands champs découpés en lanières (Midlands, nord de la France, Allemagne) ;
+   - **bocage** : petits enclos irréguliers et hameaux dispersés (Bretagne, ouest de l'Angleterre) ;
+   - **enclos récents** : champs rectangulaires et haies droites ;
+   - **montagne** : terrasses, prés de fauche, estives ;
+   - **méditerranéen** : petites parcelles de vigne et d'olivier ;
+   - **grands domaines** : quelques immenses parcelles (latifundia).
+4. **Les propriétaires** selon la structure portée par la tuile : réserve du seigneur, terres de l'Église, lanières paysannes, communaux sur les terres pauvres ou éloignées.
+5. **Quelques générations accélérées** : héritages, ventes, partages. Le partage égal entre héritiers émiette les parcelles ; le droit d'aînesse les garde entières.
+
+Le résultat doit être **cohérent avec la tuile** : si elle annonce 60 % au seigneur, les parcelles produites lui en donnent environ 60 %.
+
+**Sur une terre vierge** (Nouveau Monde, steppe, désert irrigué), les premières parcelles naissent d'un **acte d'arpentage** : une concession, une loi foncière, une compagnie de colonisation. La règle de découpage dépend de celui qui arpente, et elle se voit sur la carte :
+
+- **la grille** : carrés réguliers, sans égard au relief (le système d'arpentage des États-Unis à partir de 1785) ;
+- **les lanières perpendiculaires à la rivière**, chacune avec son accès à l'eau (les rangs de la vallée du Saint-Laurent) ;
+- **les grands domaines concédés** : quelques immenses parcelles irrégulières (haciendas).
+
+Avant l'arpentage, la terre n'est pas vide : des peuples l'occupent et l'utilisent. Leurs droits d'usage existent au niveau de la tuile, mais l'acte d'arpentage ne les reconnaît pas forcément. Ce conflit fait partie de l'histoire à simuler.
+
+Dans les deux cas, le découpage est **déterministe**, déclenché par **la simulation et jamais par la caméra**, et une zone découpée **le reste**.
+
+## 6. Propriété, occupation, juridiction
+
+Trois relations à ne pas confondre :
+
+| Relation | Sur quoi | Exemple |
+|---|---|---|
+| **Posséder** | Parcelles et ce qui est bâti dessus, établissements, actions | Lord Ashby possède Long Croft. Holt & Cie possède la filature. |
+| **Occuper, utiliser** | Logements, ateliers, droits d'usage | Une pop loue un logement et paie un loyer. Des pops font paître leurs bêtes sur la lande commune. |
+| **Gouverner** | Territoires | La commune gère l'assistance aux pauvres. L'État vote les lois et peut exproprier. |
+
+- **Chaque parcelle a un seul propriétaire à un moment donné** : personnage, famille, organisation, commune ou État. Les routes et les terres publiques en ont un aussi.
+- **Chaque tuile, et donc chaque parcelle, est dans un seul territoire à chaque niveau.**
+- **On peut posséder sans gouverner, et gouverner sans posséder.**
+- **Les droits d'usage sont la couche la plus conflictuelle** : c'est elle qu'une enclosure ou un arpentage supprime.
+- **Là où rien n'est découpé**, la propriété reste agrégée sur la tuile, et se répartit au moment du découpage.
+
+## 7. Pops et personnages
+
+### 7.1 La pop
 
 | Attribut | Rôle |
 |---|---|
-| Taille | Autour de 100. Elle bouge avec les naissances, les décès, les arrivées et les départs. |
-| Classe, métier | Ils fixent les emplois possibles et les besoins. |
-| Actifs | Ils fixent le flux de déplacement et la main-d'œuvre fournie. |
-| Logement | L'ensemble de logements habité. |
-| Établissement | Le lieu de travail des actifs, ou aucun (chômage). |
-| Revenu, épargne | Salaire moins loyer et besoins. L'épargne amortit le chômage et les grèves. |
-| Santé | Elle dépend de la salubrité du logement, de la surpopulation et du travail. |
-| Opinions, conscience | Ce qui se diffuse entre pops voisines ou collègues. Elles préparent grèves, adhésions et votes. |
-| Mémoire | Les événements vécus : licenciement, grève, baisse de salaire, expulsion. Ils pèsent sur les opinions et sur les choix futurs. |
+| **Taille** | 100 habitants, dont 50 actifs. Fixe. |
+| **Classe, métier** | Fixent les emplois possibles et les besoins. |
+| **Culture** | Langue, religion, origine. |
+| **Logement** | Une place dans un ensemble de logements. |
+| **Travail** | Une place dans un établissement, ou aucune. |
+| **Argent** | Revenus (salaire ; pour les pops bourgeoises, revenus de leurs membres propriétaires), dépenses (loyer, nourriture, vêtements, combustible, puis instruction et prestige), épargne. |
+| **Opinions, conscience** | Se diffusent entre pops voisines ou collègues. |
+| **Mémoire** | Les événements vécus : licenciement, grève, perte d'un droit, expulsion. |
 
-**La mémoire est la vraie raison de choisir des pops plutôt que des cohortes.** Une cohorte est un nombre qui grossit ou fond. Une pop se souvient qu'elle a fait grève à la filature Rough en 1826. C'est ce qui permet de simuler la conscience de classe, la diffusion des idées et l'organisation.
+**Ce qu'une pop décide seule** : changer de travail, changer de logement, partir. Chaque mois, elle a une probabilité de réévaluer sa situation, plus forte si elle est au chômage, mal payée, loin ou mal logée.
 
-### 4.3 Division et fusion
+**La concurrence vient de l'autonomie** : les pops se disputent les places, les établissements se disputent les bras, les boutiques les clients, les propriétaires les locataires. Il reste à décider où une pop achète : la boutique la plus proche, le marché de la commune ou le moins cher à distance égale.
 
-Une pop reste homogène :
+**Changer de classe** est exceptionnel et demande des conditions réunies : épargne, instruction, occasion.
 
-- **Elle se divise** quand ses membres divergent : une partie trouve un autre emploi, déménage ou change d'opinion. Par exemple, 30 actifs embauchés ailleurs emmènent leurs ménages dans une nouvelle pop d'environ 75 personnes.
-- **Elle fusionne** avec une autre pop quand toutes deux ont le même logement, le même travail, la même classe, le même métier et des opinions proches. La mémoire fusionnée garde les événements des deux.
-- **Taille visée : 50 à 150 personnes.** En dessous, on cherche une fusion. Au-dessus, on divise.
+**Les actes collectifs** (pétition, grève, émeute, départ) se déclenchent quand le mécontentement d'un groupe de pops dépasse un seuil, et passent par un personnage qui en émerge (§7.2).
 
-### 4.4 Ce qu'une pop décide
+**Hors des zones détaillées**, des pops agrégées représentent beaucoup plus de monde, sans logement ni travail précis. Elles se découpent en pops de 100 quand la zone est détaillée.
 
-Chaque mois, chaque pop a une **probabilité de réévaluer** sa situation. Elle est faible si tout va bien, et plus forte si la pop est au chômage, mal payée, trop loin de son travail ou mal logée. Le tirage est déterministe (graine du jeu).
+### 7.2 Le personnage, adossé à sa pop
 
-Quand elle réévalue, la pop compare :
+- **Chaque personnage appartient à une pop**, dont il est le représentant, le dominant ou l'élu : le meneur à sa pop de fileurs, le filateur à une pop bourgeoise, le curé à la sienne, le lord à la pop aristocratique.
+- **Les personnages et les familles possèdent** : parcelles, bâtiments, établissements, actions. C'est là qu'est l'empire du bourgeois.
+- **La pop est le milieu social** : niveau de vie, consommation, opinions, votes, mariages possibles. Une pop bourgeoise de 100 personnes regroupe une vingtaine de familles ; elle vit des revenus de ses membres.
+- **Le personnage partage le milieu et les opinions de sa pop**, en tire sa légitimité, et peut la mobiliser.
+- **Un personnage peut émerger d'une pop** quand une niche s'ouvre : meneur de grève, contremaître promu, fils d'artisan qui monte une affaire.
 
-- **son travail** : salaire moins coût du trajet, si l'établissement a des postes libres ;
-- **son logement** : loyer, salubrité, distance aux emplois, et le « ni trop près » (fumées, bruit) ;
-- **partir** : vers une autre ville, ou l'émigration.
+## 8. Les actes
 
-Les autres pops ne bougent pas ce mois-là. C'est ce qui donne l'inertie : les flux glissent, ils ne sautent pas.
+Une situation initiale, puis rien ne change sans un acte. Chaque acte a un **auteur** (personnage, organisation ou groupe de pops), un **objet**, des **conditions** et des **effets**, écrits dans l'histoire des objets touchés. Le joueur et les personnages non joueurs disposent des mêmes actes.
 
-### 4.5 Échelle et détail paresseux
-
-À 100 personnes par pop, Kettleford en 1850 compte environ 500 pops. Le monde de 1750, avec 800 millions d'habitants, en compterait 8 millions : c'est trop.
-
-On applique la règle de `fondations.md` (§3.3) :
-
-- **Là où le parcellaire est détaillé**, une pop compte environ 100 personnes.
-- **Ailleurs**, des pops agrégées représentent beaucoup plus de monde (par exemple une paroisse rurale entière, par métier), sans logement ni établissement précis.
-- **Une pop agrégée se découpe en pops de 100** quand la simulation détaille la zone, jamais quand la caméra s'approche. Le découpage est déterministe.
-
-### 4.6 Des pops aux personnages
-
-Un personnage peut **émerger** d'une pop quand une niche s'ouvre : meneur de grève, contremaître promu, fils d'artisan qui monte une affaire. Il garde un lien avec sa pop d'origine.
-
-## 5. La densité
-
-La densité n'est pas un attribut à part. Elle se lit en rapprochant **occupation** et **capacité**.
-
-| Lieu | Capacité | Occupation | Quand elle est dépassée |
-|---|---|---|---|
-| **Ensemble de logements** | Logements × personnes par logement (environ 5,5), soit un nombre de pops | Pops qui y habitent | Surpopulation : caves habitées, logeurs, cours qui se remplissent. La salubrité et la santé baissent, le loyer monte. |
-| **Établissement** | Postes de travail, soit un nombre de pops d'actifs | Pops qui y travaillent | Pas de dépassement : l'établissement n'embauche plus. Les pops refusées restent au chômage ou cherchent ailleurs. |
-| **Tronçon** | Capacité de passage | Flux qui l'empruntent | Congestion : le trajet s'allonge, et le coût du trajet pèse sur les choix du mois suivant. |
-
-**Les ordres de grandeur sont asymétriques**, et c'est normal :
-
-- une pop occupe une vingtaine de maisons ;
-- une grande filature de 900 postes emploie les actifs d'une vingtaine de pops.
-
-D'un côté une pop s'étale sur plusieurs bâtiments, de l'autre plusieurs pops se concentrent dans un seul.
-
-## 6. Les flux
-
-Les flux ne sont pas des objets. On les **dérive** chaque mois :
-
-1. **Déplacements domicile-travail.** Chaque pop qui a un emploi produit un trajet de son logement vers son établissement, pondéré par ses actifs.
-2. **Marchandises.** Chaque établissement produit des flux vers ses fournisseurs et ses clients (coton, charbon, fil, étoffe), en charrettes, en péniches ou en wagons.
-3. **On charge ces trajets sur le réseau** par le plus court chemin, compte tenu de la congestion du mois précédent.
-4. **La charge de chaque tronçon** donne la congestion, qui allonge les temps de trajet, qui pèsent sur les réévaluations des pops.
-
-À l'affichage, **un point mobile représente une pop en route**, c'est-à-dire ses actifs, le matin vers le travail et le soir vers la maison. Le dessin et le modèle disent alors la même chose.
-
-## 7. Calques
-
-Les calques montrent des résultats calculés. Ils ne se sélectionnent pas, mais ils s'allument et se combinent.
-
-| Calque | Ce qu'il montre |
+| Famille | Exemples |
 |---|---|
-| Charge du réseau | Épaisseur des tronçons selon le flux, couleur selon la congestion. |
-| Mouvement | Les points mobiles des pops et des charrettes. |
-| Densité | Occupation des ensembles de logements rapportée à leur capacité. |
-| Classes | Couleur des ensembles de logements selon la classe dominante de leurs pops. |
-| Chômage, revenu, santé | Couleur des ensembles de logements selon l'état moyen de leurs pops. |
-| Grille de calcul | Mailles d'agrégation, pour le débogage et l'échelle régionale. |
-| Paysage, propriétaires, âge du lotissement | Les calques de la vue parcellaire. |
+| **Terre** | Vendre, acheter, louer, bâtir, démolir, fusionner des parcelles |
+| **Découpage d'un territoire** | Décision politique qui redistribue des droits : loi nationale, acte local, arpentage, expropriation |
+| **Économie** | Ouvrir un établissement, embaucher, fixer un salaire, agrandir, fermer |
+| **Collectif** | Pétition, grève, émeute, adhésion, départ |
+| **Politique** | Voter une loi, fonder une commune, déplacer une frontière |
 
-## 8. Sélection et affichage
+## 9. La fiche commune et la sélection
 
-Ce qu'on voit en cliquant sur chaque objet.
+Chaque objet sélectionnable remplit les mêmes rubriques : **identité**, **lieu**, **état**, **relations**, **histoire**, **affichage** (fiche et surlignage), **actes possibles**.
 
 | Objet sélectionné | Fiche | Sur la carte |
 |---|---|---|
-| **Parcelle** | Surface, propriétaire et ses prédécesseurs, usage, valeur, histoire | Contour de la parcelle, ses limites et leur nature |
-| **Bâtiment** | Type, date, matériaux, capacité, propriétaire | Contour du bâtiment ; ce qu'il abrite |
-| **Ensemble de logements** | Logements, loyer, salubrité, occupation, liste des pops | Les pops qui y habitent, et les lignes vers leurs lieux de travail |
-| **Pop** | Classe, métier, taille, actifs, revenu, santé, opinions, mémoire | Son logement, son établissement et son trajet sur le réseau |
-| **Établissement** | Postes, salaires, production, propriétaire, liste des pops employées | Les logements d'où viennent ses ouvriers (bassin d'emploi), ses flux de marchandises |
-| **Tronçon** | Nature, capacité, charge, temps de trajet, propriétaire | Les pops et les charrettes qui l'empruntent, d'où elles viennent et où elles vont |
-| **Personnage** | Fortune, famille, réputation, idées | Ses biens : parcelles, bâtiments, établissements |
-| **Organisation** | Membres, fonds, programme | Ses établissements et ses parcelles ; les pops adhérentes |
+| **Parcelle** | Propriétaire et prédécesseurs, usage, filiation, histoire | Contour, limites et leur nature |
+| **Bâtiment** | Type, date, places, propriétaire | Ce qu'il abrite |
+| **Ensemble de logements** | Places, loyer, salubrité, pops logées | Ses pops et leurs lieux de travail |
+| **Pop** | Classe, métier, argent, opinions, mémoire | Son logement, son travail, son trajet |
+| **Établissement** | Places, salaire, production, propriétaire, pops employées | D'où viennent ses pops, ses flux de marchandises |
+| **Tronçon** | Nature, charge, propriétaire | Les pops et charrettes qui l'empruntent |
+| **Personnage** | Fortune, famille, pop d'appartenance, idées | Ses biens |
+| **Territoire** | Autorité, lois, population | Ses tuiles et sa frontière |
 
-**Règle de sélection sur la carte** : un clic désigne l'objet le plus précis sous le curseur, dans l'ordre pop en route, établissement, bâtiment, ensemble de logements, tronçon, parcelle. Un deuxième clic au même endroit remonte au niveau suivant (de la maison à l'ensemble, de l'ensemble à la parcelle).
+Un clic désigne l'objet le plus précis sous le curseur. Un deuxième clic au même endroit remonte d'un niveau.
 
-## 9. Questions ouvertes
+## 10. Calques
 
-1. **Taille de pop variable** : faut-il une taille fixe de 100 pour lire la carte facilement (un point = 100 personnes), ou une taille libre entre 50 et 150 ?
-2. **Ménages mixtes** : un ménage où le père est journalier et les enfants fileurs doit-il être coupé en deux pops, ou faut-il permettre deux lieux de travail par pop ?
-3. **Domestiques** : ils logent chez l'employeur. Forment-ils des pops logées dans une maison de maître ?
-4. **Opinions** : quelle structure minimale (quelques axes, ou des idées discrètes) pour la diffusion entre pops ?
-5. **Pops agrégées** : à quelle taille, et selon quel découpage (paroisse, maille de 1 km, comté) ?
+Charge du réseau, mouvement des pops et des charrettes, densité, classes, chômage et revenus, villes, régions naturelles, régions culturelles, territoires politiques, et les calques de la vue parcellaire (paysage, propriétaires, âge du lotissement).
 
-## 10. Suite proposée
+## 11. Questions ouvertes
 
-1. **Refaire la maquette des flux avec des pops** : environ 500 pops à Kettleford en 1850, logées dans les ensembles de logements de la vue parcellaire et employées par les filatures, le bourg et la gare.
-2. **Refaire la sélection** selon le §8 : fiche commune, clic sur l'objet le plus précis, surlignage des relations.
-3. **Ajouter les calques** du §7, en commençant par la densité et les classes.
+1. **Le marché** : où une pop achète-t-elle, et comment se forment les prix ?
+2. **La pop bourgeoise** : comment ses revenus se répartissent-ils entre la pop et les personnages qui y sont adossés ?
+3. **Le changement de classe** : quelles conditions exactes ?
+4. **Les ménages mixtes** (le père journalier, les enfants fileurs) : une pop, ou deux ?
+5. **La grille à plusieurs niveaux** : quelles tailles de tuiles, et quand subdiviser ?
+6. **Les juridictions qui se chevauchent** (paroisse religieuse et commune civile, seigneuries) : plus tard.
