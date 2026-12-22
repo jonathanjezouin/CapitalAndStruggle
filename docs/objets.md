@@ -1,6 +1,6 @@
 # Capital & Struggle : les objets du jeu
 
-*Décisions sur l'unité de base de la carte, les parcelles, le réseau, les territoires, la propriété et les pops. Ce document précise `fondations.md` (§3 et §4) et le remplace quand ils divergent. Les maquettes actuelles (`vue-parcellaire`, `vue-flux`, `vue-pops`) ne suivent pas encore ce modèle : leurs parcelles sont des polygones libres.*
+*Décisions sur l'unité de base de la carte, les parcelles, le réseau, les territoires, la propriété et les pops. Ce document précise `fondations.md` (§3 et §4) et le remplace quand ils divergent. Les maquettes actuelles (`vue-parcellaire`, `vue-flux`, `vue-pops`) ne suivent pas encore ce modèle : leurs parcelles sont des polygones libres. `tuile-habitations` essaie les règles du §3.4.*
 
 ---
 
@@ -13,7 +13,7 @@
 - **Les routes et les rivières vont de centre de tuile à centre de tuile**, en traversant les tuiles. Elles ne longent jamais les bords, et ne sont jamais dessinées droites.
 - **Une pop = 100 habitants, dont 50 actifs, sans exception.** Chaque pop a un seul patrimoine.
 - **Une pop bourgeoise est une « maison »** : la famille, ses associés, ses commis, ses contremaîtres, ses domestiques.
-- **Chaque personnage dirige une pop** et décide pour elle.
+- **Chaque personnage appartient à une pop, et une pop a au plus un chef**, qui décide pour elle.
 - **Les capacités se comptent en pops** : une parcelle bâtie a N places de pop, pour loger ou pour travailler.
 - **Rien ne change sans un acte**, décidé par un personnage, une organisation ou un groupe de pops (§9).
 - **Tout ce qu'on peut sélectionner est un objet**, avec une fiche commune (§10). **Ce qui est calculé est un calque.**
@@ -60,8 +60,9 @@ Le joueur ne voit jamais de demi-tuile. Un marais asséché, ce sont des tuiles 
 
 - **Une parcelle est un ensemble de tuiles contiguës**, une ou plusieurs.
 - Elle a **un seul propriétaire** et **un seul usage** : champ, pâture, bois, lotissement, filature, gare, église, parc.
-- Elle peut porter **un seul type de bâtiment**. Une parcelle de rangées ouvrières ne contient pas aussi une boutique : la boutique est une autre parcelle.
-- **Ordres de grandeur** : une cour ou une petite rangée de maisons, 1 tuile ; une filature, 1 à 3 tuiles ; un champ, 3 à 20 tuiles ; un grand domaine, des centaines. Kettleford en 1850 tiendrait sur environ 1 000 tuiles bâties.
+- Elle peut porter **un seul type de bâtiment**. **La règle est stricte** : cumuler plusieurs types sur une tuile perdrait le joueur.
+- **Deux types bâtis pour l'instant : habitations et lieu de travail** (noms provisoires). Les boutiques ne sont pas représentées. Seule exception, mal définie : la tuile du **marché**, au centre-ville. Elle sera revue avec la circulation des marchandises (tuiles de distribution, de stockage).
+- **Ordres de grandeur** : une cour ou une petite rangée de maisons, 1 tuile ; une filature, 1 à 3 tuiles ; un champ, 3 à 20 tuiles ; un grand domaine, des centaines. Mesuré sur la maquette `vue-pops`, Kettleford compte 42 tuiles habitées en 1750 et environ 150 en 1850, avec 3 à 4 pops par tuile en médiane et 10 au maximum.
 - Les maisons dessinées dans une parcelle sont du **décor**. Ce qui compte, ce sont ses **places de pop**.
 
 ### 3.2 Filiation
@@ -93,13 +94,37 @@ Le résultat reste **cohérent avec le groupe** : s'il annonce 60 % au seigneur,
 
 Avant l'acte, la terre n'est pas vide : des pops l'utilisent (pêche, pâture, bois, chasse), avec des droits d'usage que l'acte peut éteindre.
 
+### 3.4 La tuile d'habitations
+
+Une tuile d'habitations est un **groupement de maisons** qui porte de 0 à 10 pops : hameau (1), village (2 à 3), quartier (4 à 6), tissu dense (7 à 10).
+
+**On complète la tuile, on ne la redessine jamais.** Une nouvelle pop ajoute des maisons, puis des étages. Les maisons existantes gardent leur place, sauf travaux de voirie.
+
+**Sa capacité est le plus petit de deux nombres** (valeurs d'essai) :
+
+| Directions reliées | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Places | 2 | 6 | 10 | 9 | 8 | 7 | 6 |
+
+| Meilleure route | aucune | sentier | chemin | empierrée | pavée |
+|---|---|---|---|---|---|
+| Places | 2 | 2 | 4 | 7 | 10 |
+
+Une route est donc nécessaire pour grandir, mais un carrefour loge moins de monde : **relier ou loger, il faut choisir**.
+
+**Ouvrir une direction coûte de plus en plus cher en ville** : travaux × relief, plus une **expropriation proportionnelle aux pops logées** des deux côtés. Les maisons sur le tracé sont démolies, et les pops en trop sont délogées. Une percée tardive, à la Haussmann, est donc possible mais très coûteuse.
+
+**Une nouvelle direction se branche sur le tracé existant sans le déplacer.** L'ordre d'arrivée des routes est gardé : la plus ancienne reste l'axe principal. Chaque bord a un point de passage fixe, commun aux deux tuiles.
+
+**La classe de la route est un acte ; son habillage est déduit** : trottoirs et réverbères apparaissent avec la densité.
+
 ## 4. Le réseau et l'eau
 
 ### 4.1 Routes, chemins, voies
 
 - **Une route est une suite de liens entre centres de tuiles voisines.** Elle traverse les tuiles ; elle ne longe pas leurs bords.
 - Elle ne consomme pas la tuile : c'est un **droit de passage** sur les tuiles et les parcelles qu'elle traverse.
-- **Coût et tracé** : la pente entre tuiles pèse, une rupture bloque. Les routes contournent les escarpements, montent en lacets, passent les rivières aux gués et aux ponts.
+- **Coût et tracé** : la pente entre tuiles pèse, une rupture bloque. Les routes contournent les escarpements, montent en lacets, passent les rivières aux gués et aux ponts. Une rupture ne se franchit que par un ouvrage coûteux (rampe taillée, pont, tunnel). Il n'y a pas d'ouvrage réservé aux piétons.
 - **Nature** : sentier, chemin, route, rue, canal, voie ferrée, chacun avec sa capacité et son propriétaire (paroisse, compagnie de péage, compagnie de canal ou de chemin de fer, État).
 - **Dessin** : jamais droit. Le tracé passe par les centres des tuiles, puis il est **lissé en courbe** et légèrement déformé. Les routes gardent ainsi l'air organique de la vue parcellaire.
 
@@ -185,11 +210,17 @@ Le jeu se joue sur **la Terre réelle, avec des villes réelles**.
 
 ### 8.2 Le personnage
 
-- **Chaque personnage dirige une pop** : le filateur sa maison, le meneur sa pop de fileurs, le curé sa paroisse, le lord sa maison aristocratique.
-- **Il décide pour elle** : acheter, vendre, bâtir, embaucher, fixer un salaire pour une maison bourgeoise ; parler, négocier, appeler à la grève pour une pop ouvrière.
+- **Chaque personnage appartient à une pop** et **une pop a au plus un chef** : le filateur pour sa maison, le meneur pour sa pop de fileurs, le lord pour sa maison aristocratique. Un penseur en exil ou un général peut n'en diriger aucune.
+- **Le chef décide pour sa pop** : acheter, vendre, bâtir, embaucher, fixer un salaire pour une maison bourgeoise ; parler, négocier, appeler à la grève pour une pop ouvrière.
 - **Il partage le milieu et les opinions de sa pop** et en tire sa légitimité.
 - **Il peut émerger** quand une pop sans chef rencontre une niche : meneur de grève, contremaître qui fonde sa propre maison.
-- **Il se transmet** : à sa mort, un héritier prend la tête de la pop et de son patrimoine.
+- **La pop survit à son chef** : à sa mort, un héritier ou un successeur prend la tête de la pop et de son patrimoine.
+
+### 8.3 Pistes, pas encore décidées
+
+- **Mort** : un taux périodique, qui varie selon les conditions (manque de biens de consommation, maladie, conditions de travail).
+- **Naissance** : un taux de même nature. Reste à fixer où apparaît la nouvelle pop. *Proposition* : chaque pop a une **jauge** où s'accumulent naissances et décès. Pleine, une pop fille naît de la pop mère, avec sa classe, sa culture et ses opinions, et prend une place libre dans la tuile, sinon au plus près, sinon elle est sans logement et peut partir. Vide, la pop disparaît. La pop compte toujours pour 100.
+- **Qui représente la pop** : très majoritairement des hommes dans les sociétés patriarcales, puis une part croissante de femmes à mesure que les lois le permettent. Tant que les lois ne sont pas adaptées, une pop représentée par une femme subit plus de mécontentement.
 
 ## 9. Les actes
 
@@ -229,8 +260,10 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 
 1. **Le marché** : où une pop achète-t-elle, et comment se forment les prix ?
 2. **Le seuil de rupture** : à partir de quel écart d'altitude entre deux tuiles a-t-on une falaise ?
-3. **Les places par tuile** : combien de pops logent ou travaillent sur une tuile, selon le type de bâtiment et l'époque ?
+3. **Les places par tuile** : les valeurs du §3.4 sont à régler en jouant. Combien de pops travaillent sur une tuile de travail ?
 4. **Le changement de classe** : quelles conditions exactes ?
 5. **Les ménages mixtes** (le père journalier, les enfants fileurs) : une pop, ou deux ?
 6. **Les groupes de tuiles** : quelles tailles, combien de niveaux ?
 7. **Les juridictions qui se chevauchent** (paroisse religieuse et commune civile, seigneuries) : plus tard.
+8. **La tuile du marché** : quelle fonction, et quels types pour la distribution et le stockage ?
+9. **Le patrimoine d'une maison bourgeoise qui se dédouble** : partagé, ou gardé par l'aîné ?

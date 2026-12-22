@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La tuile d’habitations</title>
+<meta name="claude:search" content="Maquette de jeu : dix-neuf tuiles hexagonales en relief, vues de biais, où l’on fait pousser des hameaux, des villages et des quartiers denses. On ajoute des habitants, on ouvre des routes dans six directions, on change l’altitude, et l’on voit les maisons se construire ou être démolies. Petit bac à sable de construction de ville.">
+<style>
+:root{color-scheme:light;--ink:#1f2421;--mut:#5d655f;--line:#dcdbd0;--bg:#f7f6f0;--acc:#a83c22}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+header{padding:12px 24px 10px}
+h1{font:600 27px/1.15 Georgia,"Times New Roman",serif;margin:0}
+header p{margin:4px 0 0;color:var(--mut);max-width:85ch}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:0;border-top:1px solid var(--line)}
+#wrap{position:relative;overflow:hidden;background:linear-gradient(#cfdcdc,#eceadd);touch-action:none;cursor:grab}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#yr{position:absolute;left:12px;top:12px;padding:8px 12px;border-radius:8px;background:rgba(247,246,240,.88);font:600 30px/1 Georgia,serif;pointer-events:none}
+#yr small{display:block;font:14px/1.4 system-ui;color:#3d4641;margin-top:6px}
+button{font:inherit;min-height:44px;padding:6px 12px;border:1px solid #c9c7b8;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){background:#efeee6}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{color:#a3a598;background:#f1f0e8;cursor:default}
+button:focus-visible{outline:3px solid #1f5f86;outline-offset:2px}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px}
+aside{overflow:auto;padding:12px 18px 28px;border-left:1px solid var(--line)}
+h2{font:600 19px/1.2 Georgia,serif;margin:18px 0 8px}h2:first-child{margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.row>span{flex:1}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-variant-numeric:tabular-nums}
+.kv span:nth-child(even){text-align:right;font-weight:600}
+#pl{display:flex;gap:5px;margin:8px 0}
+#pl i{width:22px;height:22px;border-radius:50%;border:2px solid #1f5f86}
+#pl i.f{background:#1f5f86}#pl i.x{border-color:#cfccbd;border-style:dashed}
+#rose{position:relative;width:220px;height:200px;margin:4px auto}
+#rose button{position:absolute;width:52px;min-height:44px;padding:0;transform:translate(-50%,-50%);font-weight:600}
+#rose svg{position:absolute;inset:0}
+#pre{padding:10px 12px;border-radius:8px;background:#ece9db}
+#pre b{display:block;margin-bottom:4px}#pre .row{margin:8px 0 0}
+.go{background:var(--acc);border-color:var(--acc);color:#fff}.go:hover:not(:disabled){background:#8d301a}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:4px 2px;border-bottom:1px solid var(--line);font-weight:400}th:first-child,td:first-child{text-align:left}td{font-weight:600}td:first-child{font-weight:400}
+.hit{background:#f3d9a4}
+.note{color:var(--mut);font-size:14px}
+@media(max-width:900px){html,body{height:auto}main{display:block}#wrap{height:66vh}aside{border-left:0;border-top:1px solid var(--line)}header{padding:12px 16px}}
+</style>
+</head>
+<body>
+<header><h1>La tuile d’habitations</h1>
+<p>Un hectare par tuile, de 0 à 10 pops. Cliquez sur une tuile, puis ajoutez des pops, ouvrez une route ou changez l’altitude. Tous les coûts et toutes les capacités sont des valeurs d’essai.</p></header>
+<main>
+<div id="wrap"><canvas id="cv"></canvas><div id="yr"></div>
+<div id="bar"><button id="auto">Laisser pousser</button><button id="undo">Annuler</button><button id="reset">Recommencer</button><button id="grid">Tuiles</button><button id="rl" aria-label="Tourner à gauche">⟲</button><button id="rr" aria-label="Tourner à droite">⟳</button><button id="zo" aria-label="Dézoomer">−</button><button id="zi" aria-label="Zoomer">+</button></div></div>
+<aside>
+<h2 id="tn"></h2>
+<div class="row" id="types"></div>
+<div id="hab"><div id="pl"></div><p class="note" id="why" style="margin:0"></p>
+<div class="row"><span>Pops</span><button id="pm">− 1</button><button id="pp">+ 1</button></div></div>
+<div class="row"><span id="alt"></span><button id="am">− 4 m</button><button id="ap">+ 4 m</button></div>
+<h2>Ouvrir ou améliorer une route</h2>
+<div class="row" id="cls"></div>
+<div id="rose"></div>
+<div id="pre" aria-live="polite"></div>
+<h2>Les règles essayées ici</h2>
+<table id="rd"></table><table id="rc" style="margin-top:12px"></table>
+<p class="note">La tuile loge le plus petit des deux nombres. Une route est nécessaire pour dépasser 2 pops ; à partir de la troisième direction, chaque nouvelle direction coûte une place.</p>
+<p class="note"><b>Coût</b> = travaux (selon la route) × relief + expropriation (4 par pop logée, pour chaque nouvelle direction, des deux côtés). Relief : ×1 jusqu’à 4 m d’écart, ×2 jusqu’à 12 m, ×6 au-delà. C’est alors une rupture, franchie par une rampe taillée.</p>
+<h2>La partie</h2><div class="kv" id="st"></div>
+</aside>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),PI=Math.PI,S3=Math.sqrt(3),R=100/S3;
+/* ---------- règles ---------- */
+const CAPD=[2,6,10,9,8,7,6];
+const CL=[{n:'Sentier',a:'un sentier',w:2,cap:2,c:1,col:'#b09a6c'},{n:'Chemin',a:'un chemin',w:4,cap:4,c:3,col:'#c0a878'},{n:'Empierrée',a:'une route empierrée',w:6.5,cap:7,c:6,col:'#c9bfa3'},{n:'Pavée',a:'une route pavée',w:8.5,cap:10,c:10,col:'#8f8c86'}];
+const TY={champ:'Champs',bois:'Bois',hab:'Habitations',travail:'Lieu de travail'};
+const relief=(a,b)=>{const e=Math.abs(a-b);return e<=4?0:e<=12?1:2},RF=[1,2,6],EXPRO=4;
+const DIR=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+const best=t=>t.links.reduce((m,l)=>Math.max(m,l.c),-1);
+const capD=t=>CAPD[t.links.length],capC=t=>best(t)<0?2:CL[best(t)].cap,cap=t=>t.type==='hab'?Math.min(capD(t),capC(t)):0;
+/* ---------- hasard à graine ---------- */
+const H=(a,b,c=0)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,982451653)^0x5bd1e995;h=Math.imul(h^h>>>13,1274126177);h=Math.imul(h^h>>>15,2246822519);return((h^h>>>16)>>>0)/4294967296};
+const id=t=>(t.q+50)*101+t.r+50,rn=t=>H(id(t),++t.n,7);
+/* ---------- état ---------- */
+let S,HIST=[],SEL='0,0',CLS=1,PICK=null,ROT=0,ZOOM=1,PX=0,PY=0,GRID=false,AUTO=null,M=new Map();
+const key=(q,r)=>q+','+r,at=(q,r)=>M.get(key(q,r)),nb=(t,d)=>at(t.q+DIR[d][0],t.r+DIR[d][1]);
+const index=()=>{M=new Map(S.tiles.map(t=>[key(t.q,t.r),t]));GEO.clear()};
+const ctr=t=>[100*(t.q+t.r/2),100*S3/2*t.r];
+const GEO=new Map();
+/* ---------- relief : une altitude par tuile, continue sauf aux ruptures ---------- */
+const rup=(a,b)=>relief(a.h,b.h)===2;
+function vertH(t,k){// sommet entre les bords k et k+1
+ const a=nb(t,k),b=nb(t,(k+1)%6),L=[t];
+ if(a&&!rup(t,a))L.push(a);if(b&&!rup(t,b))L.push(b);
+ if(a&&b&&!rup(a,b)){if(L.includes(a)&&!L.includes(b))L.push(b);else if(L.includes(b)&&!L.includes(a))L.push(a)}
+ return L.reduce((s,x)=>s+x.h,0)/L.length}
+const midH=(t,d)=>{const n=nb(t,d);return n&&!rup(t,n)?(t.h+n.h)/2:t.h};
+function geo(t){let g=GEO.get(t);if(!g){g={v:[0,1,2,3,4,5].map(k=>vertH(t,k)),m:[0,1,2,3,4,5].map(d=>midH(t,d))};GEO.set(t,g);g.road=roads(t)}return g}
+function zAt(t,x,y){const g=geo(t),[cx,cy]=ctr(t),dx=x-cx,dy=y-cy,a=(Math.atan2(dy,dx)/PI*180+390)%360,d=Math.floor(a/60)%6,th=d*PI/3,u=dx*Math.cos(th)+dy*Math.sin(th),v=-dx*Math.sin(th)+dy*Math.cos(th),k=Math.min(1,u/50),e=u>1e-6?Math.min(1,Math.abs(v)/u*50/(R/2)):0,ve=v>=0?g.v[d]:g.v[(d+5)%6];
+ return t.h+(g.m[d]+(ve-g.m[d])*e-t.h)*k}
+/* bord partagé : même point de passage et même ondulation pour les deux voisines */
+function edge(t,d){const n=[t.q+DIR[d][0],t.r+DIR[d][1]],own=d<3,a=own?[t.q,t.r]:n,e=own?d:d-3,s=(a[0]+50)*101+a[1]+50;return{s:s*7+e,sg:own?1:-1}}
+const passO=(t,d)=>{const e=edge(t,d);return(H(e.s,3,1)-.5)*22*e.sg};
+function pass(t,d){const[cx,cy]=ctr(t),th=d*PI/3,o=passO(t,d);return[cx+50*Math.cos(th)-o*Math.sin(th),cy+50*Math.sin(th)+o*Math.cos(th)]}
+function edgePts(t,d,wob=true){const[cx,cy]=ctr(t),e=edge(t,d),th=d*PI/3,o=passO(t,d),g=geo(t),out=[],N=10;
+ for(let i=0;i<=N;i++){const s=(i/N-.5)*R,ss=s*e.sg,w=wob?Math.sin(PI*i/N)*Math.min(1,Math.abs(s-o)/14)*(Math.sin(ss*.16+H(e.s,1)*6)*2.6+Math.sin(ss*.37+H(e.s,2)*6)*1.5)*e.sg:0,f=Math.abs(s)/(R/2),ve=s>=0?g.v[d]:g.v[(d+5)%6];
+  out.push([cx+(50+w)*Math.cos(th)-s*Math.sin(th),cy+(50+w)*Math.sin(th)+s*Math.cos(th),g.m[d]+(ve-g.m[d])*f])}return out}
+/* ---------- routes : la première donne l’axe, les suivantes s’y branchent sans le déplacer ---------- */
+const node=t=>{const[cx,cy]=ctr(t);return[cx+(H(id(t),11)-.5)*18,cy+(H(id(t),12)-.5)*18]};
+function bez(a,b,c,d){const o=[];for(let i=0;i<=22;i++){const t=i/22,u=1-t;o.push([u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]])}return o}
+function roads(t){const out=[],J=node(t);let tan=null;
+ t.links.forEach((l,i)=>{const p=pass(t,l.d),th=l.d*PI/3,inn=[-Math.cos(th),-Math.sin(th)],q=[p[0]+inn[0]*24,p[1]+inn[1]*24];let end=J,c2;
+  if(i===0){const dx=J[0]-q[0],dy=J[1]-q[1],k=Math.hypot(dx,dy)||1;tan=[dx/k,dy/k];c2=[J[0]-tan[0]*10,J[1]-tan[1]*10]}
+  else if(i===1)c2=[J[0]+tan[0]*20,J[1]+tan[1]*20];
+  else{const g=[p[0]+inn[0]*42,p[1]+inn[1]*42];let bd=1e9;for(const r of out)for(const z of r.p){if(z[2]<26)continue;const dd=Math.hypot(z[0]-g[0],z[1]-g[1])+.35*Math.hypot(z[0]-J[0],z[1]-J[1]);if(dd<bd){bd=dd;end=[z[0],z[1]]}}const dx=end[0]-q[0],dy=end[1]-q[1],k=Math.hypot(dx,dy)||1;c2=[end[0]-dx/k*8,end[1]-dy/k*8]}
+  const n=nb(t,l.d),rel=n?relief(t.h,n.h):0;let b=bez(p,q,c2,end),s=0;const pts=[];
+  b.forEach((z,j)=>{if(j)s+=Math.hypot(z[0]-b[j-1][0],z[1]-b[j-1][1]);let[x,y]=z;if(rel===1){const a=b[Math.max(0,j-1)],c=b[Math.min(b.length-1,j+1)],L=Math.hypot(c[0]-a[0],c[1]-a[1])||1,w=8*Math.sin(j/22*4*PI)*Math.sin(PI*j/22);x-=(c[1]-a[1])/L*w;y+=(c[0]-a[0])/L*w}pts.push([x,y,s])});
+  out.push({d:l.d,p:pts,rel,zm:n?(t.h+n.h)/2:t.h,end})});return out}
+const lit=t=>t.type==='hab'&&t.pops>=4||t.type==='travail',hw=(t,c)=>CL[c].w/2+(c>1?2:0);// place du trottoir réservée dès la route empierrée
+function rz(t,r,z){const g=zAt(t,z[0],z[1]);if(r.rel<2)return g;const k=Math.max(0,1-z[2]/42),s=k*k*(3-2*k);return g+(r.zm-g)*s}
+/* ---------- maisons : on complète la tuile, on ne la redessine jamais ---------- */
+const corners=h=>{const c=Math.cos(h.a),s=Math.sin(h.a);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[h.x+c*h.w/2*i-s*h.d/2*j,h.y+s*h.w/2*i+c*h.d/2*j])};
+function over(a,b,m=.2){if(Math.hypot(a.x-b.x,a.y-b.y)>(a.w+a.d+b.w+b.d)/2)return false;const A=corners(a),B=corners(b);
+ for(const g of[a.a,a.a+PI/2,b.a,b.a+PI/2]){const c=Math.cos(g),s=Math.sin(g),f=P=>P.map(p=>p[0]*c+p[1]*s),x=f(A),y=f(B);if(Math.max(...x)<Math.min(...y)+m||Math.max(...y)<Math.min(...x)+m)return false}return true}
+function onRoad(t,h,pad=.6){const c=Math.cos(h.a),s=Math.sin(h.a),G=geo(t).road;const hit=(x,y,w)=>{const dx=x-h.x,dy=y-h.y,u=Math.abs(dx*c+dy*s)-h.w/2,v=Math.abs(-dx*s+dy*c)-h.d/2;return Math.hypot(Math.max(0,u),Math.max(0,v))<w};
+ return G.some((r,i)=>r.p.some(z=>hit(z[0],z[1],hw(t,t.links[i].c)+pad))||i>1&&hit(r.end[0],r.end[1],hw(t,t.links[i].c)+3.5))}
+function inHex(t,h){const[cx,cy]=ctr(t),C=corners(h);for(let d=0;d<6;d++){const n=nb(t,d),m=n&&rup(t,n)?8:!n?4:1,th=d*PI/3;if(C.some(p=>(p[0]-cx)*Math.cos(th)+(p[1]-cy)*Math.sin(th)>50-m))return false}return true}
+const okH=(t,h)=>inHex(t,h)&&!onRoad(t,h)&&!t.houses.some(o=>over(o,h));
+function cands(t){const L=t.pops,o=[],G=geo(t).road,J=node(t),big=L>=7;
+ const push=(x,y,a,w,d,row)=>o.push({x,y,a,w,d,k:Math.hypot(x-J[0],y-J[1])*(L<2?.3:.8)+row*26+rn(t)*(L<2?50:14)});
+ G.forEach((r,i)=>{const W=hw(t,t.links[i].c),len=r.p[r.p.length-1][2];
+  for(const sd of[-1,1])for(let row=0;row<(L<4?1:6);row++){let s=2+rn(t)*4;while(s<len+4){const w=big?8+rn(t)*5:L<4?6.5+rn(t)*3:5.5+rn(t)*2,d=big?9+rn(t)*2:6.5+rn(t)*2;s+=w/2;
+    let j=1;while(j<r.p.length-1&&r.p[j][2]<s)j++;const a=r.p[j-1],b=r.p[j],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,f=(s-a[2])/l,set=L<2?4+rn(t)*14:L<4?2.5+rn(t)*2:.9;
+    const off=sd*(W+set+d/2+row*(d+(row%2?1:6)));push(a[0]+ux*l*f-uy*off,a[1]+uy*l*f+ux*off,Math.atan2(uy,ux)+(L<2?(rn(t)-.5)*.5:0),w,d,row);
+    s+=w/2+(L<2?5+rn(t)*12:L<4?1.5+rn(t)*5:rn(t)<.12?2.5:.25)}}});
+ if(L<4||!G.length)for(let i=0;i<40;i++){const a=rn(t)*2*PI,q=Math.sqrt(rn(t))*40;push(J[0]+Math.cos(a)*q,J[1]+Math.sin(a)*q,rn(t)*PI,6.5+rn(t)*3,6.5+rn(t)*1.5,G.length?1.2:0)}
+ return o.sort((a,b)=>a.k-b.k)}
+const units=t=>t.houses.reduce((s,h)=>s+h.f*h.w/6.5,0);
+function grow(t){if(t.type!=='hab')return;const L=t.pops,need=L*11,mf=L<2?1:L<4?2:L<7?3:5;let C=cands(t),g=0;
+ while(units(t)<need&&g++<500){const up=L>=4&&rn(t)<.38;let done=false;
+  if(!up)while(C.length){const h=C.shift();if(okH(t,h)){t.houses.push({x:h.x,y:h.y,a:h.a,w:h.w,d:h.d,f:L<2?1:Math.max(1,Math.min(mf,Math.round(1+rn(t)*(mf-1)))),s:rn(t),e:L});done=true;break}}
+  if(!done){const lim=C.length?mf:6,low=t.houses.filter(h=>h.f<lim);if(!low.length){if(!C.length)break;continue}low.sort((a,b)=>a.f-b.f||a.s-b.s);const h=low[Math.floor(rn(t)*Math.min(6,low.length))];h.f++;h.e=L}}}
+const clear=t=>{const n=t.houses.length;t.houses=t.houses.filter(h=>inHex(t,h)&&!onRoad(t,h,0));return n-t.houses.length};
+/* ---------- actes ---------- */
+function settle(t){let out=0;if(t.type==='hab'){out=Math.max(0,t.pops-cap(t));t.pops-=out}return out}
+function linkCost(t,d,c){const n=nb(t,d),l=t.links.find(x=>x.d===d),rel=n?relief(t.h,n.h):0;if(l&&l.c>=c)return null;const works=(CL[c].c-(l?CL[l.c].c:0))*RF[rel],ex=l?0:EXPRO*(t.pops+(n?n.pops:0));return{works,ex,rel,tot:works+ex,neu:!l}}
+function setLink(t,d,c){const n=nb(t,d);let demo=0,out=0;for(const[x,e]of[[t,d],[n,(d+3)%6]]){if(!x)continue;const l=x.links.find(y=>y.d===e);if(l)l.c=c;else x.links.push({d:e,c});GEO.delete(x);demo+=clear(x);out+=settle(x);grow(x)}return{demo,out}}
+const snap=()=>{HIST.push(JSON.stringify(S));if(HIST.length>60)HIST.shift()},back=s=>{S=JSON.parse(s);index()};
+function preview(t,d,c){const sv=JSON.stringify(S),k=linkCost(t,d,c);if(!k)return null;const n=nb(t,d),b=[cap(t),n?cap(n):0],r=setLink(t,d,c),a=[cap(t),n?cap(n):0];const o={...k,...r,b,a,nh:n&&n.type==='hab'};back(sv);return o}
+function doLink(t,d,c){const k=linkCost(t,d,c);if(!k)return;const r=setLink(t,d,c);S.cost+=k.tot;S.demo+=r.demo;S.out+=r.out;return r}
+function setType(t,ty){if(t.type===ty)return;S.out+=t.pops;S.demo+=t.houses.length;t.type=ty;t.pops=0;t.houses=[];GEO.clear()}
+function setAlt(t,dh){t.h=Math.max(0,Math.min(44,t.h+dh));GEO.clear();for(const x of[t,...DIR.map((_,d)=>nb(t,d))])if(x){S.demo+=clear(x);grow(x)}}
+/* ---------- laisser pousser : une pop tous les deux ans ---------- */
+function step(){if(S.y>=1900)return false;S.y+=2;const mid=t=>Math.hypot(...ctr(t))/100,near=t=>DIR.reduce((s,_,d)=>{const n=nb(t,d);return s+(n?n.pops*.25+(n.type==='travail'?2:0):0)},0);
+ const score=t=>near(t)-mid(t)*1.2+t.links.length*.8-t.pops*.45+H(id(t),S.y)*1.5,free=S.tiles.filter(t=>t.type==='hab'&&t.pops<cap(t)),fld=S.tiles.filter(t=>t.type==='champ'&&t.links.length&&near(t)>.5);
+ const opt=[...free.map(t=>[score(t)+2,t,'pop']),...fld.map(t=>[score(t)-1.5,t,'new'])];
+ S.tiles.filter(t=>t.type==='hab'&&t.pops>=capC(t)&&capD(t)>capC(t)&&best(t)>=0).forEach(t=>opt.push([score(t)+1.2,t,'up']));
+ if(!opt.length)return false;opt.sort((a,b)=>b[0]-a[0]);const[,t,w]=opt[0];
+ if(w==='up'){const c=best(t)+1;t.links.slice().forEach(l=>doLink(t,l.d,Math.max(l.c,c)))}
+ if(w==='new')setType(t,'hab');if(t.pops<cap(t)){t.pops++;if(S.out)S.out--;S.demo+=clear(t);grow(t)}return true}
+/* ---------- situation initiale ---------- */
+function init(){S={y:1750,cost:0,out:0,demo:0,tiles:[]};
+ const A={'0,-2':28,'1,-2':28,'2,-2':24,'-1,-1':24,'0,-1':24,'1,-1':20,'2,-1':8,'-2,0':20,'-1,0':8,'0,0':4,'1,0':4,'2,0':4,'-2,1':8,'-1,1':4,'0,1':0,'1,1':0,'-2,2':8,'-1,2':0,'0,2':0},B=['0,-2','-2,2','-2,1','2,-2'];
+ for(let r=-2;r<=2;r++)for(let q=-2;q<=2;q++)if(Math.abs(q+r)<=2){const k=key(q,r);S.tiles.push({q,r,h:A[k],type:B.includes(k)?'bois':'champ',pops:0,links:[],houses:[],n:0})}
+ index();const L=(q,r,d,c)=>setLink(at(q,r),d,c);
+ L(-1,0,3,1);L(-1,0,0,1);L(0,0,0,1);L(1,0,0,1);L(2,0,0,1);L(0,0,2,1);L(-1,1,1,1);L(-1,1,2,0);L(1,0,1,1);L(1,0,5,1);L(2,-1,4,1);L(0,-1,3,0);L(0,-1,0,1);L(1,-1,5,1);
+ const P=(q,r,n,c)=>{const t=at(q,r);t.type='hab';if(c)t.links.forEach(l=>setLink(t,l.d,Math.max(l.c,c)));for(let i=0;i<n;i++){t.pops++;clear(t);grow(t)}};
+ P(0,0,6,2);P(1,0,3);P(-1,0,2);P(0,-1,1);P(-1,1,1);at(1,1).type='travail';setLink(at(1,1),4,1);GEO.clear();HIST=[];SEL='0,0';PICK=null}
+/* ---------- dessin ---------- */
+const cv=$('cv'),g=cv.getContext('2d'),wrap=$('wrap');let W=0,Hh=0,sc=1;
+const TILT=.62,UP=.9;
+const rot=(x,y)=>{const c=Math.cos(ROT),s=Math.sin(ROT);return[x*c-y*s,x*s+y*c]},pr=(x,y,z)=>{const[a,b]=rot(x,y);return[W/2+PX+a*sc,Hh*.5+PY+(b*TILT-(z-8)*UP)*sc]};
+const poly=(P,f,st)=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.stroke()}};
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),rgb=(c,k=1)=>`rgb(${c.map(v=>Math.max(0,Math.min(255,v*k))|0).join()})`;
+const FIELD=[[196,180,106],[150,170,92],[176,186,104],[134,158,84]];
+const ground=t=>t.type==='bois'?[104,132,72]:t.type==='travail'?[165,154,130]:t.type==='hab'?mix([142,165,92],[172,162,140],Math.min(1,Math.max(0,(t.pops-1)/6))):FIELD[Math.floor(H(id(t),21)*4)];
+function ribbon(t,r,w,col){const P=r.p,A=[],B=[];P.forEach((p,j)=>{const a=P[Math.max(0,j-1)],b=P[Math.min(P.length-1,j+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w,ny=(b[0]-a[0])/l*w,z=rz(t,r,p);A.push(pr(p[0]+nx,p[1]+ny,z));B.push(pr(p[0]-nx,p[1]-ny,z))});poly([...A,...B.reverse()],col)}
+const disc=(x,y,z,r,col)=>{const p=pr(x,y,z);g.fillStyle=col;g.beginPath();g.ellipse(p[0],p[1],r*sc,r*TILT*sc,0,0,7);g.fill()};
+function rampWalls(t,r,w){if(r.rel<2)return;const P=r.p.filter(p=>p[2]<44);for(const sd of[-1,1]){const up=[],dn=[];P.forEach((p,j)=>{const a=P[Math.max(0,j-1)],b=P[Math.min(P.length-1,j+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=p[0]-(b[1]-a[1])/l*w*sd,y=p[1]+(b[0]-a[0])/l*w*sd;up.push(pr(x,y,rz(t,r,p)));dn.push(pr(x,y,zAt(t,p[0],p[1])))});poly([...up,...dn.reverse()],'#857b69')}}
+const WALL=[[214,198,166],[196,160,126],[180,112,84],[206,190,170]],ROOF=[[150,82,58],[168,96,64],[112,112,118],[92,98,110]];
+function house(t,h,o={}){const C=corners(h),zs=C.map(p=>zAt(t,p[0],p[1])),z0=Math.min(...zs),zt=Math.max(...zs)+(o.h||h.f*3+.6),wl=o.wall||WALL[Math.floor(h.s*97)%(h.e>=4?4:2)+(h.e>=4?0:0)],rf=o.roof||(h.e>=4&&h.s>.35?ROOF[2+(h.s*31|0)%2]:ROOF[(h.s*31|0)%2]);
+ const rh=o.rh||Math.min(3.4,h.d*.36),c=Math.cos(h.a),s=Math.sin(h.a),rd=[[h.x-c*h.w/2,h.y-s*h.w/2],[h.x+c*h.w/2,h.y+s*h.w/2]];
+ const T=C.map(p=>pr(p[0],p[1],zt)),B=C.map(p=>pr(p[0],p[1],z0)),Rr=rd.map(p=>pr(p[0],p[1],zt+rh));
+ for(let i=0;i<4;i++){const j=(i+1)%4,mx=(C[i][0]+C[j][0])/2-h.x,my=(C[i][1]+C[j][1])/2-h.y,n=rot(mx,my);if(n[1]<=0)continue;const k=.8+.24*(-n[0]/Math.hypot(...n));
+  poly([B[i],B[j],T[j],T[i]],rgb(wl,k));if(i%2)poly([T[i],T[j],Rr[i===1?1:0]],rgb(wl,k*.96));
+  const L=Math.hypot(C[i][0]-C[j][0],C[i][1]-C[j][1]),nw=Math.max(1,Math.round(L/(o.win||3))),fl=o.fl||h.f,fh=(zt-Math.max(...zs)-.3)/fl;if(sc>1.1){g.fillStyle='rgba(46,42,40,.62)';for(let f=0;f<fl;f++)for(let q=0;q<nw;q++){const u=(q+.5)/nw,x=C[i][0]+(C[j][0]-C[i][0])*u,y=C[i][1]+(C[j][1]-C[i][1])*u,p=pr(x,y,Math.max(...zs)+f*fh+1.9);g.fillRect(p[0]-.42*sc,p[1]-.6*sc,.84*sc,1.2*sc)}}}
+ const sl=[[0,1,-1],[3,2,1]].map(([i,j,k])=>({q:[T[i],T[j],Rr[1],Rr[0]],n:rot(-s*k,c*k)})).sort((a,b)=>a.n[1]-b.n[1]);for(const f of sl)poly(f.q,rgb(rf,1.02-.16*f.n[0]-.1*f.n[1]));
+ g.strokeStyle='rgba(35,25,20,.3)';g.lineWidth=.5;g.beginPath();g.moveTo(...Rr[0]);g.lineTo(...Rr[1]);g.stroke()}
+function tree(x,y,z,r){const p=pr(x,y,z);g.fillStyle='rgba(30,40,20,.22)';g.beginPath();g.ellipse(p[0]+r*.7*sc,p[1]+.2*r*sc,r*sc,r*.5*sc,0,0,7);g.fill();g.fillStyle='#4f3c28';g.fillRect(p[0]-.25*sc,p[1]-r*1.1*sc,.5*sc,r*1.1*sc);g.fillStyle=H(x*10,y*10)<.5?'#54702f':'#466229';g.beginPath();g.arc(p[0],p[1]-r*1.7*sc,r*sc,0,7);g.fill();g.fillStyle='rgba(190,205,120,.3)';g.beginPath();g.arc(p[0]-r*.3*sc,p[1]-r*2*sc,r*.55*sc,0,7);g.fill()}
+function drawTile(t){const[cx,cy]=ctr(t),G=geo(t),C0=pr(cx,cy,t.h),col=ground(t),E=[0,1,2,3,4,5].map(d=>edgePts(t,d));
+ // bords : socle de la maquette et falaises des ruptures
+ E.forEach((e,d)=>{const n=nb(t,d),nn=rot(Math.cos(d*PI/3),Math.sin(d*PI/3));if(nn[1]<=-.01)return;const k=.86-.2*nn[0];if(!n)poly([...e.map(p=>pr(p[0],p[1],p[2])),...e.slice().reverse().map(p=>pr(p[0],p[1],-14))],rgb([150,122,90],k));});
+ // sol, en douze facettes
+ E.forEach((e,d)=>{for(const[a,b,v]of[[0,5,(d+5)%6],[5,10,d]]){const th=d*PI/3,gu=(G.m[d]-t.h)/50,gv=(G.v[v]-G.m[d])/(R/2)*(a?1:-1),gx=gu*Math.cos(th)-gv*Math.sin(th),gy=gu*Math.sin(th)+gv*Math.cos(th),f=rgb(col,Math.max(.72,Math.min(1.22,1+(gx*.9+gy*.5)*1.6)));g.lineWidth=1;poly([C0,...e.slice(a,b+1).map(p=>pr(p[0],p[1],p[2]))],f,f)}});
+ g.save();g.beginPath();E.flat().forEach((p,i)=>{const q=pr(p[0],p[1],p[2]);i?g.lineTo(...q):g.moveTo(...q)});g.closePath();g.clip();
+ if(t.type==='champ'){const a=H(id(t),22)*PI,c=Math.cos(a),s=Math.sin(a);g.strokeStyle='rgba(80,62,24,.2)';g.lineWidth=.6*sc;for(let k=-60;k<=60;k+=5){g.beginPath();let on=false;for(let u=-60;u<=60;u+=6){const x=u*c-k*s,y=u*s+k*c;if(Math.hypot(x,y)>58){on=false;continue}const p=pr(cx+x,cy+y,zAt(t,cx+x,cy+y));on?g.lineTo(...p):g.moveTo(...p);on=true}g.stroke()}}
+ g.restore();
+ // falaises : la tuile haute dessine la face qui descend vers la voisine
+ E.forEach((e,d)=>{const n=nb(t,d);if(!n||!rup(t,n)||t.h<n.h)return;const nn=rot(Math.cos(d*PI/3),Math.sin(d*PI/3));const lo=edgePts(n,(d+3)%6).reverse();if(nn[1]>.01){const k=.95-.22*nn[0],up=e.map(p=>pr(p[0],p[1],p[2])),dn=lo.map((p,i)=>pr(e[i][0],e[i][1],p[2]));poly([...up,...dn.slice().reverse()],rgb([138,126,108],k));g.strokeStyle='rgba(50,42,34,.35)';g.lineWidth=.7*sc;for(let i=0;i<10;i++){const a=up[i],b=dn[i],m=H(edge(t,d).s,i,4);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[0]+(m-.5)*4*sc,a[1]+(b[1]-a[1])*(.5+m*.5));g.stroke()}for(const f of[.35,.68]){g.strokeStyle='rgba(255,245,220,.22)';g.beginPath();up.forEach((a,i)=>{const q=[a[0],a[1]+(dn[i][1]-a[1])*(f+.1*(H(edge(t,d).s,i,f*10)-.5))];i?g.lineTo(...q):g.moveTo(...q)});g.stroke()}}
+  g.strokeStyle='rgba(70,60,45,.8)';g.lineWidth=1*sc;g.beginPath();e.forEach((p,i)=>{const q=pr(p[0],p[1],p[2]);i?g.lineTo(...q):g.moveTo(...q)});g.stroke()});
+ // routes
+ const RO=G.road,u=lit(t);RO.forEach((r,i)=>{const c=t.links[i].c;rampWalls(t,r,CL[c].w/2+.5)});
+ const jr=RO.length>2?RO.slice(2).map((r,i)=>[r.end,t.links[i+2].c]):[];
+ for(const pas of[0,1]){RO.forEach((r,i)=>{const c=t.links[i].c,w=CL[c].w/2;if(pas===0)ribbon(t,r,w+(u&&c>1?2:c>1?1.1:.5),u&&c>1?'#d3cdbd':c>1?'#7e8a52':'#93835a');else ribbon(t,r,w,CL[c].col)});
+  for(const[e,c]of jr)disc(e[0],e[1],zAt(t,e[0],e[1]),CL[c].w/2+(u?(pas?3:5):(pas?.8:1.4)),pas?CL[c].col:u&&c>1?'#d3cdbd':'#93835a')}
+ // haies et objets, du fond vers l’avant
+ const O=[],pt=(x,y,f)=>O.push([rot(x,y)[1],f]);
+ const far=(x,y,m)=>!RO.some((r,i)=>r.p.some(p=>Math.hypot(p[0]-x,p[1]-y)<hw(t,t.links[i].c)+m));
+ E.forEach((e,d)=>{const n=nb(t,d);if(!n||d>2||t.type==='travail'||n.type==='travail')return;const den=Math.min(t.type==='hab'?t.pops:0,n.type==='hab'?n.pops:0);if(den>=2||rup(t,n))return;e.forEach((p,i)=>{if(H(edge(t,d).s,i,9)<.72&&far(p[0],p[1],3)&&!t.houses.concat(n.houses).some(h=>Math.hypot(h.x-p[0],h.y-p[1])<h.w*.8))pt(p[0],p[1],()=>tree(p[0],p[1],p[2],1.5+H(edge(t,d).s,i,8)*1.7))})});
+ const nT=t.type==='bois'?70:t.type==='hab'?Math.max(3,26-t.pops*3):t.type==='champ'?2:0;
+ for(let i=0;i<nT;i++){const a=H(id(t),i,31)*2*PI,q=Math.sqrt(H(id(t),i,32))*45,x=cx+Math.cos(a)*q,y=cy+Math.sin(a)*q;if(far(x,y,3)&&!t.houses.some(h=>Math.hypot(h.x-x,h.y-y)<(h.w+h.d)/2.6))pt(x,y,()=>tree(x,y,zAt(t,x,y),1.8+H(id(t),i,33)*2.2))}
+ t.houses.forEach(h=>pt(h.x,h.y,()=>house(t,h)));
+ if(u&&t.type==='hab')RO.forEach((r,i)=>{if(t.links[i].c<2)return;for(let j=3;j<r.p.length-3;j+=6){const p=r.p[j],a=r.p[j-1],b=r.p[j+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,k=(j%4?1:-1)*(CL[t.links[i].c].w/2+1),x=p[0]-(b[1]-a[1])/l*k,y=p[1]+(b[0]-a[0])/l*k;pt(x,y,()=>{const q=pr(x,y,rz(t,r,p));g.strokeStyle='#2c2c2a';g.lineWidth=Math.max(.7,.28*sc);g.beginPath();g.moveTo(...q);g.lineTo(q[0],q[1]-4*sc);g.stroke();g.fillStyle='#ffe9a8';g.fillRect(q[0]-.5*sc,q[1]-4.8*sc,sc,1.1*sc)})}});
+ if(t.type==='travail'){let b=null;for(let i=0;i<72&&!b;i++)for(const q of[26,20,32,14]){const a=i*PI/12+.3,h={x:cx+Math.cos(a)*q,y:cy+Math.sin(a)*q,a:a+PI/2,w:i<24?52:i<48?40:28,d:16,s:.5,e:9,f:5};if(inHex(t,h)&&!onRoad(t,h,1)){b=h;break}}
+  if(b){const c=Math.cos(b.a),s=Math.sin(b.a);pt(b.x,b.y,()=>house(t,b,{h:17,wall:[158,92,70],roof:[84,90,100],rh:4,fl:5,win:3.6}));const x=b.x+c*(b.w/2-4)+s*11,y=b.y+s*(b.w/2-4)-c*11;pt(x,y,()=>{const z=zAt(t,x,y),p=pr(x,y,z),q=pr(x,y,z+34);poly([[p[0]-1.9*sc,p[1]],[p[0]+1.9*sc,p[1]],[q[0]+1.2*sc,q[1]],[q[0]-1.2*sc,q[1]]],'#8a4a38');for(let i=0;i<7;i++){g.fillStyle=`rgba(80,76,72,${.34-i*.045})`;g.beginPath();g.arc(q[0]+i*5*sc,q[1]-(2+i*2.3)*sc,(2+i*1.1)*sc,0,7);g.fill()}})}}
+ O.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]())}
+function draw(){const d=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;Hh=wrap.clientHeight;cv.width=W*d;cv.height=Hh*d;g.setTransform(d,0,0,d,0,0);sc=Math.min(W/540,Hh/370)*ZOOM;g.lineJoin='round';
+ S.tiles.slice().sort((a,b)=>rot(...ctr(a))[1]-rot(...ctr(b))[1]).forEach(drawTile);
+ const out=(t,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();[0,1,2,3,4,5].flatMap(k=>edgePts(t,k,false)).forEach((p,i)=>{const q=pr(...p);i?g.lineTo(...q):g.moveTo(...q)});g.closePath();g.stroke()};
+ if(GRID)S.tiles.forEach(t=>out(t,'rgba(255,255,250,.7)',1.3));const t=M.get(SEL);if(t){out(t,'rgba(255,255,250,.95)',5);out(t,'#a83c22',2.4);if(PICK!==null){const p=pr(...pass(t,PICK),zAt(t,...pass(t,PICK)));g.fillStyle='#a83c22';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(p[0],p[1],7,0,7);g.fill();g.stroke()}}}
+/* ---------- panneau ---------- */
+const AR=['→','↘','↙','←','↖','↗'];
+function panel(){const t=M.get(SEL),c=cap(t);$('tn').textContent=TY[t.type]+(t.type==='hab'?t.pops===0?', vide':t.pops===1?', hameau':t.pops<4?', village':t.pops<7?', quartier':', tissu dense':'');
+ $('types').innerHTML=Object.entries(TY).map(([k,n])=>`<button data-t="${k}" class="${t.type===k?'on':''}">${n}</button>`).join('');
+ $('hab').hidden=t.type!=='hab';$('pl').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<t.pops?'f':i<c?'':'x'}"></i>`).join('');
+ const D=capD(t),K=capC(t),n=t.links.length;$('why').textContent=`${t.pops} pop${t.pops>1?'s':''} sur ${c} places. ${D<K?`Limite : ${n} direction${n>1?'s':''}.`:D===K?'Directions et route donnent la même limite.':best(t)<0?'Limite : aucune route.':`Limite : la meilleure route est « ${CL[best(t)].n.toLowerCase()} ».`}`;
+ $('pp').disabled=t.pops>=c;$('pm').disabled=!t.pops;$('alt').textContent=`Altitude : ${t.h} m`;$('am').disabled=t.h<=0;$('ap').disabled=t.h>=44;
+ $('cls').innerHTML=CL.map((x,i)=>`<button data-c="${i}" class="${CLS===i?'on':''}">${x.n}</button>`).join('');
+ const pos=(d,r)=>{const a=d*PI/3+ROT;return[110+Math.cos(a)*r,100+Math.sin(a)*r*.88]};
+ $('rose').innerHTML=`<svg viewBox="0 0 220 200"><polygon points="${[0,1,2,3,4,5].map(k=>pos(k+.5,58).join()).join(' ')}" fill="${rgb(ground(t))}" stroke="#5d655f"/>${t.links.map(l=>{const p=pos(l.d,50);return`<line x1="110" y1="100" x2="${p[0]}" y2="${p[1]}" stroke="${CL[l.c].col}" stroke-width="${3+l.c*3}" stroke-linecap="round"/>`}).join('')}</svg>`+DIR.map((_,d)=>{const p=pos(d,82),l=t.links.find(x=>x.d===d),m=nb(t,d),ar=AR[((d+Math.round(ROT/(PI/3)))%6+6)%6];return`<button data-d="${d}" class="${PICK===d?'on':''}" style="left:${p[0]}px;top:${p[1]}px" aria-label="Direction ${d+1}${l?', '+CL[l.c].n:''}${m&&rup(t,m)?', rupture':''}">${ar}</button>`}).join('');
+ let h='Choisissez une direction pour voir ce qu’elle coûte.';
+ if(PICK!==null){const p=preview(t,PICK,CLS);const m=nb(M.get(SEL),PICK);if(!p)h='Cette direction a déjà une route au moins aussi bonne.';else h=`<b>${p.neu?'Ouvrir':'Améliorer en'} ${CL[CLS].a}</b><div class="kv"><span>Travaux${p.rel?`, ${['','pente ×2','rupture ×6'][p.rel]}`:''}</span><span>${p.works}</span><span>Expropriation</span><span>${p.ex}</span><span>Coût total</span><span>${p.tot}</span>${t.type==='hab'?`<span>Places ici</span><span>${p.b[0]} → ${p.a[0]}</span>`:''}${p.nh?`<span>Places chez la voisine</span><span>${p.b[1]} → ${p.a[1]}</span>`:''}<span>Maisons démolies</span><span>${p.demo}</span><span>Pops délogées</span><span>${p.out}</span></div><div class="row"><button class="go" id="go">Faire les travaux</button></div>`}
+ $('pre').innerHTML=h;
+ $('rd').innerHTML=`<tr><th>Directions</th>${CAPD.map((_,i)=>`<th class="${t.type==='hab'&&i===n?'hit':''}">${i}</th>`).join('')}</tr><tr><td>Places</td>${CAPD.map((x,i)=>`<td class="${t.type==='hab'&&i===n?'hit':''}">${x}</td>`).join('')}</tr>`;
+ $('rc').innerHTML=`<tr><th>Route</th>${CL.map((x,i)=>`<th class="${t.type==='hab'&&i===best(t)?'hit':''}">${x.n}</th>`).join('')}</tr><tr><td>Places</td>${CL.map((x,i)=>`<td class="${t.type==='hab'&&i===best(t)?'hit':''}">${x.cap}</td>`).join('')}</tr>`;
+ const tot=S.tiles.reduce((s,x)=>s+x.pops,0);$('st').innerHTML=[['Pops logées',tot],['Pops délogées, à reloger',S.out],['Dépensé en routes',S.cost],['Maisons démolies',S.demo]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+ $('yr').innerHTML=`${S.y}<small>${tot} pops, ${(tot*100).toLocaleString('fr-FR')} habitants</small>`;$('undo').disabled=!HIST.length;$('auto').textContent=AUTO?'Pause':'Laisser pousser';$('auto').classList.toggle('on',!!AUTO);$('grid').classList.toggle('on',GRID)}
+const show=()=>{draw();panel()};
+const act=f=>{snap();f(M.get(SEL));show()};
+function stop(){clearInterval(AUTO);AUTO=null}
+$('auto').onclick=()=>{if(AUTO)stop();else{snap();AUTO=setInterval(()=>{if(!step())stop();show()},650)}show()};
+$('undo').onclick=()=>{stop();if(HIST.length)back(HIST.pop());show()};
+$('reset').onclick=()=>{stop();init();show()};
+$('grid').onclick=()=>{GRID=!GRID;show()};
+$('rl').onclick=()=>{ROT-=PI/3;show()};$('rr').onclick=()=>{ROT+=PI/3;show()};
+const zoom=f=>{const n=Math.max(.7,Math.min(5,ZOOM*f));f=n/ZOOM;ZOOM=n;PX*=f;PY*=f;draw()};$('zi').onclick=()=>zoom(1.3);$('zo').onclick=()=>zoom(1/1.3);
+$('types').onclick=e=>{const b=e.target.closest('[data-t]');if(b)act(t=>setType(t,b.dataset.t))};
+$('pp').onclick=()=>act(t=>{t.pops++;if(S.out)S.out--;S.demo+=clear(t);grow(t)});$('pm').onclick=()=>act(t=>{t.pops--});
+$('am').onclick=()=>act(t=>setAlt(t,-4));$('ap').onclick=()=>act(t=>setAlt(t,4));
+$('cls').onclick=e=>{const b=e.target.closest('[data-c]');if(b){CLS=+b.dataset.c;show()}};
+$('rose').onclick=e=>{const b=e.target.closest('[data-d]');if(b){PICK=+b.dataset.d;show()}};
+$('pre').onclick=e=>{if(e.target.id==='go')act(t=>doLink(t,PICK,CLS))};
+let dn=null;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);dn=[e.offsetX,e.offsetY,PX,PY,0]};
+cv.onpointermove=e=>{if(!dn)return;const x=e.offsetX-dn[0],y=e.offsetY-dn[1];if(Math.hypot(x,y)>5)dn[4]=1;if(dn[4]){PX=dn[2]+x;PY=dn[3]+y;draw()}};
+cv.onpointercancel=()=>dn=null;
+cv.onpointerup=e=>{if(dn&&!dn[4]){const X=e.offsetX,Y=e.offsetY;let hit=null;for(const t of S.tiles.slice().sort((a,b)=>rot(...ctr(a))[1]-rot(...ctr(b))[1])){const P=[0,1,2,3,4,5].flatMap(k=>edgePts(t,k)).map(p=>pr(...p));let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>Y)!==(P[j][1]>Y)&&X<(P[j][0]-P[i][0])*(Y-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;if(c)hit=t}if(hit){SEL=key(hit.q,hit.r);PICK=null;show()}}dn=null};
+wrap.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015))},{passive:false});
+new ResizeObserver(()=>draw()).observe(wrap);
+init();
+const hot=window.claude?.hot;hot?.snapshot(()=>({S,SEL,ROT}));hot?.ready?.(d=>{if(d?.S){S=d.S;SEL=d.SEL;ROT=d.ROT;index();show()}});
+show();
+window.__t={get S(){return S},at,cap,act,setLink,doLink,preview,step,show,setAlt,grow,clear,over,onRoad,inHex,units,set(k){SEL=k},view(z,x,y){ZOOM=z;PX=x;PY=y;show()},init};
+}
+</script>
+</body>
+</html>
