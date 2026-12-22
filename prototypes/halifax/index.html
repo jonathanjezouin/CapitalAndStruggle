@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halifax et cinq villages, 1800</title>
+<style>
+:root{--ink:#1f2421;--mut:#5d655f;--line:#dcdbd0;--bg:#f7f6f0;--card:#fff;--acc:#8a3b12;--map:#eceadf;
+  --grain:#c79a1e;--laine:#9a948a;--drap:#2f4f8f;--habits:#8a3d74}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 20px 10px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;border-bottom:1px solid var(--line)}
+h1{font:700 26px/1.1 Georgia,"Times New Roman",serif;margin:0}
+header p{margin:4px 0 0;color:var(--mut);max-width:62ch}
+#clock{font:700 20px/1.2 Georgia,serif;white-space:nowrap}
+.speeds{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.speeds button{border:0;border-left:1px solid var(--line);background:#fff;padding:8px 12px;font:600 14px system-ui;cursor:pointer;color:var(--ink);min-width:44px;min-height:40px}
+.speeds button:first-child{border-left:0}
+.speeds button.on{background:var(--ink);color:#fff}
+.speeds button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#figs{display:flex;flex-wrap:wrap;gap:6px 22px;padding:8px 20px;border-bottom:1px solid var(--line);background:#fbfaf5}
+#figs div{white-space:nowrap}#figs b{font-size:16px}
+#figs span{color:var(--mut)}
+body{display:flex;flex-direction:column;height:100vh}
+main{flex:1 1 auto;min-height:520px;display:grid;grid-template-columns:minmax(0,1fr) 420px}
+#mapwrap{position:relative;overflow:hidden;background:var(--map);border-right:1px solid var(--line)}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px;display:none;white-space:nowrap;box-shadow:0 2px 6px #0002}
+#legend{position:absolute;left:10px;bottom:10px;background:#fffd;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.6;max-width:calc(100% - 20px)}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px -1px 0;vertical-align:baseline}
+#legend .row{display:flex;flex-wrap:wrap;gap:0 12px}
+aside{overflow:auto;background:var(--bg)}
+.tabs{display:flex;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;font:600 14px system-ui;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;min-height:44px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+#panel{padding:12px 16px 30px}
+h2{font:700 19px/1.2 Georgia,serif;margin:4px 0 2px}
+h3{font:700 15px/1.3 system-ui;margin:16px 0 4px}
+.sub{color:var(--mut);margin:0 0 8px}
+.note{background:#fff8e8;border-left:3px solid #d9a441;padding:6px 10px;margin:8px 0;border-radius:0 4px 4px 0}
+.rule{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0 10px}
+table{border-collapse:collapse;width:100%;margin:4px 0 6px}
+th,td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);font-size:12px}
+.good{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:10px 0}
+.good h3{margin:0 0 2px;display:flex;justify-content:space-between;gap:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.up{color:#a3271d}.down{color:#1f6b3a}
+a.b{color:var(--drap);cursor:pointer;text-decoration:underline;text-decoration-color:#2f4f8f55}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.kv div:nth-child(odd){color:var(--mut)}
+.kv div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.hh{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:6px 0}
+.hh.bad{border-color:#d9a441;background:#fffaf0}
+.log div{padding:5px 0;border-bottom:1px solid var(--line)}
+.log span{color:var(--mut);font-size:12px;display:block}
+svg.spark{width:100%;height:42px;display:block}
+.muted{color:var(--mut)}
+@media(max-width:900px){body{height:auto}main{grid-template-columns:1fr;height:auto}#mapwrap{height:62vh;border-right:0;border-bottom:1px solid var(--line)}aside{overflow:visible}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Halifax et cinq villages, 1800</h1>
+    <p>Chaque bâtiment, chaque foyer, chaque charrette. Le grain, la laine, le drap et les habits passent par le marché du samedi. Cliquez un bâtiment, la halle ou un village.</p>
+  </div>
+  <div id="clock">…</div>
+  <div class="speeds" role="group" aria-label="Vitesse">
+    <button id="sp0" title="Pause (espace)">❚❚</button><button id="sp1" title="1 heure par seconde">×1</button><button id="sp2" title="2 heures par seconde">×2</button><button id="sp3" title="3 heures par seconde">×3</button><button id="sp4" title="4 heures par seconde">×4</button><button id="sp5" title="5 heures par seconde">×5</button>
+  </div>
+</header>
+<div id="figs">Chargement du moteur…</div>
+<main>
+  <div id="mapwrap">
+    <canvas id="map" aria-label="Carte de Halifax et des villages"></canvas>
+    <div id="tip"></div>
+    <div id="legend"></div>
+  </div>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button id="t-market" class="on">Halle</button><button id="t-sel">Fiche</button><button id="t-places">Lieux</button><button id="t-log">Journal</button>
+    </div>
+    <div id="panel"></div>
+  </aside>
+</main>
+<script src="../economie/sim-wasm.js"></script>
+<script>
+{
+'use strict';
+// ---------------------------------------------------------------- le moteur (Rust → WebAssembly)
+const bytes = Uint8Array.from(atob(SIM_WASM_B64), c => c.charCodeAt(0));
+const X = new WebAssembly.Instance(new WebAssembly.Module(bytes), {}).exports;
+const dec = new TextDecoder();
+const take = n => JSON.parse(dec.decode(new Uint8Array(X.memory.buffer, X.out_ptr(), n)));
+X.hx_new(1);
+const S = take(X.hx_static());
+let F = take(X.hx_frame());
+let commutes = take(X.hx_commutes());
+let weeksSeen = F.weeks;
+
+const GC = ['--grain', '--laine', '--drap', '--habits'].map(v => getComputedStyle(document.documentElement).getPropertyValue(v).trim());
+const KIND = {
+  'maison': {c: '#b9ab97', n: 'Logements'}, 'ferme': {c: '#6f9a4a', n: 'Ferme'}, 'drapier': {c: '#2f4f8f', n: 'Drapier'},
+  'tailleur': {c: '#8a3d74', n: 'Tailleur'}, 'boutique': {c: '#d07a2a', n: 'Boutique'}, 'voiturier': {c: '#6b4a2e', n: 'Voiturier'},
+  'marché': {c: '#a3271d', n: 'Marché'}, 'dehors': {c: '#555', n: 'Dehors'},
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const nf = x => Math.round(x).toLocaleString('fr-FR');
+const n1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- l'horloge
+let speed = 0, acc = 0, last = performance.now();
+function setSpeed(s) {
+  speed = s;
+  for (let i = 0; i <= 5; i++) $('sp' + i).classList.toggle('on', i === s);
+}
+for (let i = 0; i <= 5; i++) $('sp' + i).addEventListener('click', () => setSpeed(i));
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ') { setSpeed(speed ? 0 : 1); e.preventDefault(); }
+  if (e.key >= '1' && e.key <= '5') setSpeed(+e.key);
+});
+setSpeed(1);
+
+// ---------------------------------------------------------------- la carte
+const cv = $('map'), cx = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+const view = {x: -0.8, y: 0.3, s: 60};   // centre en km, pixels par km
+function resize() {
+  const r = cv.getBoundingClientRect();
+  dpr = devicePixelRatio || 1; W = r.width; H = r.height;
+  cv.width = W * dpr; cv.height = H * dpr;
+  if (!resize.done) { view.s = Math.min(W / 14, H / 8.5); resize.done = true; }
+}
+const ro = new ResizeObserver(resize); ro.observe(cv);
+const px = (x, y) => [W / 2 + (x - view.x) * view.s, H / 2 - (y - view.y) * view.s];
+const km = (sx, sy) => [view.x + (sx - W / 2) / view.s, view.y - (sy - H / 2) / view.s];
+
+const B = S.buildings;
+const bsize = b => {
+  const n = b.kind === 'marché' ? 30 : b.logements + b.postes;
+  return Math.max(2.2, Math.min(9, 1.6 + Math.sqrt(n) * 0.9)) * Math.max(0.7, Math.min(2.6, view.s / 70));
+};
+
+function pointAt(pts, f) {
+  let L = 0; const seg = [];
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+  let t = f * L;
+  for (let i = 0; i < seg.length; i++) {
+    if (t <= seg[i] || i === seg.length - 1) {
+      const u = seg[i] ? Math.min(1, t / seg[i]) : 0;
+      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u];
+    }
+    t -= seg[i];
+  }
+  return pts[pts.length - 1];
+}
+
+// marcheurs : à 5 h on part au travail, à 18 h (12 h le samedi) on rentre
+function walkPhase() {
+  const h = F.h, wd = F.weekday;
+  if (wd <= 5 && h === 5) return {go: true};
+  if (wd <= 4 && h === 18) return {go: false};
+  if (wd === 5 && h === 12) return {go: false};
+  return null;
+}
+
+let sel = null, hover = null;
+function draw() {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.fillStyle = '#eceadf'; cx.fillRect(0, 0, W, H);
+  // les lieux
+  for (const p of S.places) {
+    const [x, y] = px(p.x, p.y);
+    cx.fillStyle = p.town ? '#e2dccb' : '#e3e6d2';
+    cx.beginPath(); cx.arc(x, y, (p.town ? 0.95 : 1.55) * view.s, 0, 7); cx.fill();
+  }
+  // les routes : épaisseur selon le trafic de la semaine, rouge quand l'encombrement renchérit le transport
+  S.roads.forEach((r, i) => {
+    const fr = F.roads[i], a = px(r.pts[0][0], r.pts[0][1]), b = px(r.pts[1][0], r.pts[1][1]);
+    const t = Math.max(fr.week, fr.today);
+    const red = Math.min(1, (fr.mult - 1) / 0.6);
+    cx.strokeStyle = red > 0.02 ? `rgb(${150 + 90 * red},${120 - 70 * red},${90 - 50 * red})` : '#a89377';
+    cx.lineWidth = 1.5 + Math.min(9, Math.sqrt(t) * 0.5);
+    cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
+  });
+  // les bâtiments
+  for (let i = 0; i < B.length; i++) {
+    const b = B[i]; if (b.kind === 'dehors') continue;
+    const [x, y] = px(b.x, b.y); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+    const s = bsize(b);
+    cx.fillStyle = KIND[b.kind].c;
+    cx.fillRect(x - s / 2, y - s / 2, s, s);
+    if (sel && sel.type === 'b' && sel.id === i) { cx.strokeStyle = '#000'; cx.lineWidth = 2; cx.strokeRect(x - s / 2 - 3, y - s / 2 - 3, s + 6, s + 6); }
+  }
+  // le marché
+  { const m = B[S.market], [x, y] = px(m.x, m.y), s = bsize(m) * 1.6;
+    cx.fillStyle = F.marketOpen ? '#d2331f' : '#a3271d'; cx.fillRect(x - s / 2, y - s / 2, s, s);
+    cx.strokeStyle = '#fff'; cx.lineWidth = 1.5; cx.strokeRect(x - s / 2, y - s / 2, s, s);
+    if (sel && sel.type === 'm') { cx.strokeStyle = '#000'; cx.lineWidth = 2; cx.strokeRect(x - s / 2 - 3, y - s / 2 - 3, s + 6, s + 6); } }
+  // les marcheurs
+  const ph = walkPhase();
+  if (ph) {
+    const f = ph.go ? acc : acc;
+    cx.fillStyle = '#3b3b3b';
+    let drawn = 0;
+    for (const [a, b, n] of commutes) {
+      if (a === b) continue;
+      const A = B[a], Bw = B[b];
+      const [x0, y0] = ph.go ? [A.x, A.y] : [Bw.x, Bw.y], [x1, y1] = ph.go ? [Bw.x, Bw.y] : [A.x, A.y];
+      const k = Math.min(n, 3);
+      for (let j = 0; j < k; j++) {
+        const u = Math.min(1, Math.max(0, f * 1.15 - j * 0.07));
+        const [x, y] = px(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u);
+        cx.fillRect(x - 1, y - 1, 2, 2);
+        if (++drawn > 4000) break;
+      }
+      if (drawn > 4000) break;
+    }
+  }
+  // les charrettes
+  const t = F.hour + acc;
+  for (const c of F.convoys) {
+    if (t < c.t0) continue;
+    const f = Math.min(1, (t - c.t0) / Math.max(1, c.t1 - c.t0));
+    const p = pointAt(c.pts, f), [x, y] = px(p[0], p[1]);
+    const r = 2.2 + Math.min(5, Math.sqrt(c.carts)) * Math.max(0.8, Math.min(1.8, view.s / 70));
+    cx.fillStyle = GC[c.good]; cx.strokeStyle = '#fff'; cx.lineWidth = 1;
+    cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.stroke();
+  }
+  // les noms
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (const p of S.places) {
+    const near = !p.town && Math.hypot(p.x, p.y) < 2.4, [x, y] = px(p.x, p.y + (p.town ? 1.05 : near ? -1.65 : 1.65));
+    cx.font = `700 ${p.town ? 17 : 15}px Georgia, serif`;
+    cx.lineWidth = 4; cx.strokeStyle = '#eceadfcc'; cx.strokeText(p.name, x, y);
+    cx.fillStyle = '#2b2b2b'; cx.fillText(p.name, x, y);
+  }
+  { const [x, y] = px(S.outside.x, S.outside.y);
+    cx.font = 'italic 13px Georgia, serif'; cx.fillStyle = '#444'; cx.textAlign = 'right';
+    cx.lineWidth = 4; cx.strokeStyle = '#eceadfcc'; cx.strokeText(S.outside.name + ' →', x, y - 12);
+    cx.fillText(S.outside.name + ' →', x, y - 12); cx.textAlign = 'center'; }
+  { const m = B[S.market], [x, y] = px(m.x, m.y);
+    cx.font = '600 12px system-ui'; cx.fillStyle = '#a3271d';
+    cx.lineWidth = 3; cx.strokeStyle = '#eceadfcc'; cx.strokeText('Piece Hall', x, y + 16); cx.fillText('Piece Hall', x, y + 16); }
+}
+
+// ---------------------------------------------------------------- souris
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    view.x = drag.vx - dx / view.s; view.y = drag.vy + dy / view.s;
+    return;
+  }
+  const h = pick(sx, sy);
+  const tip = $('tip');
+  if (h != null) {
+    const b = B[h];
+    tip.textContent = h === S.market ? 'Piece Hall et marché' : `${b.name} · ${KIND[b.kind].n.toLowerCase()}`;
+    tip.style.display = 'block'; tip.style.left = Math.min(sx + 12, W - 220) + 'px'; tip.style.top = (sy + 12) + 'px';
+    cv.style.cursor = 'pointer';
+  } else { tip.style.display = 'none'; cv.style.cursor = 'grab'; }
+});
+cv.addEventListener('pointerup', e => {
+  const r = cv.getBoundingClientRect();
+  if (drag && !drag.moved) {
+    const h = pick(e.clientX - r.left, e.clientY - r.top);
+    if (h === S.market) select({type: 'm'});
+    else if (h != null) select({type: 'b', id: h});
+    else {
+      const [x, y] = km(e.clientX - r.left, e.clientY - r.top);
+      const pi = S.places.findIndex(p => Math.hypot(p.x - x, p.y - y) < (p.town ? 0.9 : 1.5));
+      if (pi >= 0) select({type: 'p', id: pi});
+    }
+  }
+  drag = null;
+});
+cv.addEventListener('pointerleave', () => { $('tip').style.display = 'none'; });
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const [x0, y0] = km(sx, sy);
+  view.s = Math.max(25, Math.min(900, view.s * Math.exp(-e.deltaY * 0.0015)));
+  const [x1, y1] = km(sx, sy);
+  view.x += x0 - x1; view.y += y0 - y1;
+}, {passive: false});
+function pick(sx, sy) {
+  let best = null, bd = 1e9;
+  for (let i = 0; i < B.length; i++) {
+    const b = B[i]; if (b.kind === 'dehors') continue;
+    const [x, y] = px(b.x, b.y), d = Math.hypot(x - sx, y - sy), s = bsize(b) * (i === S.market ? 1.6 : 1);
+    if (d < Math.max(6, s) && d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------- les panneaux
+let tab = 'market';
+function setTab(t) {
+  tab = t;
+  for (const k of ['market', 'sel', 'places', 'log']) $('t-' + k).classList.toggle('on', k === t);
+  renderPanel();
+}
+for (const k of ['market', 'sel', 'places', 'log']) $('t-' + k).addEventListener('click', () => setTab(k));
+function select(s) { sel = s; setTab(s.type === 'm' ? 'market' : s.type === 'p' ? 'places' : 'sel'); }
+$('panel').addEventListener('click', e => {
+  const a = e.target.closest('[data-b]');
+  if (a) {
+    const id = +a.dataset.b;
+    if (id === S.outsideBuilding) return;
+    const b = B[id]; select({type: 'b', id});
+    view.x = b.x; view.y = b.y; view.s = Math.max(view.s, 160);
+  }
+  const p = e.target.closest('[data-p]');
+  if (p) { const pl = S.places[+p.dataset.p]; view.x = pl.x; view.y = pl.y; view.s = Math.max(view.s, 120); }
+});
+
+const unit = (g, q) => q === 1 ? S.goods[g].one : S.goods[g].many;
+function spark(hist) {
+  if (hist.length < 2) return '<p class="muted">L\'historique apparaîtra au fil des samedis.</p>';
+  const v = hist.map(h => h[0]), lo = Math.min(...v), hi = Math.max(...v), span = (hi - lo) || hi * 0.1 || 1;
+  const pts = v.map((y, i) => `${(i / (v.length - 1) * 100).toFixed(2)},${(38 - (y - lo) / span * 32).toFixed(2)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 100 42" preserveAspectRatio="none" role="img" aria-label="Prix des derniers samedis"><polyline points="${pts}" fill="none" stroke="#1f2421" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function marketPanel() {
+  const M = take(X.hx_market());
+  let h = `<h2>Piece Hall et marché de Halifax</h2><p class="sub">${esc(M.hours)} · ${M.open ? '<b>ouvert</b>' : 'fermé'}${M.waiting && !M.open ? ' · des charrettes déchargent' : ''}</p>`;
+  h += `<div class="rule">${esc(M.rule)}</div>`;
+  for (const g of M.goods) {
+    const l = g.last;
+    h += `<div class="good"><h3><span><span class="dot" style="background:${GC[g.good]}"></span>${esc(g.name[0].toUpperCase() + g.name.slice(1))}</span><span>${esc(g.price)} ${le(g.one)}</span></h3>`;
+    h += `<div class="muted" style="font-size:12px">${esc(g.note)}. Prix affiché pour le prochain marché.</div>`;
+    if (l) {
+      const cls = l.var > 0.0005 ? 'up' : l.var < -0.0005 ? 'down' : '';
+      const sign = l.var > 0 ? '+' : '';
+      h += `<table><tr><th>Dernier samedi</th><th>Apporté</th><th>Demandé</th><th>Vendu</th></tr>
+        <tr><td>${esc(g.many)}</td><td>${nf(l.apport)}</td><td>${nf(l.demande)}</td><td>${nf(l.vendu)}</td></tr></table>
+        <div>Vendu à ${esc(l.prix)} ; prix suivant <b class="${cls}">${sign}${(l.var * 100).toFixed(1).replace('.', ',')} %</b>.</div>
+        <div class="note">${esc(l.reason)}</div>`;
+      h += spark(g.hist);
+      const list = (rows, more, buyers) => rows.map(r => `<a class="b" data-b="${r[0]}">${esc(r[1])}</a> ${buyers ? `${nf(r[2])} demandés, ${nf(r[3])} obtenus` : nf(r[2])}`).join(' · ') + (more ? ` · et ${more} autres` : '');
+      if (g.sellers.length) h += `<div style="margin-top:4px"><span class="muted">Ont apporté :</span> ${list(g.sellers, g.sellersMore, false)}</div>`;
+      if (g.buyers.length) h += `<div style="margin-top:4px"><span class="muted">Ont acheté :</span> ${list(g.buyers, g.buyersMore, true)}</div>`;
+    } else h += '<p class="muted">Premier marché samedi 4 janvier, 9 h.</p>';
+    h += '</div>';
+  }
+  return h;
+}
+
+function buildingPanel(id) {
+  const b = take(X.hx_building(id));
+  if (!b) return '';
+  let h = `<h2>${esc(b.name)}</h2><p class="sub">${esc(KIND[b.kind].n)} · ${esc(b.hamlet)}, ${esc(b.place)}<br>Propriétaire : ${esc(b.owner)}</p>`;
+  if (b.note) h += `<div class="note">${esc(b.note)}</div>`;
+  if (b.postes > 0) {
+    h += `<div class="kv"><div>Postes</div><div>${b.postes}</div><div>Occupés</div><div>${b.employed}${b.target < b.postes ? ` (veut ${b.target})` : ''}</div><div>Salaire du lieu, semaine pleine</div><div>${esc(b.wage)}</div><div>Caisse</div><div>${esc(b.cash)}</div></div>`;
+    if (b.workersFrom.length) h += `<p class="muted" style="margin:6px 0 0">Ses travailleurs viennent de : ${b.workersFrom.map(([k, n]) => `${esc(k)} (${n})`).join(', ')}</p>`;
+  }
+  if (b.stock.length) {
+    h += `<h3>Marchandises</h3><table><tr><th></th><th>En stock</th><th>Produit la semaine passée</th><th>Vendu</th></tr>`;
+    for (const s of b.stock) h += `<tr><td><span class="dot" style="background:${GC[s.good]}"></span>${esc(s.unit)}</td><td>${n1(s.stock)}</td><td>${n1(s.made)}</td><td>${n1(s.sold)}</td></tr>`;
+    h += '</table>';
+  }
+  if (b.shopPrices.length) {
+    h += `<h3>Au comptoir</h3><table><tr><th></th><th>Payé au marché, transport compris</th><th>Prix au comptoir (+15 %)</th><th>Demandé par semaine</th></tr>`;
+    for (const p of b.shopPrices) h += `<tr><td>${esc(p.name)}</td><td>${esc(p.bought)}</td><td>${esc(p.counter)} ${le(p.one)}</td><td>${n1(p.weekly)}</td></tr>`;
+    h += `</table><p class="muted">${b.customers} foyers clients ; ardoises en cours : ${esc(b.tabs)}.</p>`;
+  }
+  if (b.postes > 0) {
+    const a = b.accounts;
+    h += `<h3>Comptes de la semaine passée</h3><div class="kv"><div>Ventes</div><div>${esc(a.sales)}</div><div>Salaires</div><div>${esc(a.wages)}</div><div>Achats</div><div>${esc(a.purchases)}</div><div>Transport</div><div>${esc(a.transport)}</div><div>Versé au propriétaire</div><div>${esc(a.withdrawn)}</div></div>`;
+  }
+  if (b.residents.length) {
+    h += `<h3>${b.logements} logement${b.logements > 1 ? 's' : ''} · ${b.residents.reduce((s, r) => s + r.members, 0)} habitants</h3>`;
+    if (b.kind === 'maison') h += `<p class="muted" style="margin:0">Loyer : ${esc(b.rent)} par semaine et par logement.</p>`;
+    for (const r of b.residents) {
+      const bad = r.hungry >= 2 || r.arrearsRaw > 0.01;
+      const jobs = r.jobs.length ? r.jobs.map(j => j ? esc(j) : '<i>sans emploi</i>').join(' ; ') : (r.owner ? 'tient l\'établissement' : '—');
+      h += `<div class="hh${bad ? ' bad' : ''}"><b>Famille ${esc(r.name)}</b>, ${r.members} personnes${r.owner ? ' (propriétaires)' : ''}<br>
+        <span class="muted">Travail :</span> ${jobs}<br>
+        <span class="muted">Argent :</span> ${esc(r.cash)} · <span class="muted">gagné la semaine passée :</span> ${esc(r.earned)}<br>
+        <span class="muted">À la maison :</span> ${n1(r.food)} sac${r.food >= 2 ? 's' : ''} de grain
+        ${r.tabRaw > 0.004 ? ` · <span class="muted">ardoise :</span> ${esc(r.tab)}` : ''}
+        ${r.arrearsRaw > 0.004 ? ` · <span class="muted">loyer en retard :</span> ${esc(r.arrears)}` : ''}
+        ${r.reliefRaw > 0.004 ? ` · <span class="muted">secours :</span> ${esc(r.relief)}` : ''}
+        ${r.hungry >= 2 ? `<br><b>${r.hungry} jours sans assez de pain la semaine passée</b>` : ''}</div>`;
+    }
+  }
+  return h;
+}
+
+function placesPanel() {
+  let h = '<h2>Les lieux</h2><p class="sub">Population au recensement de 1801, salaires et secours de la paroisse.</p>';
+  S.places.forEach((p, i) => {
+    const P = take(X.hx_place(i));
+    const mine = sel && sel.type === 'p' && sel.id === i;
+    h += `<div class="good" style="${mine ? 'border-color:#1f2421' : ''}"><h3><a class="b" data-p="${i}">${esc(P.name)}</a><span>${nf(P.population)} hab.</span></h3>
+      <div class="kv"><div>Recensement de 1801</div><div>${nf(P.pop1801)}</div><div>Salaire, semaine pleine</div><div>${esc(P.wage)}</div>
+      <div>Postes vacants</div><div>${nf(P.vacancies)}</div><div>Chercheurs d'emploi</div><div>${nf(P.seekers)}</div>
+      <div>Secours la semaine passée</div><div>${esc(P.relief)}</div><div>Foyers qui ont eu faim</div><div>${nf(P.hungry)}</div>
+      <div>Foyers en retard de loyer</div><div>${nf(P.arrears)}</div></div>
+      ${P.wageNote ? `<div class="note">${esc(P.wageNote)}</div>` : ''}</div>`;
+  });
+  h += '<p class="muted">Règle du salaire : chaque lundi, il bouge d\'un vingtième de l\'écart entre postes vacants et chercheurs d\'emploi, sans dépasser 1 %, et seulement si l\'écart dépasse 2 % des travailleurs du lieu. Il ne descend pas sous 6 s : en dessous, on vit des secours.</p>';
+  return h;
+}
+
+function dateOf(hour) {
+  const d = new Date(Date.UTC(1800, 0, 1) + Math.floor(hour / 24) * 864e5);
+  return `${d.getUTCDate()} ${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getUTCMonth()]} ${d.getUTCFullYear()}, ${hour % 24} h`;
+}
+function logPanel() {
+  if (!F.log.length) return '<h2>Journal</h2><p class="muted">Rien encore. Les grands mouvements de prix, la tonte et la moisson s\'inscriront ici.</p>';
+  return '<h2>Journal</h2><div class="log">' + F.log.map(l => `<div><span>${esc(dateOf(l.hour))}</span>${esc(l.text)}</div>`).join('') + '</div>';
+}
+
+function renderPanel() {
+  let h = '';
+  if (tab === 'market') h = marketPanel();
+  else if (tab === 'sel') h = sel && sel.type === 'b' ? buildingPanel(sel.id) : '<h2>Fiche</h2><p class="muted">Cliquez un bâtiment sur la carte : une maison, une ferme, un atelier, une boutique.</p>';
+  else if (tab === 'places') h = placesPanel();
+  else h = logPanel();
+  const p = $('panel'), y = p.parentElement.scrollTop;
+  p.innerHTML = h;
+  p.parentElement.scrollTop = y;
+}
+
+function renderHeader() {
+  $('clock').textContent = F.date[0].toUpperCase() + F.date.slice(1);
+  const s = F.summary;
+  const prices = S.goods.map((g, i) => `<div><span class="dot" style="background:${GC[i]}"></span><span>${esc(g.name)} </span><b>${esc(F.priceText[i])}</b><span> ${le(g.one)}</span></div>`).join('');
+  $('figs').innerHTML = `<div><span>Habitants </span><b>${nf(s.population)}</b></div><div><span>Au travail </span><b>${nf(s.employed)}</b></div>
+    <div><span>Sans emploi </span><b>${nf(s.seekers)}</b></div><div><span>Foyers qui ont eu faim </span><b>${nf(s.hungry)}</b></div>${prices}`;
+}
+
+// ---------------------------------------------------------------- la boucle
+let panelDirty = true;
+function frame(now) {
+  const dt = Math.min(0.25, (now - last) / 1000); last = now;
+  if (speed > 0) {
+    acc += dt * speed;
+    let n = 0;
+    while (acc >= 1 && n < 6) { X.hx_step(1); acc -= 1; n++; }
+    if (acc >= 1) acc = 0.99;
+    if (n) {
+      F = take(X.hx_frame());
+      if (F.weeks !== weeksSeen || F.h === 2) { commutes = take(X.hx_commutes()); weeksSeen = F.weeks; }
+      renderHeader(); panelDirty = true;
+    }
+  }
+  if (panelDirty) { renderPanel(); panelDirty = false; }
+  if (W > 0) draw();
+  requestAnimationFrame(frame);
+}
+function le(u) { return (/^[aeiouhéè]/i.test(u) ? "l'" : (u === 'pièce' || u === 'toison' ? 'la ' : 'le ')) + esc(u); }
+function de(n) { return (/^[aeiouhéè]/i.test(n) ? "d'" : 'de ') + esc(n); }
+$('legend').innerHTML = '<div class="row">' + Object.entries(KIND).filter(([k]) => k !== 'dehors').map(([k, v]) => `<span><i style="background:${v.c}"></i>${v.n}</span>`).join('') + '</div>'
+  + '<div class="row">' + S.goods.map((g, i) => `<span><i style="background:${GC[i]};border-radius:50%"></i>charrette ${de(g.name)}</span>`).join('') + '<span>· points noirs : on va au travail à pied</span></div>';
+renderHeader();
+requestAnimationFrame(frame);
+// pour les tests : avancer de n heures d'un coup
+window.hxSkip = n => { X.hx_step(n); F = take(X.hx_frame()); commutes = take(X.hx_commutes()); weeksSeen = F.weeks; renderHeader(); panelDirty = true; };
+window.hxSelect = id => select({type: 'b', id});
+window.hxView = (x, y, s) => { view.x = x; view.y = y; view.s = s; };
+}
+</script>
+</body>
+</html>

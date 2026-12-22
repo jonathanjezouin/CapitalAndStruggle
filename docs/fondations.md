@@ -1,5 +1,7 @@
 # Capital & Struggle : document de départ
 
+> *Document antérieur au modèle actuel. En cas de contradiction, `objets.md` l'emporte.*
+
 *Synthèse des choix arrêtés après les quatre maquettes. Ce document complète `conception.md` (la vision du jeu) et sert de base au moteur.*
 
 ---

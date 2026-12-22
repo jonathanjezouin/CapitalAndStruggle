@@ -1,5 +1,7 @@
 # Jeu 1750–1950 — Document de conception
 
+> *Document antérieur au modèle actuel. En cas de contradiction, `objets.md` l'emporte.*
+
 Dec 8, 2026 · @Jonathan
 
 ## Vision

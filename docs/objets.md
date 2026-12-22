@@ -1,6 +1,6 @@
 # Capital & Struggle : les objets du jeu
 
-*Ce document fait référence : la branche `main` (registre de décisions, dont D10 et D11, moteur économique, Halifax) est un travail abandonné.*
+*Ce document est le modèle de référence. Les travaux antérieurs (moteur économique, Halifax, fiches de domaines) ne le suivent pas : en cas de contradiction, c'est lui qui compte. Décisions correspondantes : D23 à D33 de `decisions.md`.*
 
 *Décisions sur l'unité de base de la carte, les parcelles, le réseau, les territoires, la propriété et les pops. Ce document précise `fondations.md` (§3 et §4) et le remplace quand ils divergent. Les maquettes actuelles (`vue-parcellaire`, `vue-flux`, `vue-pops`) ne suivent pas encore ce modèle : leurs parcelles sont des polygones libres. `tuile-habitations` essaie les règles du §3.4.*
 
@@ -223,8 +223,17 @@ Le jeu se joue sur **la Terre réelle, avec des villes réelles**.
 - **Mort** : un taux périodique, qui varie selon les conditions (manque de biens de consommation, maladie, conditions de travail).
 - **Naissance** : un tirage anonyme. À chaque période, chaque pop a une probabilité de naissance, de même nature que celle de mort ; si le tirage tombe juste, une nouvelle pop apparaît. Pas de filiation entre pops. *Préférence de l'auteur, à affiner.*
 - **Où apparaît la nouvelle pop** : sur une place libre de la même tuile, sinon au plus près, sinon elle est sans logement et peut partir. *Principe accepté.*
-- **Avec quoi elle commence** : *accepté à l'essai, à revoir avec les classes* : la culture de la pop d'origine, mais aucun patrimoine. Une naissance chez des bourgeois donne donc une pop d'une classe sans patrimoine (commis, artisans) ; on ne devient bourgeois qu'en s'enrichissant. Aucun patrimoine n'est partagé à une naissance.
+- **Avec quoi elle commence** : la culture de la pop d'origine, et **aucun patrimoine**. *À affiner.* Le matériel (outils, machines) sera produit, acheté et usé dans le jeu : une pop qui naîtrait équipée créerait du matériel hors de toute production.
 - **Qui représente la pop** : très majoritairement des hommes dans les sociétés patriarcales, puis une part croissante de femmes à mesure que les lois le permettent. Tant que les lois ne sont pas adaptées, une pop représentée par une femme subit plus de mécontentement.
+
+### 8.4 Les classes
+
+*Principe accepté, règles à spécifier.* La classe n'est pas une étiquette fixe : elle **se déduit** de deux choses.
+
+- **Ce que la pop possède.** Son patrimoine comprend l'argent, les parcelles, les bâtiments et **le matériel de production**. Ce qui compte : ne posséder que sa force de travail, posséder de quoi travailler soi-même (outil, métier à tisser, terre), ou posséder de quoi faire travailler les autres.
+- **Son métier** : fileur, commis, artisan, paysan, négociant.
+
+Un commis et un fileur ne possèdent rien l'un et l'autre, mais n'ont ni le même métier ni la même vie. **Les passages viennent d'eux-mêmes** : l'artisan ruiné vend son matériel et devient ouvrier ; celui qui embauche devient bourgeois.
 
 ## 9. Les actes
 
@@ -256,21 +265,30 @@ Chaque objet sélectionnable remplit les mêmes rubriques : **identité**, **lie
 
 Un clic désigne l'objet le plus précis sous le curseur. Un deuxième clic au même endroit remonte d'un niveau (de la pop à la parcelle, de la parcelle à la tuile, de la tuile à la commune).
 
-## 11. Calques
+## 11. Le style visuel
+
+- **3D en voxels**, dans l'esprit de *Station to Station*. Référence : `prototypes/essai-styles` (`voxels.js`, `train.html`).
+- **Tout est généré par le code**, à partir de l'état du jeu : pas de modèle fait à la main par défaut. Personnages expressifs, animations fines et monuments pourront demander des retouches.
+- **Tailles de voxel essayées** : 1 m pour le sol, 75 cm pour les bâtiments, 50 cm pour les véhicules.
+- **Caméra libre** : tourner, incliner, déplacer, zoomer. C'est elle qui permet de voir ce qu'un bâtiment masque, y compris les flux.
+- **La densité et l'époque se lisent sur le bâti** : chaume, puis tuile, puis ardoise ; maisons basses, puis étages.
+- **Cible : l'ordinateur.**
+- **Reste à prouver** : la fluidité à l'échelle d'une ville entière, et la simplification de ce qui est loin.
+
+## 12. Calques
 
 Charge du réseau, mouvement des pops et des charrettes, densité, classes, chômage et revenus, relief et ruptures, sols, villes, régions naturelles, régions culturelles, territoires politiques, propriétaires, âge des parcelles bâties.
 
-## 12. Questions ouvertes
+## 13. Questions ouvertes
 
 1. **Le marché** : où une pop achète-t-elle, et comment se forment les prix ?
 2. **Le seuil de rupture** : à partir de quel écart d'altitude entre deux tuiles a-t-on une falaise ?
 3. **Les places par tuile** : les valeurs du §3.4 sont à régler en jouant. Combien de pops travaillent sur une tuile de travail ?
-4. **Le changement de classe** : quelles conditions exactes ?
+4. **Les classes** : quelles classes exactement, et à partir de quels seuils de patrimoine passe-t-on de l'une à l'autre (§8.4) ?
 5. **Les ménages mixtes** (le père journalier, les enfants fileurs) : une pop, ou deux ?
 6. **Les groupes de tuiles** : quelles tailles, combien de niveaux ?
 7. **Les juridictions qui se chevauchent** (paroisse religieuse et commune civile, seigneuries) : plus tard.
 8. **La tuile du marché** : quelle fonction, et quels types pour la distribution et le stockage ?
-9. **La naissance d'une pop dans une maison bourgeoise** : quelle classe, et avec quel argent (§8.3) ?
+9. **La naissance dans une maison bourgeoise** : une pop sans patrimoine, donc de quelle classe et de quel métier (§8.3) ?
 10. **Expropriation** : faut-il des percées tardives plus chères que dans la maquette ? Pas tranché.
-11. **Le style visuel** : voxels ou 2D vue de dessus ? À choisir sur `prototypes/essai-styles`.
-12. **Les classes et les passages de l'une à l'autre** : à concevoir. Qu'est-ce qui définit la classe d'une pop : ce qu'elle possède, son métier, ou les deux ?
+11. **Le matériel de production** : quels objets, comment sont-ils produits, vendus, usés, et où sont-ils placés ?

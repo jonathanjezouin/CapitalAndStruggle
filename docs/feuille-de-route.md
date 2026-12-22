@@ -1,0 +1,43 @@
+# Feuille de route
+
+*Vue d'ensemble vivante, revue chaque semaine. Voir `methode.md` pour la façon de s'en servir.*
+
+> **2026-12-22.** Le modèle a changé de base : tuiles d'un hectare, pops de 100, voxels (`objets.md`, D23 à D33). Le moteur Rust, Halifax et la maquette de Kettleford sont mis de côté. **Étape en cours : spécifier les objets**, un par conversation (classes, matériel de production, marché, etc.). Les jalons et chantiers ci-dessous datent d'avant et seront à revoir ensuite.
+
+## Jalons
+
+Chaque jalon a un critère de réussite. On ne passe au suivant que lorsqu'il est atteint, ou lorsqu'une décision l'a modifié.
+
+| # | Jalon | Critère de réussite | Statut |
+|---|---|---|---|
+| J0 | Maquettes et fondations | Une vision et un modèle spatial arrêtés (`conception.md`, `fondations.md`) | ✅ atteint |
+| J1 | **Une ville qui pousse parce que l'économie l'exige** | Kettleford, produite par le moteur Rust, croît sans dates fixes : les filatures naissent quand elles sont rentables, et les logements suivent l'emploi. Même graine, même résultat. | 🔨 en cours |
+| J2 | Des propriétaires qui vivent | Familles, héritage, mariage, prestige ; la terre circule entre acteurs | à venir |
+| J3 | Premier prototype jouable | Un personnage joueur achète, lotit, bâtit une filature avec les mêmes verbes que les PNJ | à venir |
+| J4 | Échelle régionale | Plusieurs villes, un réseau régional, le détail paresseux, la vue régionale. Le Lancashire s'industrialise tout seul. | à venir |
+| J5 | Personnages et influence | Le graphe d'influence, les idées comme positions, le relais de personnages | à venir |
+| J6+ | Europe, monde, politique, finance | À découper le moment venu | flou, volontairement |
+
+## Chantiers du jalon en cours (J1)
+
+Seuls les premiers sont détaillés. La liste bougera.
+
+| # | Chantier | Statut | Fiche |
+|---|---|---|---|
+| 00 | Carte des interactions (`interactions.md`) : relire et corriger le brouillon | ✅ terminé (D20, D21, D22) | — |
+| 01 | Squelette Rust : espace de travail Cargo, temps, hasard à graine, tests de déterminisme | à cadrer | — |
+| 02 | Prototype économique minimal : une ville, quelques biens, sans affichage, sortie en courbes. Objectif : vérifier tôt que l'émergence fonctionne. | à cadrer | — |
+| 02b | Test de charge du moteur : 100 000 parcelles et 10 000 acteurs pendant 200 ans simulés, chronométrés | à cadrer, après 01 | — |
+| 03 | Portage du relief, des champs et des chemins (maquette v4) en Rust | plus tard | — |
+| 04 | Visionneuse web lisant l'export du moteur | plus tard | — |
+| 05 | Croissance de la ville pilotée par l'économie | plus tard | — |
+
+*Le 00 est une conversation de conception, sans code. Les 02 et 02b traitent les deux grands risques (émergence, performances) : à faire tôt.*
+
+## Conception des domaines
+
+En parallèle, sans limite, depuis le téléphone : voir `domaines/`. Les notions à mûrir en premier pour J1 sont l'« unité » de bâtiment (Bâti), les marchés et les établissements (Économie), et les groupes de population (Société).
+
+## Chantier actif
+
+Aucun. On spécifie d'abord les objets de `objets.md` (§13 pour les questions ouvertes). Première conversation recommandée : les classes et le matériel de production.
