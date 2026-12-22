@@ -219,7 +219,9 @@ Le jeu se joue sur **la Terre réelle, avec des villes réelles**.
 ### 8.3 Pistes, pas encore décidées
 
 - **Mort** : un taux périodique, qui varie selon les conditions (manque de biens de consommation, maladie, conditions de travail).
-- **Naissance** : un taux de même nature. Reste à fixer où apparaît la nouvelle pop. *Proposition* : chaque pop a une **jauge** où s'accumulent naissances et décès. Pleine, une pop fille naît de la pop mère, avec sa classe, sa culture et ses opinions, et prend une place libre dans la tuile, sinon au plus près, sinon elle est sans logement et peut partir. Vide, la pop disparaît. La pop compte toujours pour 100.
+- **Naissance** : un tirage anonyme. À chaque période, chaque pop a une probabilité de naissance, de même nature que celle de mort ; si le tirage tombe juste, une nouvelle pop apparaît. Pas de filiation entre pops. *Préférence de l'auteur, à affiner.*
+- **Où apparaît la nouvelle pop** : sur une place libre de la même tuile, sinon au plus près, sinon elle est sans logement et peut partir. *Principe accepté.*
+- **Avec quoi elle commence** : *proposition, non validée* : la culture de la pop d'origine, mais aucun patrimoine. Une naissance chez des bourgeois donne donc une pop d'une classe sans patrimoine (commis, artisans) ; on ne devient bourgeois qu'en s'enrichissant. Aucun patrimoine n'est partagé à une naissance.
 - **Qui représente la pop** : très majoritairement des hommes dans les sociétés patriarcales, puis une part croissante de femmes à mesure que les lois le permettent. Tant que les lois ne sont pas adaptées, une pop représentée par une femme subit plus de mécontentement.
 
 ## 9. Les actes
@@ -266,4 +268,6 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 6. **Les groupes de tuiles** : quelles tailles, combien de niveaux ?
 7. **Les juridictions qui se chevauchent** (paroisse religieuse et commune civile, seigneuries) : plus tard.
 8. **La tuile du marché** : quelle fonction, et quels types pour la distribution et le stockage ?
-9. **Le patrimoine d'une maison bourgeoise qui se dédouble** : partagé, ou gardé par l'aîné ?
+9. **La naissance d'une pop dans une maison bourgeoise** : quelle classe, et avec quel argent (§8.3) ?
+10. **Expropriation** : faut-il des percées tardives plus chères que dans la maquette ? Pas tranché.
+11. **Le style visuel** : voxels ou 2D vue de dessus ? Pas tranché.
