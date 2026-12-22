@@ -37,3 +37,8 @@
 | D31 | 2026-12-22 | La classe d'une pop se déduit de ce qu'elle possède et de son métier. Le matériel de production fait partie du patrimoine. | Les passages entre classes viennent d'eux-mêmes. Règles à spécifier. | `objets.md` §8.4 |
 | D32 | 2026-12-22 | Le jeu est rendu en 3D, en voxels générés par le code, avec une caméra libre. Remplace D15 pour le rendu. | Densité, relief et bâtiments se lisent ; choix de l'auteur sur essai comparé. | `objets.md` §11 |
 | D33 | 2026-12-22 | La cible est l'ordinateur ; le téléphone sert aux essais et aux échanges. | Choix de l'auteur. | `objets.md` §11 |
+| D34 | 2026-12-22 | Première économie : des lieux d'habitation où l'on consomme, des lieux de travail où l'on produit. Pas d'aristocrates pour l'instant ; travail salarié à la journée. | Simplifier pour faire tourner la boucle. | `objets.md` §14 |
+| D35 | 2026-12-22 | Chaque lieu de travail a une caisse et appartient à une pop bourgeoise ; terres et logements ont eux aussi un propriétaire. | L'argent circule sans sortir de nulle part. | `objets.md` §14 |
+| D36 | 2026-12-22 | Les prix suivent les stocks, les salaires suivent les places vides et les candidats. Un marché extérieur au bord de la carte achète et vend. | Boucle qui se corrige seule. | `objets.md` §14 |
+| D37 | 2026-12-22 | Toute marchandise passe par le marché, qui sert de stock. Le transport coûte selon la distance, sans charretiers simulés au début. | Version simple. | `objets.md` §14 |
+| D38 | 2026-12-22 | La ferme est un lieu de travail unique avec ses champs, même dispersés. Elle paie ses journaliers d'abord en nourriture, puis en argent. | Une pop paysanne travaille sur beaucoup de tuiles. | `objets.md` §14 |

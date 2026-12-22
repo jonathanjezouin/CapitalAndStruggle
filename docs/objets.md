@@ -292,3 +292,19 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 9. **La naissance dans une maison bourgeoise** : une pop sans patrimoine, donc de quelle classe et de quel métier (§8.3) ?
 10. **Expropriation** : faut-il des percées tardives plus chères que dans la maquette ? Pas tranché.
 11. **Le matériel de production** : quels objets, comment sont-ils produits, vendus, usés, et où sont-ils placés ?
+
+## 14. L'économie de base
+
+*Première version, volontairement simple (D34 à D38). Les valeurs sont à régler.*
+
+- **Consommation d'une pop**, dans l'ordre : nourriture, logement, chauffage, vêtements. Les attentes augmentent avec la classe. Unité : ce qu'une pop consomme en un mois.
+- **Lieux de travail** : ferme, mine de charbon, atelier ou filature, marché.
+- **Propriété** : lieux de travail, terres et logements ont un propriétaire, une pop bourgeoise au départ. L'employeur paie les salaires, vend et garde le profit ; le bailleur touche les loyers.
+- **Ajustements** : stock bas, prix en hausse ; places vides, salaire en hausse ; candidats nombreux, salaire en baisse.
+- **Changer de travail** : au-delà d'un seuil de mécontentement, la pop compare les lieux de travail accessibles. Sans place libre, elle reste, même mal payée.
+- **Distance maximale d'embauche** : une heure de marche, environ 40 tuiles par la route, moins en pente.
+- **Marché** : toute marchandise y passe et y est stockée, dont le grain entre deux récoltes. Un marché extérieur, au bord de la carte, achète et vend.
+- **Ferme** : un lieu de travail et ses champs, même dispersés (plusieurs parcelles). La pop est embauchée par la ferme et va au champ du moment. Elle est payée d'abord en nourriture, puis en argent.
+- **Fiche d'une pop** : trajet, besoins couverts ou non, arbitrage écrit en clair, avec sa raison. On la sélectionne depuis son logement ou son travail.
+
+**En discussion** : la surface cultivée par pop (100 à 150 tuiles, ordre de grandeur de mémoire, à vérifier) ; une ferme de subsistance réunissant logement et travail, qui ajouterait un type bâti à D25, face à une grande ferme salariée.
