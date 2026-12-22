@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le petit train</title>
+<meta name="claude:search" content="Un petit train à vapeur en voxels qui tourne sur un diorama de sept tuiles hexagonales : gare, ponts de pierre, tunnel, passages à niveau et village. On le fait siffler, accélérer ou s’arrêter, on tourne la caméra librement, on le suit ou on monte à bord. Comme un train électrique miniature.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9d3bf}
+body{font:600 17px/1.2 "Hanken Grotesk",system-ui,sans-serif;color:#2a231b}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#n{position:fixed;inset:0;background:#0b0a0c;opacity:0;pointer-events:none;transition:opacity .18s}
+h1{position:fixed;left:18px;top:14px;margin:0;padding:8px 13px;border-radius:10px;background:rgba(246,239,220,.86);font-size:27px;line-height:1;pointer-events:none}
+nav{position:fixed;left:12px;right:12px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+nav div{display:flex;gap:3px;background:#2a231b;padding:4px;border-radius:12px}
+button{font:inherit;min-height:48px;padding:6px 15px;border:0;border-radius:9px;background:transparent;color:#fbf2dd;cursor:pointer}
+button:hover{background:#4a4034}button[aria-pressed=true]{background:#efb94a;color:#2a231b}
+button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#si{background:#be3226;color:#fff;font-size:20px;padding:6px 24px}#si:active{transform:translateY(2px)}
+#e{position:fixed;inset:40% 20px auto;text-align:center}
+@media(max-width:600px){button{padding:6px 11px;font-size:16px}h1{font-size:22px;left:12px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="n"></div><h1>Le petit train</h1>
+<nav>
+<div><button id="si">Siffler</button></div>
+<div id="al"><button data-a="0" aria-pressed="false">Arrêt</button><button data-a="1" aria-pressed="false">Doucement</button><button data-a="2" aria-pressed="true">En route</button><button data-a="3" aria-pressed="false">Vite</button></div>
+<div id="ca"><button data-c="tout" aria-pressed="true">Tout voir</button><button data-c="suivre" aria-pressed="false">Suivre</button><button data-c="bord" aria-pressed="false">À bord</button></div>
+<div><button id="so" aria-pressed="false">Bruit du train</button></div>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="scene.js"></script><script src="voxels.js"></script><script src="train.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c');let P=null;
+try{P=PetitTrain(cv)}catch(e){console.error(e);const p=document.createElement('p');p.id='e';p.textContent='Le petit train a besoin de WebGL et d’une connexion.';document.body.append(p)}
+if(P){
+let ac=null,son=false,t0=0;
+const audio=()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();return ac};
+const bruit=(d,v,f)=>{const n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),b=n.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=(Math.random()*2-1)*(1-i/b.length)**2;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=n;q.type='bandpass';q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(ac.destination);s.start()};
+const siffler=()=>{P.siffler();try{const a=audio(),t=a.currentTime,g=a.createGain();g.connect(a.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.06);g.gain.setValueAtTime(.09,t+.8);g.gain.linearRampToValueAtTime(0,t+1.15);for(const f of[622,784,988]){const o=a.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f*.93,t);o.frequency.linearRampToValueAtTime(f,t+.1);o.frequency.setValueAtTime(f,t+.85);o.frequency.linearRampToValueAtTime(f*.9,t+1.15);o.connect(g);o.start(t);o.stop(t+1.2)}bruit(1,.05,2400)}catch{}};
+P.surTour=()=>{if(son&&ac)bruit(.16,.32,420)};
+const choix=(id,b)=>$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const allure=a=>{P.marche=a>0;if(a)P.allure=a;etat.a=a;choix('al',$('al').children[a])},camera=m=>{P.V.mode=m;etat.c=m;choix('ca',$('ca').querySelector(`[data-c=${m}]`))},etat={a:2,c:'tout'};
+$('si').onclick=siffler;$('al').onclick=e=>{const b=e.target.closest('[data-a]');if(b)allure(+b.dataset.a)};$('ca').onclick=e=>{const b=e.target.closest('[data-c]');if(b)camera(b.dataset.c)};
+$('so').onclick=()=>{son=!son;if(son)audio();$('so').setAttribute('aria-pressed',son)};
+/* un doigt : tourner ; deux doigts, clic droit ou Maj : déplacer ; molette ou pincement : zoomer */
+const D=new Map(),V=P.V;let ec=0,mi=null;const zoom=f=>V.D=Math.max(90,Math.min(900,V.D/f)),glisse=(dx,dy)=>{const k=V.D*.0008,c=Math.cos(V.yaw),s=Math.sin(V.yaw);V.x=Math.max(-140,Math.min(140,V.x-(dx*c+dy*1.5*s)*k));V.y=Math.max(-130,Math.min(130,V.y-(-dx*s+dy*1.5*c)*k))};
+cv.oncontextmenu=e=>e.preventDefault();cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);D.set(e.pointerId,[e.clientX,e.clientY]);ec=0};
+cv.onpointermove=e=>{const p=D.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];D.set(e.pointerId,[e.clientX,e.clientY]);if(D.size===2){const[a,b]=[...D.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(ec){zoom(d/ec);glisse(m[0]-mi[0],m[1]-mi[1])}ec=d;mi=m}else if(e.buttons&2||e.shiftKey)glisse(dx,dy);else{V.yaw-=dx*.006;V.pit=Math.max(.12,Math.min(1.5,V.pit+dy*.005))}};
+cv.onpointerup=cv.onpointercancel=e=>{D.delete(e.pointerId);ec=0};cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0012))},{passive:false});
+const dim=()=>P.taille(innerWidth,innerHeight,Math.min(2,devicePixelRatio||1));addEventListener('resize',dim);dim();
+const hot=window.claude?.hot,re=d=>{if(d?.V){Object.assign(V,d.V);allure(d.a);camera(d.c)}};hot?.snapshot?.(()=>({...etat,V:{x:V.x,y:V.y,yaw:V.yaw,pit:V.pit,D:V.D}}));hot?.ready?hot.ready(re):re(hot?.data);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)allure(0);
+const im=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;P.avance(dt);$('n').style.opacity=P.rendre(innerWidth,innerHeight,dt);requestAnimationFrame(im)};requestAnimationFrame(im);window.__p=P}
+}
+</script>
+</body>
+</html>

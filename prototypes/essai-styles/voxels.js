@@ -25,16 +25,17 @@ class Mod{constructor(x,y,z){this.d=[x,y,z];this.v=new Array(x*y*z)}
 const X0=-165,Y0=-150,NX=330,NY=300,HB=-9;let HT;
 const sol=(x,y)=>{const i=Math.round(x-X0-.5),j=Math.round(y-Y0-.5);return HT[Math.max(0,Math.min(NX-1,i))+NX*Math.max(0,Math.min(NY-1,j))]};
 const ROCHE=[[150,136,114],[132,120,102],[160,147,124],[120,110,96]],TERRE=[[134,100,68],[120,88,60],[146,112,78]];
-function terrain(B){HT=new Float32Array(NX*NY).fill(-99);const C=new Array(NX*NY),RT=new Int8Array(NX*NY),RH=new Float32Array(NX*NY);
+/* mod : retouche facultative de chaque case (voie ferrée, rivière) ; mod.net : cases où la limite de tuile reste nette */
+function terrain(B,mod){HT=new Float32Array(NX*NY).fill(-99);const C=new Array(NX*NY),RT=new Int8Array(NX*NY),RH=new Float32Array(NX*NY);
  const peint=(t,r,w,k,cond)=>{for(let j=1;j<r.p.length;j++){const a=r.p[j-1],b=r.p[j],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.7));for(let e=0;e<=n;e++){const z=[a[0]+(b[0]-a[0])*e/n,a[1]+(b[1]-a[1])*e/n,a[2]+(b[2]-a[2])*e/n],h=rz(t,r,z);for(let y=Math.floor(z[1]-w-Y0);y<=z[1]+w-Y0;y++)for(let x=Math.floor(z[0]-w-X0);x<=z[0]+w-X0;x++){if(x<0||y<0||x>=NX||y>=NY||Math.hypot(x+.5+X0-z[0],y+.5+Y0-z[1])>w)continue;const i=x+NX*y;if(k>=RT[i]||RT[i]===0){RT[i]=k;RH[i]=h}}}}};
  for(const k of VUES){const t=M.get(k);geo(t).road.forEach((r,i)=>{const c=t.links[i].c;if(c>1)peint(t,r,CL[c].w/2+2,1)})}
  for(const k of VUES){const t=M.get(k);geo(t).road.forEach((r,i)=>{const c=t.links[i].c;peint(t,r,CL[c].w/2,2+c);if(i>1)peint(t,{...r,p:r.p.slice(-2)},CL[c].w/2+1.5,2+c)})}
- for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=i+X0+.5,y=j+Y0+.5,t=tuile(x+(lisse(x/9,y/9,5)-.5)*7,y+(lisse(x/9,y/9,6)-.5)*7);if(!t||!VUES.includes(key(t.q,t.r)))continue;const n=i+NX*j,g=H(i,j,51),L=lisse(x/13,y/13,8);let c,h=zAt(t,x,y);
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=i+X0+.5,y=j+Y0+.5,F=mod?.net(x,y)?0:7,t=tuile(x+(lisse(x/9,y/9,5)-.5)*F,y+(lisse(x/9,y/9,6)-.5)*F);if(!t||!VUES.includes(key(t.q,t.r)))continue;const n=i+NX*j,g=H(i,j,51),L=lisse(x/13,y/13,8);let c,h=zAt(t,x,y);
   if(RT[n]){h=RH[n];const k=RT[n]-2;c=k<0?[[204,196,176],[126,142,78]][lit(t)?0:1]:k===3?((i+j)%2?[134,130,124]:[148,144,137]):k===2?[190,178,150]:[180,152,108]}
   else if(t.type==='champ'){const a=H(id(t),22)*PI,u=Math.floor((x*Math.sin(a)+y*Math.cos(a))/2);c=H(id(t),21)<.5?(u%2?[206,178,88]:[186,156,72]):(u%2?[138,164,72]:[112,138,60])}
   else if(t.type==='bois')c=L>.55?[96,120,58]:[82,106,52];
   else{const d=t.type==='travail'?.8:Math.min(.85,(t.pops-1.5)/8);c=lisse(x/6,y/6,9)*.6+L*.4<d?[178,158,124]:L>.55?[134,164,76]:[120,150,68]}
-  h=Math.round(h*2)/2;HT[n]=h;C[n]=gri(c,.94+g*.12)}
+  if(mod)[h,c]=mod.case(x,y,h,c,t,RT[n]>0);h=Math.round(h*2)/2;HT[n]=h;C[n]=gri(c,.94+g*.12)}
  const ht=(i,j)=>i<0||j<0||i>=NX||j>=NY||HT[i+NX*j]<-90?HB:HT[i+NX*j];
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const n=i+NX*j,h=HT[n];if(h<-90)continue;const x=i+X0,y=j+Y0,up=(a,b)=>ht(i+a,j+b)>h?1:0,ao=(a,b)=>AO[3-Math.min(3,up(a,0)+up(0,b)+up(a,b))];
   B.quad([[x,h,y],[x,h,y+1],[x+1,h,y+1],[x+1,h,y]],0,1,0,C[n],[ao(-1,-1),ao(-1,1),ao(1,1),ao(1,-1)]);
@@ -63,7 +64,7 @@ function bouge(tm){let n=0;for(const p of PAS){const o=ou(p,tm),c=Math.cos(o.a),
 let trait=new T.Group();sc.add(trait);
 function contour(sel,tout){trait.traverse(o=>o.geometry?.dispose());trait.clear();for(const k of VUES){if(k!==sel&&!tout)continue;const t=M.get(k),B=new Buf(64),P=[0,1,2,3,4,5].flatMap(d=>edgePts(t,d,false)),L=k===sel?.55:.3,col=k===sel?[190,58,28]:[255,252,240];P.forEach((p,i)=>{const q=P[(i+1)%P.length],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);if(l<.01)return;const nx=-dy/l*L,ny=dx/l*L,za=p[2]+.7,zb=q[2]+.7;B.quad([[p[0]-nx,za,p[1]-ny],[p[0]+nx,za,p[1]+ny],[q[0]+nx,zb,q[1]+ny],[q[0]-nx,zb,q[1]-ny]],0,1,0,col)});trait.add(new T.Mesh(B.geo(),new T.MeshBasicMaterial({color:k===sel?'#d8401c':'#fffbe8',side:T.DoubleSide,toneMapped:false,depthTest:k!==sel})))}}
 let faces=0;
-return{construire(){monde.traverse(o=>{if(o.geometry&&!ARB.includes(o.geometry))o.geometry.dispose()});monde.clear();const B=new Buf(200000);terrain(B);feu=null;for(const k of VUES){const t=M.get(k);t.houses.forEach(h=>maison(B,h));if(t.type==='travail'){const u=usine(t);if(u){maison(B,u,{mur:[176,100,74],toit:TOIT.ardoise,fl:5,pas:4,lg:2,hf:3});feu=[u.cx,cheminee(B,u),u.cy]}}}
+return{kit:{T,rd,sc,cam,mat,monde,Buf,Mod,ARB,boite,maison,terrain,sol,jit,gri,bouge,passants:l=>PAS=l},construire(){monde.traverse(o=>{if(o.geometry&&!ARB.includes(o.geometry))o.geometry.dispose()});monde.clear();const B=new Buf(200000);terrain(B);feu=null;for(const k of VUES){const t=M.get(k);t.houses.forEach(h=>maison(B,h));if(t.type==='travail'){const u=usine(t);if(u){maison(B,u,{mur:[176,100,74],toit:TOIT.ardoise,fl:5,pas:4,lg:2,hf:3});feu=[u.cx,cheminee(B,u),u.cy]}}}
  const g=new T.Mesh(B.geo(),mat);g.castShadow=g.receiveShadow=true;monde.add(g);faces=B.n;const A=arbres();ARB.forEach((G,k)=>{const L=A.filter(a=>a.v===k);if(!L.length)return;const I=new T.InstancedMesh(G,mat,L.length);L.forEach((a,i)=>{Q.setFromAxisAngle(UP,Math.floor(H(a.x*9,a.y*9)*4)*PI/2+.2);vp.set(a.x,sol(a.x,a.y),a.y);vs.setScalar(a.r/(k===3?1.9:3));I.setMatrixAt(i,m4.compose(vp,Q,vs))});I.castShadow=I.receiveShadow=true;I.frustumCulled=false;monde.add(I)});PAS=passants();rd.shadowMap.needsUpdate=true;return faces},
  contour,taille(w,h,d){rd.setPixelRatio(d);rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()},
  rendre(v,h,tm){bouge(tm);const D=h/2/Math.tan(12*PI/180)/v.k,e=.72,x=v.x,z=v.y;cam.position.set(x+Math.sin(v.r)*Math.cos(e)*D,6+Math.sin(e)*D,z+Math.cos(v.r)*Math.cos(e)*D);cam.lookAt(x,6,z);rd.render(sc,cam)},
