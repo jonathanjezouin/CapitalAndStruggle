@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deux styles, une même ville</title>
+<meta name="claude:search" content="Comparaison de deux styles graphiques pour un jeu de ville historique : la même scène de sept tuiles hexagonales en voxels 3D et en 2D vue de dessus. On la fait passer du hameau au tissu dense, on zoome, on tourne la vue, on sélectionne une tuile dans les deux images à la fois.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:#26231f;color:#f6f0e2;font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px}
+h1{font-size:22px;line-height:1.1;margin:0 auto 0 0;font-weight:650}
+.g{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;min-height:44px;min-width:44px;padding:6px 13px;border:0;border-radius:6px;background:#46413a;color:inherit;cursor:pointer}
+button:hover{background:#5a544b}button[aria-pressed=true]{background:#e8b44c;color:#221c10;font-weight:650}
+button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3px;min-height:0}
+section{position:relative;overflow:hidden;background:#d9d3bf;touch-action:none;cursor:grab}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+h2{position:absolute;left:12px;top:12px;margin:0;padding:5px 11px;border-radius:6px;background:rgba(38,35,31,.84);font-size:17px;pointer-events:none}
+#etat{margin:0;padding:8px 16px;font-size:15px;color:#d8cfbb}
+#err{position:absolute;inset:auto 16px 16px;color:#26231f}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}h1{width:100%;font-size:20px}button{padding:6px 10px}header{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header><h1>Deux styles, une même ville</h1>
+<div class="g" id="ages"></div>
+<div class="g"><button id="rg" aria-label="Tourner les voxels à gauche">⟲</button><button id="rd" aria-label="Tourner les voxels à droite">⟳</button><button id="zo" aria-label="Dézoomer">−</button><button id="zi" aria-label="Zoomer">+</button><button id="tu" aria-pressed="false">Tuiles</button></div></header>
+<main><section id="a"><canvas></canvas><h2>Voxels</h2></section><section id="b"><canvas></canvas><h2>Vue de dessus</h2></section></main>
+<p id="etat"></p>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="scene.js"></script><script src="voxels.js"></script><script src="dessus.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),A=$('a'),B=$('b'),ET=ages(),v={x:0,y:0,k:3,r:-.35};let age=2,sel='0,0',tout=false,VX=null,DS=null,Ls={},t0=0,tm=0;
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const texte=()=>{const t=M.get(sel),n={champ:'Champs',bois:'Bois',hab:'Habitations',travail:'Lieu de travail'}[t.type];$('etat').textContent=`${n}${t.pops?`, ${t.pops} pop${t.pops>1?'s':''} (${t.pops*100} habitants)`:''}, altitude ${t.h} m. Touchez une tuile pour la sélectionner dans les deux vues, glissez pour vous déplacer.`};
+const cont=()=>{VX?.contour(sel,tout);DS?.contour(sel,tout);texte()};
+const bati=()=>{load(ET[age]);VX?.construire();DS?.construire();cont();$('ages').innerHTML=AGES.map((a,i)=>`<button data-i="${i}" aria-pressed="${i===age}">${a.n}</button>`).join('')};
+const dim=()=>{const d=Math.min(2,devicePixelRatio||1);for(const[k,s]of[['a',A],['b',B]]){const w=s.clientWidth,h=s.clientHeight;Ls[k]={w,h,d};if(k==='b'){const c=s.firstChild;c.width=w*d;c.height=h*d}else VX?.taille(w,h,d)}};
+const image=t=>{if(!calme)tm+=Math.min(.1,(t-t0)/1000);t0=t;VX?.rendre(v,Ls.a.h,tm);DS?.rendre(v,Ls.b.w,Ls.b.h,Ls.b.d,tm);requestAnimationFrame(image)};
+const zoom=f=>v.k=Math.max(1.2,Math.min(16,v.k*f));
+$('ages').onclick=e=>{const b=e.target.closest('[data-i]');if(b){age=+b.dataset.i;bati()}};
+$('rg').onclick=()=>v.r-=PI/6;$('rd').onclick=()=>v.r+=PI/6;$('zi').onclick=()=>zoom(1.35);$('zo').onclick=()=>zoom(1/1.35);
+$('tu').onclick=()=>{tout=!tout;$('tu').setAttribute('aria-pressed',tout);cont()};
+for(const s of[A,B]){const pts=new Map();let bouge=0,ec=0;
+ s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)bouge=0;ec=0};
+ s.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(ec)zoom(d/ec);ec=d;bouge=99;return}bouge+=Math.hypot(dx,dy);if(bouge<6)return;const Y=s===A?dy/.66:dy,c=s===A?Math.cos(v.r):1,n=s===A?Math.sin(v.r):0;v.x=Math.max(-150,Math.min(150,v.x-(dx*c+Y*n)/v.k));v.y=Math.max(-135,Math.min(135,v.y-(-dx*n+Y*c)/v.k))};
+ s.onpointercancel=e=>pts.delete(e.pointerId);
+ s.onpointerup=e=>{pts.delete(e.pointerId);if(bouge>=6)return;const r=s.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let k;if(s===A)k=VX?.viser(x/r.width*2-1,1-y/r.height*2);else{const t=tuile(v.x+(x-r.width/2)/v.k,v.y+(y-r.height/2)/v.k);k=t&&key(t.q,t.r)}if(k&&VUES.includes(k)){sel=k;cont()}};
+ s.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015))},{passive:false})}
+const img=n=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src='textures/'+n+'.jpg'});
+const dit=(s,m)=>{const p=document.createElement('p');p.id='err';p.textContent=m;s.append(p)};
+load(ET[age]);
+try{VX=Voxels(A.firstChild)}catch(e){console.error(e);dit(A,'La vue en voxels a besoin de WebGL et d’une connexion (bibliothèque three.js).')}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({age,sel,v}));const reprise=d=>{if(d?.v){age=d.age;sel=d.sel;Object.assign(v,d.v)}};hot?.ready?hot.ready(reprise):reprise(hot?.data);
+Promise.all(['herbe','terre','champ'].map(img)).then(([herbe,terre,champ])=>{DS=Dessus(B.firstChild,{herbe,terre,champ})}).catch(()=>dit(B,'Textures introuvables.')).then(()=>{const L=Math.min(A.clientWidth,A.clientHeight*1.25);if(v.k===3)v.k=Math.max(1.6,L/200);dim();bati();new ResizeObserver(dim).observe(A);requestAnimationFrame(image)});
+window.__e={v,get faces(){return VX.construire()},set age(i){age=i;bati()},get sel(){return sel}};
+}
+</script>
+</body>
+</html>

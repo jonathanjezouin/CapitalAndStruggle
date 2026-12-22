@@ -5,6 +5,7 @@ Simulation historique du capitalisme mondial, 1750–1950.
 - `docs/conception.md` : document de conception initial.
 - `docs/fondations.md` : document de départ (modèle spatial, acteurs, processus de croissance, pistes, choix techniques, feuille de route).
 - `prototypes/tuile-habitations/` : dix-neuf tuiles d’un hectare en relief. On ajoute des pops, on ouvre des routes, on change l’altitude, et la tuile passe du hameau au tissu dense.
+- `prototypes/essai-styles/` : la même scène de sept tuiles en voxels 3D (three.js) et en 2D vue de dessus, pour choisir le style du jeu. `scene.js` contient la scène commune, `voxels.js` et `dessus.js` les deux rendus. Textures d’herbe, de terre et de culture reprises de `TheAgeOfCapital`.
 - `docs/objets.md` : décisions sur les unités de base et les objets du jeu : tuile hexagonale d’un hectare (une altitude, des ruptures), parcelles faites de tuiles, routes et rivières de centre à centre, territoires, vraie Terre, propriété, pops de 100 habitants (la pop bourgeoise comme « maison »), personnages qui dirigent une pop, actes, sélection.
 - `prototypes/maquette-carte/index.html` : maquette jetable, rendu réaliste en WebGL 2 (paysage généré par shader à partir des données de la grille hexagonale de 1 km). Terrain fictif, règles factices.
 - `prototypes/maquette-carte/v1-schematique.html` : première version, rendu schématique en Canvas 2D (gardée pour comparaison).

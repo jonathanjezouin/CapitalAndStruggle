@@ -1,5 +1,7 @@
 # Capital & Struggle : les objets du jeu
 
+*Ce document fait référence : la branche `main` (registre de décisions, dont D10 et D11, moteur économique, Halifax) est un travail abandonné.*
+
 *Décisions sur l'unité de base de la carte, les parcelles, le réseau, les territoires, la propriété et les pops. Ce document précise `fondations.md` (§3 et §4) et le remplace quand ils divergent. Les maquettes actuelles (`vue-parcellaire`, `vue-flux`, `vue-pops`) ne suivent pas encore ce modèle : leurs parcelles sont des polygones libres. `tuile-habitations` essaie les règles du §3.4.*
 
 ---
@@ -221,7 +223,7 @@ Le jeu se joue sur **la Terre réelle, avec des villes réelles**.
 - **Mort** : un taux périodique, qui varie selon les conditions (manque de biens de consommation, maladie, conditions de travail).
 - **Naissance** : un tirage anonyme. À chaque période, chaque pop a une probabilité de naissance, de même nature que celle de mort ; si le tirage tombe juste, une nouvelle pop apparaît. Pas de filiation entre pops. *Préférence de l'auteur, à affiner.*
 - **Où apparaît la nouvelle pop** : sur une place libre de la même tuile, sinon au plus près, sinon elle est sans logement et peut partir. *Principe accepté.*
-- **Avec quoi elle commence** : *proposition, non validée* : la culture de la pop d'origine, mais aucun patrimoine. Une naissance chez des bourgeois donne donc une pop d'une classe sans patrimoine (commis, artisans) ; on ne devient bourgeois qu'en s'enrichissant. Aucun patrimoine n'est partagé à une naissance.
+- **Avec quoi elle commence** : *accepté à l'essai, à revoir avec les classes* : la culture de la pop d'origine, mais aucun patrimoine. Une naissance chez des bourgeois donne donc une pop d'une classe sans patrimoine (commis, artisans) ; on ne devient bourgeois qu'en s'enrichissant. Aucun patrimoine n'est partagé à une naissance.
 - **Qui représente la pop** : très majoritairement des hommes dans les sociétés patriarcales, puis une part croissante de femmes à mesure que les lois le permettent. Tant que les lois ne sont pas adaptées, une pop représentée par une femme subit plus de mécontentement.
 
 ## 9. Les actes
@@ -270,4 +272,5 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 8. **La tuile du marché** : quelle fonction, et quels types pour la distribution et le stockage ?
 9. **La naissance d'une pop dans une maison bourgeoise** : quelle classe, et avec quel argent (§8.3) ?
 10. **Expropriation** : faut-il des percées tardives plus chères que dans la maquette ? Pas tranché.
-11. **Le style visuel** : voxels ou 2D vue de dessus ? Pas tranché.
+11. **Le style visuel** : voxels ou 2D vue de dessus ? À choisir sur `prototypes/essai-styles`.
+12. **Les classes et les passages de l'une à l'autre** : à concevoir. Qu'est-ce qui définit la classe d'une pop : ce qu'elle possède, son métier, ou les deux ?
