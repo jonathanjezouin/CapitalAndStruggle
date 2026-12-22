@@ -6,6 +6,7 @@
 
 *Capture rapide, une ligne par idée, sans réfléchir. Vidé à chaque revue de la semaine (voir `methode.md`).*
 
+- **Grands sites industriels** : une usine sur plusieurs tuiles fusionnées, avec des gains de productivité liés à la taille. (Auteur, 2026-12-22 ; `objets.md` §3.1 admet déjà une filature de 1 à 3 tuiles, le gain de productivité est nouveau.)
 - …
 
 ## Au frais
