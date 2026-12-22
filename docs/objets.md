@@ -1,34 +1,117 @@
 # Capital & Struggle : les objets du jeu
 
-*Décisions sur les objets simulés, le découpage de la carte, la propriété et les pops. Ce document précise `fondations.md` (§3 et §4) et le remplace quand ils divergent.*
+*Décisions sur l'unité de base de la carte, les parcelles, le réseau, les territoires, la propriété et les pops. Ce document précise `fondations.md` (§3 et §4) et le remplace quand ils divergent. Les maquettes actuelles (`vue-parcellaire`, `vue-flux`, `vue-pops`) ne suivent pas encore ce modèle : leurs parcelles sont des polygones libres.*
 
 ---
 
 ## 1. Décisions
 
-- **Tout ce qu'on peut sélectionner est un objet**, avec une fiche commune (§9). **Ce qui est calculé est un calque** : charge du réseau, congestion, densité, ville, région naturelle.
-- **La tuile hexagonale est l'atome fixe du territoire.** Communes, régions, États et régions géographiques sont des ensembles de tuiles.
-- **La parcelle est l'atome de la propriété**, là où la zone est détaillée. Elle ne change jamais de limites : on la découpe ou on la fusionne, et une nouvelle parcelle garde la trace des anciennes.
-- **Le bâtiment occupe une parcelle.** La parcelle bâtie est le cœur de l'économie : lieu de vie, lieu de travail ou infrastructure.
-- **Une pop = 100 habitants, dont 50 actifs.** C'est un jeton de taille fixe, autonome économiquement : elle gagne son argent, paie son loyer, achète ce dont elle a besoin, épargne.
-- **Les capacités se comptent en pops** : un ensemble de logements a N places de pop, une filature a N places de pop. Le joueur ne voit ni postes ni mètres carrés.
-- **Les personnages possèdent et décident. Chaque personnage est adossé à une pop** : il en est le représentant, le dominant ou l'élu.
-- **Rien ne change sans un acte**, décidé par un personnage, une organisation ou un groupe de pops (§8).
+- **Deux unités de base, insécables partout** : la **tuile** pour le sol, la **pop** pour la population. Rien ne se coupe en dessous.
+- **La tuile est un hexagone d'environ 100 m de large, à peu près un hectare.** Elle a un seul type de sol et une seule altitude.
+- **Une parcelle est un ensemble de tuiles contiguës**, avec un seul propriétaire et un seul usage. Elle peut porter un seul type de bâtiment.
+- **Tout se compte en tuiles** : distances, surfaces, placements, voisinages, territoires.
+- **Les routes et les rivières vont de centre de tuile à centre de tuile**, en traversant les tuiles. Elles ne longent jamais les bords, et ne sont jamais dessinées droites.
+- **Une pop = 100 habitants, dont 50 actifs, sans exception.** Chaque pop a un seul patrimoine.
+- **Une pop bourgeoise est une « maison »** : la famille, ses associés, ses commis, ses contremaîtres, ses domestiques.
+- **Chaque personnage dirige une pop** et décide pour elle.
+- **Les capacités se comptent en pops** : une parcelle bâtie a N places de pop, pour loger ou pour travailler.
+- **Rien ne change sans un acte**, décidé par un personnage, une organisation ou un groupe de pops (§9).
+- **Tout ce qu'on peut sélectionner est un objet**, avec une fiche commune (§10). **Ce qui est calculé est un calque.**
 
-## 2. Les trois sortes de découpage
+## 2. La tuile
 
-### 2.1 Physique
+### 2.1 L'atome du sol
 
-| Niveau | Rôle |
+| Attribut | Contenu |
 |---|---|
-| **Monde** | Le support de tout. |
-| **Tuile** | Atome fixe. Porte l'état agrégé des zones non détaillées et sert d'index de voisinage. |
-| **Parcelle** | Là où la simulation a détaillé : propriété, usage, histoire. |
-| **Bâtiment** | Posé sur une parcelle. |
+| **Sol** | Un seul type : terre arable, prairie, lande, forêt, marais, roche, sable, eau (mer, lac, grande rivière). |
+| **Altitude** | Une seule valeur par tuile. |
+| **Sous-sol** | Gisement éventuel : charbon, minerai, pierre, argile. |
+| **Climat** | Hérité de son groupe (§2.4). |
+| **Parcelle** | Une seule, ou aucune là où rien n'est encore approprié en détail. |
+| **Territoire** | Une seule commune, et par elle une région et un État ; une région naturelle ; une région culturelle. |
+| **Histoire** | Les changements de sol et les actes qui l'ont touchée. |
 
-Le réseau court le long des limites de parcelles, ou des bords de tuiles là où rien n'est détaillé.
+Le joueur ne voit jamais de demi-tuile. Un marais asséché, ce sont des tuiles de marais qui deviennent des tuiles de prairie ou de terre arable.
 
-### 2.2 Politique
+### 2.2 Le relief, et les ruptures
+
+- Chaque tuile a une altitude. Entre deux tuiles voisines, **l'écart d'altitude donne la pente**, qui pèse sur le coût des routes, des constructions et des cultures.
+- **Au-delà d'un seuil, l'écart devient une rupture** : falaise, escarpement, berge abrupte, gorge. Une rupture **bloque le passage** (pas de route, pas de chemin direct) et se **dessine** comme telle.
+- Les ruptures donnent des **paysages déchirés** et lisibles : une ville haute et une ville basse, une vallée encaissée, un plateau qui ne se franchit qu'en quelques points. Le relief découpe les quartiers et dirige les réseaux.
+
+### 2.3 Distances et voisinage
+
+- Une tuile a six voisines. **Les distances se comptent en tuiles**, pondérées par la pente, les ruptures, le sol et le réseau.
+- Les calculs de voisinage (quelles pops près de quel lieu de travail, diffusion d'une idée ou d'une épidémie) se font sur cette grille.
+
+### 2.4 Échelle : les groupes de tuiles
+
+À un hectare, le monde compte environ 15 milliards de tuiles. On ne les stocke pas une à une :
+
+- **Conceptuellement, la tuile existe partout.**
+- **En mémoire, une zone non détaillée est un groupe de tuiles identiques**, rangé en un seul enregistrement. Des groupes hexagonaux de tuiles hexagonales pavent exactement le plan (fleurs de 7, ou groupes plus grands, sur plusieurs niveaux).
+- Le groupe porte ce qui varie lentement : climat, occupation dominante, propriété agrégée, pops agrégées.
+- **Quand la simulation détaille une zone, on déplie le groupe** en tuiles individuelles, qui peuvent alors différer. La règle du détail paresseux s'applique (`fondations.md` §3.3) : déterministe, déclenché par la simulation et jamais par la caméra, et une zone dépliée le reste.
+
+## 3. La parcelle
+
+### 3.1 Un ensemble de tuiles
+
+- **Une parcelle est un ensemble de tuiles contiguës**, une ou plusieurs.
+- Elle a **un seul propriétaire** et **un seul usage** : champ, pâture, bois, lotissement, filature, gare, église, parc.
+- Elle peut porter **un seul type de bâtiment**. Une parcelle de rangées ouvrières ne contient pas aussi une boutique : la boutique est une autre parcelle.
+- **Ordres de grandeur** : une cour ou une petite rangée de maisons, 1 tuile ; une filature, 1 à 3 tuiles ; un champ, 3 à 20 tuiles ; un grand domaine, des centaines. Kettleford en 1850 tiendrait sur environ 1 000 tuiles bâties.
+- Les maisons dessinées dans une parcelle sont du **décor**. Ce qui compte, ce sont ses **places de pop**.
+
+### 3.2 Filiation
+
+- **Découper** une parcelle, c'est répartir ses tuiles entre des parcelles filles, qui gardent sa trace.
+- **Fusionner**, c'est réunir des parcelles voisines d'un même propriétaire en une parcelle qui garde leur trace.
+- **Vendre** ne change que le propriétaire.
+- **Changer d'usage** (champ, puis rangées ouvrières, puis filature, puis friche) s'écrit dans l'histoire de la parcelle.
+
+On remonte toujours le temps : « cette filature occupe trois tuiles de l'ancien champ de Long Croft, découpé en 1797, vendu en 1805 ».
+
+### 3.3 L'apparition des parcelles
+
+**Sur une terre ancienne**, l'état initial d'une zone dépliée vient d'une **histoire accélérée** :
+
+1. **Les lieux habités** : villages et hameaux près de l'eau et aux carrefours, selon la densité du groupe.
+2. **Les chemins** entre eux, qui suivent la pente et contournent les ruptures.
+3. **Le paysage agraire autour de chaque village**, selon le type porté par le groupe : champs ouverts en longues bandes de tuiles, bocage en petits enclos irréguliers, terrasses de montagne, petites parcelles méditerranéennes, grands domaines.
+4. **Les propriétaires** selon la structure portée par le groupe : réserve du seigneur, terres de l'Église, parcelles paysannes, communaux sur les terres pauvres ou éloignées.
+5. **Quelques générations accélérées** : héritages, ventes, partages. Le partage égal émiette, le droit d'aînesse garde entier.
+
+Le résultat reste **cohérent avec le groupe** : s'il annonce 60 % au seigneur, les parcelles lui donnent environ 60 % des tuiles.
+
+**Sur une terre vierge ou transformée** (défrichement, assèchement d'un marais, colonisation), un **acte** désigne un ensemble de tuiles, éventuellement change leur sol, puis les groupe en parcelles selon sa règle :
+
+- **en grille** : blocs réguliers de tuiles, sans égard au relief ;
+- **en bandes perpendiculaires à l'eau** : chaque parcelle touche la rivière ou le canal de drainage ;
+- **en grands lots** concédés.
+
+Avant l'acte, la terre n'est pas vide : des pops l'utilisent (pêche, pâture, bois, chasse), avec des droits d'usage que l'acte peut éteindre.
+
+## 4. Le réseau et l'eau
+
+### 4.1 Routes, chemins, voies
+
+- **Une route est une suite de liens entre centres de tuiles voisines.** Elle traverse les tuiles ; elle ne longe pas leurs bords.
+- Elle ne consomme pas la tuile : c'est un **droit de passage** sur les tuiles et les parcelles qu'elle traverse.
+- **Coût et tracé** : la pente entre tuiles pèse, une rupture bloque. Les routes contournent les escarpements, montent en lacets, passent les rivières aux gués et aux ponts.
+- **Nature** : sentier, chemin, route, rue, canal, voie ferrée, chacun avec sa capacité et son propriétaire (paroisse, compagnie de péage, compagnie de canal ou de chemin de fer, État).
+- **Dessin** : jamais droit. Le tracé passe par les centres des tuiles, puis il est **lissé en courbe** et légèrement déformé. Les routes gardent ainsi l'air organique de la vue parcellaire.
+
+### 4.2 Les eaux
+
+- **La mer, les lacs et les grandes rivières** sont des **tuiles d'eau**.
+- **Les rivières plus étroites qu'une tuile** sont, comme les routes, des **suites de liens entre centres de tuiles**, dessinées en courbes, avec un débit. Elles suivent la pente, d'altitude en altitude, et forment des bassins versants.
+- Une tuile traversée par une rivière peut porter un moulin, un pont, un gué ; ses voisines basses peuvent être inondables.
+
+## 5. Les territoires
+
+### 5.1 Politiques
 
 Trois niveaux emboîtés, chacun avec une autorité qui légifère, décide et prélève :
 
@@ -38,180 +121,116 @@ Trois niveaux emboîtés, chacun avec une autorité qui légifère, décide et p
 | **Région** (comté, province, département) | Justice, administration, circonscription électorale. |
 | **Commune** (ou paroisse) | Unité de base des décisions locales : état civil, assistance aux pauvres, communaux, actes locaux. |
 
-Un territoire est un ensemble de tuiles. Là où il y a des parcelles, chacune appartient à la tuile qui contient son centre : la frontière suit donc les limites des parcelles. Une frontière ne bouge que par un acte : traité, annexion, réforme administrative.
+Un territoire est un **ensemble de tuiles**, et sa frontière suit leurs bords. Une frontière ne bouge que par un acte : traité, annexion, réforme administrative.
 
-### 2.3 Géographique
+### 5.2 Géographiques
 
-Sur la même base de tuiles, mais indépendant du politique :
-
-- **Les régions naturelles** (vallée, plateau, île, bassin houiller) se calculent à partir du relief, de l'eau et du sous-sol. Elles pèsent sur l'économie et les communications.
+- **Les régions naturelles** (vallée, plateau, île, bassin houiller) se calculent à partir du relief, de l'eau et du sous-sol.
 - **Les régions historiques et culturelles** ont un nom, une mémoire, une identité. Leur population se lit dans les pops qui y vivent : langue, religion, culture.
+- **Une revendication** naît de l'écart entre une région culturelle et les territoires politiques qui la découpent, portée par des personnages et par l'opinion des pops.
 
-**Une revendication** naît de l'écart entre une région culturelle et les territoires politiques qui la découpent, portée par des personnages et par l'opinion des pops. Irrédentismes, nationalismes et sécessions en découlent sans script.
+### 5.3 Calculés
 
-### 2.4 Calculé
+**La ville** (tache bâtie continue), le quartier, le bassin d'emploi : des calques avec un nom, sans propriétaire ni autorité. **Une ville n'est pas une commune** : faire d'une agglomération une commune est un acte politique.
 
-**La ville** (tache bâtie continue), le quartier, le bassin d'emploi : ce sont des calques avec un nom, sans propriétaire ni autorité. **Une ville n'est pas une commune** : faire d'une agglomération une commune est un acte politique.
+## 6. La vraie Terre
 
-## 3. La tuile
+Le jeu se joue sur **la Terre réelle, avec des villes réelles**.
 
-### 3.1 Ce qu'elle porte
+- **Le physique** vient de données mondiales : altitude, côtes, rivières, climat, ramenées aux tuiles et à leurs groupes.
+- **L'humain en 1750** vient en partie de reconstructions historiques (population, cultures et villes sur grille, listes de villes anciennes, atlas des frontières), et en partie de **tables écrites à la main par grande région** : paysage agraire, structure de la propriété, régime politique, religion, langue.
+- **Seule la zone de départ du scénario est dépliée au début**, par exemple une ville et sa campagne. Le reste se déplie quand la simulation en a besoin.
 
-- **Le résumé du milieu physique** : altitude moyenne, pente, part d'eau, présence d'une rivière ou d'une côte, sol, climat, ressources.
-- **L'état agrégé, là où rien n'est détaillé** : occupation du sol (forêt, lande, bocage, champs ouverts, désert), type de paysage agraire, structure de la propriété (par exemple 60 % au seigneur, 30 % aux petits propriétaires, 10 % de communaux), pops rurales.
-- **Son appartenance** à une commune, et par elle à une région et un État ; à une région naturelle ; à une région culturelle.
-
-### 3.2 Ce qu'elle ne porte pas
-
-Le milieu physique n'est pas fait de tuiles. La tuile en garde un résumé pour le calcul et le territoire (§4).
-
-### 3.3 Échelle
-
-À 1 km, le monde compte environ 150 millions de tuiles. La grille a donc plusieurs niveaux : de grosses tuiles pour le monde, subdivisées en tuiles d'environ 1 km là où la simulation détaille, selon la règle du détail paresseux (`fondations.md` §3.3).
-
-## 4. Le milieu physique
-
-La vérité physique est faite de **champs continus** et de **tracés vectoriels**. La tuile n'en garde qu'un résumé.
-
-| Élément | Modèle | Pourquoi |
-|---|---|---|
-| **Altitude, pente** | Champ continu, calculé à la demande en tout point (bruit et données) | Les parcelles et les chemins ont besoin de la pente exacte, pas d'une moyenne par kilomètre. |
-| **Rivières** | Réseau de lignes, organisé en bassins versants (sources, confluents, embouchure), avec un débit | Une rivière en bords de tuiles ferait des zigzags. Les prés inondables, les moulins sur la berge et les ponts demandent un tracé précis. |
-| **Côtes, lacs** | Polygones | Même raison : ports, digues, marais. |
-| **Climat** | Champ grossier : température et pluie selon la latitude, l'altitude et la distance à la mer | Il varie lentement ; une résolution de quelques dizaines de kilomètres suffit. |
-| **Sol, sous-sol** | Champs et gisements (charbon, minerai) | Le sous-sol décide des mines et des bassins industriels. |
-
-C'est déjà ce que fait la maquette parcellaire : l'altitude est une fonction `HT(x,y)` et la rivière une courbe `ry(x)`, indépendantes de tout découpage.
-
-## 5. La parcelle
-
-### 5.1 Identité fixe, filiation
-
-- Une parcelle **ne change jamais de limites**.
-- **Découpage** : elle est remplacée par des parcelles filles, qui gardent sa trace.
-- **Fusion** : des parcelles voisines d'un même propriétaire sont remplacées par une parcelle qui garde leur trace.
-- **Vente** : seul le propriétaire change.
-- **Changement d'usage** (champ, puis rangées ouvrières, puis filature, puis friche) : il s'écrit dans l'histoire de la parcelle.
-
-On remonte toujours le temps par la filiation : « cette filature est sur l'ancien champ de Long Croft, découpé en 1797, vendu en 1805 ».
-
-### 5.2 L'apparition des parcelles
-
-Les parcelles n'existent pas partout. Elles apparaissent quand la simulation détaille une zone, de deux façons.
-
-**Sur une terre ancienne, cultivée de longue date**, on produit un état initial crédible par une **histoire accélérée**, jouée à la création de la zone :
-
-1. **Les lieux habités** : villages et hameaux placés près de l'eau, aux carrefours, à des distances régulières selon la densité de la tuile.
-2. **Les chemins** entre eux, qui évitent les pentes et passent les rivières aux gués et aux ponts.
-3. **Le paysage agraire autour de chaque village**, selon le type porté par la tuile :
-   - **champs ouverts** : village groupé, deux ou trois grands champs découpés en lanières (Midlands, nord de la France, Allemagne) ;
-   - **bocage** : petits enclos irréguliers et hameaux dispersés (Bretagne, ouest de l'Angleterre) ;
-   - **enclos récents** : champs rectangulaires et haies droites ;
-   - **montagne** : terrasses, prés de fauche, estives ;
-   - **méditerranéen** : petites parcelles de vigne et d'olivier ;
-   - **grands domaines** : quelques immenses parcelles (latifundia).
-4. **Les propriétaires** selon la structure portée par la tuile : réserve du seigneur, terres de l'Église, lanières paysannes, communaux sur les terres pauvres ou éloignées.
-5. **Quelques générations accélérées** : héritages, ventes, partages. Le partage égal entre héritiers émiette les parcelles ; le droit d'aînesse les garde entières.
-
-Le résultat doit être **cohérent avec la tuile** : si elle annonce 60 % au seigneur, les parcelles produites lui en donnent environ 60 %.
-
-**Sur une terre vierge** (Nouveau Monde, steppe, désert irrigué), les premières parcelles naissent d'un **acte d'arpentage** : une concession, une loi foncière, une compagnie de colonisation. La règle de découpage dépend de celui qui arpente, et elle se voit sur la carte :
-
-- **la grille** : carrés réguliers, sans égard au relief (le système d'arpentage des États-Unis à partir de 1785) ;
-- **les lanières perpendiculaires à la rivière**, chacune avec son accès à l'eau (les rangs de la vallée du Saint-Laurent) ;
-- **les grands domaines concédés** : quelques immenses parcelles irrégulières (haciendas).
-
-Avant l'arpentage, la terre n'est pas vide : des peuples l'occupent et l'utilisent. Leurs droits d'usage existent au niveau de la tuile, mais l'acte d'arpentage ne les reconnaît pas forcément. Ce conflit fait partie de l'histoire à simuler.
-
-Dans les deux cas, le découpage est **déterministe**, déclenché par **la simulation et jamais par la caméra**, et une zone découpée **le reste**.
-
-## 6. Propriété, occupation, juridiction
-
-Trois relations à ne pas confondre :
+## 7. Propriété, occupation, juridiction
 
 | Relation | Sur quoi | Exemple |
 |---|---|---|
-| **Posséder** | Parcelles et ce qui est bâti dessus, établissements, actions | Lord Ashby possède Long Croft. Holt & Cie possède la filature. |
-| **Occuper, utiliser** | Logements, ateliers, droits d'usage | Une pop loue un logement et paie un loyer. Des pops font paître leurs bêtes sur la lande commune. |
+| **Posséder** | Parcelles et ce qui est bâti dessus, établissements, parts | La maison Holt possède la filature et deux parcelles de rangées. |
+| **Occuper, utiliser** | Places de logement, droits d'usage, droits de passage | Une pop loue une place dans une rangée et paie un loyer. Des pops font paître leurs bêtes sur la lande commune. |
 | **Gouverner** | Territoires | La commune gère l'assistance aux pauvres. L'État vote les lois et peut exproprier. |
 
-- **Chaque parcelle a un seul propriétaire à un moment donné** : personnage, famille, organisation, commune ou État. Les routes et les terres publiques en ont un aussi.
-- **Chaque tuile, et donc chaque parcelle, est dans un seul territoire à chaque niveau.**
+- **Chaque parcelle a un seul propriétaire à un moment donné** : une pop (par son patrimoine), une organisation, une commune ou l'État.
+- **Chaque tuile est dans un seul territoire à chaque niveau.**
 - **On peut posséder sans gouverner, et gouverner sans posséder.**
-- **Les droits d'usage sont la couche la plus conflictuelle** : c'est elle qu'une enclosure ou un arpentage supprime.
-- **Là où rien n'est découpé**, la propriété reste agrégée sur la tuile, et se répartit au moment du découpage.
+- **Les droits d'usage** sont la couche la plus conflictuelle : enclosures, assèchements et arpentages les éteignent.
+- **Là où rien n'est déplié**, la propriété reste agrégée sur le groupe de tuiles.
 
-## 7. Pops et personnages
+## 8. Pops et personnages
 
-### 7.1 La pop
+### 8.1 La pop
 
 | Attribut | Rôle |
 |---|---|
-| **Taille** | 100 habitants, dont 50 actifs. Fixe. |
-| **Classe, métier** | Fixent les emplois possibles et les besoins. |
+| **Taille** | 100 habitants, dont 50 actifs. Toujours. |
+| **Classe, métier** | Ouvriers de filature, artisans, journaliers, paysans, bourgeois, aristocrates… Ils fixent les places possibles et les besoins. |
 | **Culture** | Langue, religion, origine. |
-| **Logement** | Une place dans un ensemble de logements. |
-| **Travail** | Une place dans un établissement, ou aucune. |
-| **Argent** | Revenus (salaire ; pour les pops bourgeoises, revenus de leurs membres propriétaires), dépenses (loyer, nourriture, vêtements, combustible, puis instruction et prestige), épargne. |
+| **Logement** | Une place dans une parcelle d'habitation. |
+| **Travail** | Une place dans une parcelle de travail, ou aucune. Les bourgeois et les aristocrates vivent de leur patrimoine. |
+| **Patrimoine** | Un seul par pop. Épargne pour une pop ouvrière ; parcelles, établissements et parts pour une maison bourgeoise. |
+| **Argent** | Revenus (salaire, loyers, ventes, dividendes), dépenses (loyer, nourriture, vêtements, combustible, puis instruction et prestige), épargne. |
 | **Opinions, conscience** | Se diffusent entre pops voisines ou collègues. |
 | **Mémoire** | Les événements vécus : licenciement, grève, perte d'un droit, expulsion. |
 
+**La pop bourgeoise est une « maison »** au sens ancien : la famille, ses associés, ses commis, ses contremaîtres, ses domestiques. Cent personnes, un patrimoine, un chef. Une ville comme Kettleford compterait une trentaine de maisons bourgeoises, environ 7 % de la population.
+
 **Ce qu'une pop décide seule** : changer de travail, changer de logement, partir. Chaque mois, elle a une probabilité de réévaluer sa situation, plus forte si elle est au chômage, mal payée, loin ou mal logée.
 
-**La concurrence vient de l'autonomie** : les pops se disputent les places, les établissements se disputent les bras, les boutiques les clients, les propriétaires les locataires. Il reste à décider où une pop achète : la boutique la plus proche, le marché de la commune ou le moins cher à distance égale.
+**La concurrence vient de l'autonomie** : les pops ouvrières se disputent les places, les maisons bourgeoises se disputent les bras, les clients et les locataires.
 
 **Changer de classe** est exceptionnel et demande des conditions réunies : épargne, instruction, occasion.
 
-**Les actes collectifs** (pétition, grève, émeute, départ) se déclenchent quand le mécontentement d'un groupe de pops dépasse un seuil, et passent par un personnage qui en émerge (§7.2).
+**Les actes collectifs** (pétition, grève, émeute, départ) se déclenchent quand le mécontentement d'un groupe de pops dépasse un seuil, et passent par leur personnage.
 
-**Hors des zones détaillées**, des pops agrégées représentent beaucoup plus de monde, sans logement ni travail précis. Elles se découpent en pops de 100 quand la zone est détaillée.
+**Hors des zones dépliées**, les pops restent agrégées dans les groupes de tuiles, et se déplient en pops de 100 avec la zone.
 
-### 7.2 Le personnage, adossé à sa pop
+### 8.2 Le personnage
 
-- **Chaque personnage appartient à une pop**, dont il est le représentant, le dominant ou l'élu : le meneur à sa pop de fileurs, le filateur à une pop bourgeoise, le curé à la sienne, le lord à la pop aristocratique.
-- **Les personnages et les familles possèdent** : parcelles, bâtiments, établissements, actions. C'est là qu'est l'empire du bourgeois.
-- **La pop est le milieu social** : niveau de vie, consommation, opinions, votes, mariages possibles. Une pop bourgeoise de 100 personnes regroupe une vingtaine de familles ; elle vit des revenus de ses membres.
-- **Le personnage partage le milieu et les opinions de sa pop**, en tire sa légitimité, et peut la mobiliser.
-- **Un personnage peut émerger d'une pop** quand une niche s'ouvre : meneur de grève, contremaître promu, fils d'artisan qui monte une affaire.
+- **Chaque personnage dirige une pop** : le filateur sa maison, le meneur sa pop de fileurs, le curé sa paroisse, le lord sa maison aristocratique.
+- **Il décide pour elle** : acheter, vendre, bâtir, embaucher, fixer un salaire pour une maison bourgeoise ; parler, négocier, appeler à la grève pour une pop ouvrière.
+- **Il partage le milieu et les opinions de sa pop** et en tire sa légitimité.
+- **Il peut émerger** quand une pop sans chef rencontre une niche : meneur de grève, contremaître qui fonde sa propre maison.
+- **Il se transmet** : à sa mort, un héritier prend la tête de la pop et de son patrimoine.
 
-## 8. Les actes
+## 9. Les actes
 
-Une situation initiale, puis rien ne change sans un acte. Chaque acte a un **auteur** (personnage, organisation ou groupe de pops), un **objet**, des **conditions** et des **effets**, écrits dans l'histoire des objets touchés. Le joueur et les personnages non joueurs disposent des mêmes actes.
+Une situation initiale, puis rien ne change sans un acte. Chaque acte a un **auteur** (personnage, organisation ou groupe de pops), un **objet** (tuiles, parcelles, pops, territoire), des **conditions** et des **effets**, écrits dans l'histoire des objets touchés. Le joueur et les personnages non joueurs disposent des mêmes actes.
 
 | Famille | Exemples |
 |---|---|
-| **Terre** | Vendre, acheter, louer, bâtir, démolir, fusionner des parcelles |
+| **Terre** | Vendre, acheter, louer, bâtir, démolir, découper ou fusionner des parcelles |
+| **Transformation du sol** | Défricher, assécher, drainer, irriguer : des tuiles changent de sol. C'est un chantier qui dure, coûte de l'argent et des bras, et peut être fait par l'État, concédé à une compagnie ou encouragé par une loi. |
 | **Découpage d'un territoire** | Décision politique qui redistribue des droits : loi nationale, acte local, arpentage, expropriation |
 | **Économie** | Ouvrir un établissement, embaucher, fixer un salaire, agrandir, fermer |
 | **Collectif** | Pétition, grève, émeute, adhésion, départ |
 | **Politique** | Voter une loi, fonder une commune, déplacer une frontière |
 
-## 9. La fiche commune et la sélection
+Un chef d'État qui veut assécher un marais désigne des tuiles, ou un élément géographique nommé qui est un ensemble de tuiles (« le marais de Chat Moss »). L'acte change leur sol au fil du chantier, puis les groupe en parcelles selon sa règle.
+
+## 10. La fiche commune et la sélection
 
 Chaque objet sélectionnable remplit les mêmes rubriques : **identité**, **lieu**, **état**, **relations**, **histoire**, **affichage** (fiche et surlignage), **actes possibles**.
 
 | Objet sélectionné | Fiche | Sur la carte |
 |---|---|---|
-| **Parcelle** | Propriétaire et prédécesseurs, usage, filiation, histoire | Contour, limites et leur nature |
-| **Bâtiment** | Type, date, places, propriétaire | Ce qu'il abrite |
-| **Ensemble de logements** | Places, loyer, salubrité, pops logées | Ses pops et leurs lieux de travail |
-| **Pop** | Classe, métier, argent, opinions, mémoire | Son logement, son travail, son trajet |
-| **Établissement** | Places, salaire, production, propriétaire, pops employées | D'où viennent ses pops, ses flux de marchandises |
-| **Tronçon** | Nature, charge, propriétaire | Les pops et charrettes qui l'empruntent |
-| **Personnage** | Fortune, famille, pop d'appartenance, idées | Ses biens |
+| **Tuile** | Sol, altitude, sous-sol, parcelle, territoires, histoire | La tuile, ses ruptures avec ses voisines |
+| **Parcelle** | Propriétaire et prédécesseurs, usage, places, filiation | Ses tuiles et son contour |
+| **Pop** | Classe, métier, patrimoine, argent, opinions, mémoire, personnage | Son logement, son travail, son trajet |
+| **Personnage** | Pop dirigée, famille, réputation, idées | Le patrimoine de sa pop |
+| **Tronçon de route** | Nature, charge, propriétaire | Les pops et charrettes qui l'empruntent |
 | **Territoire** | Autorité, lois, population | Ses tuiles et sa frontière |
 
-Un clic désigne l'objet le plus précis sous le curseur. Un deuxième clic au même endroit remonte d'un niveau.
+Un clic désigne l'objet le plus précis sous le curseur. Un deuxième clic au même endroit remonte d'un niveau (de la pop à la parcelle, de la parcelle à la tuile, de la tuile à la commune).
 
-## 10. Calques
+## 11. Calques
 
-Charge du réseau, mouvement des pops et des charrettes, densité, classes, chômage et revenus, villes, régions naturelles, régions culturelles, territoires politiques, et les calques de la vue parcellaire (paysage, propriétaires, âge du lotissement).
+Charge du réseau, mouvement des pops et des charrettes, densité, classes, chômage et revenus, relief et ruptures, sols, villes, régions naturelles, régions culturelles, territoires politiques, propriétaires, âge des parcelles bâties.
 
-## 11. Questions ouvertes
+## 12. Questions ouvertes
 
 1. **Le marché** : où une pop achète-t-elle, et comment se forment les prix ?
-2. **La pop bourgeoise** : comment ses revenus se répartissent-ils entre la pop et les personnages qui y sont adossés ?
-3. **Le changement de classe** : quelles conditions exactes ?
-4. **Les ménages mixtes** (le père journalier, les enfants fileurs) : une pop, ou deux ?
-5. **La grille à plusieurs niveaux** : quelles tailles de tuiles, et quand subdiviser ?
-6. **Les juridictions qui se chevauchent** (paroisse religieuse et commune civile, seigneuries) : plus tard.
+2. **Le seuil de rupture** : à partir de quel écart d'altitude entre deux tuiles a-t-on une falaise ?
+3. **Les places par tuile** : combien de pops logent ou travaillent sur une tuile, selon le type de bâtiment et l'époque ?
+4. **Le changement de classe** : quelles conditions exactes ?
+5. **Les ménages mixtes** (le père journalier, les enfants fileurs) : une pop, ou deux ?
+6. **Les groupes de tuiles** : quelles tailles, combien de niveaux ?
+7. **Les juridictions qui se chevauchent** (paroisse religieuse et commune civile, seigneuries) : plus tard.
