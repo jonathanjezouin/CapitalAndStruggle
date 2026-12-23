@@ -312,8 +312,10 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 **Proposé, pas encore tranché** :
 
 - **Trois rôles, en ville comme à la campagne** : propriétaire du sol (touche le loyer), exploitant (caisse, matériel, récolte), travailleur. Au hameau, la même pop est exploitante et travailleuse.
-- **Un régime foncier, fixé par la loi de l'État** : servile (pop attachée, part de récolte ou corvée), coutumier (redevance fixe, pas d'expulsion), libre (loyer négocié, vente et expulsion possibles). L'aristocratie s'y ajoutera plus tard comme propriétaire à privilèges, sans changer le système.
+- **Un régime foncier, fixé par la loi de l'État** *(tranché, D41 ; seul le régime libre est développé)* : servile (pop attachée, part de récolte ou corvée), coutumier (redevance fixe, pas d'expulsion), libre (loyer négocié, vente et expulsion possibles). L'aristocratie s'y ajoutera plus tard comme propriétaire à privilèges, sans changer le système.
 - **Une exploitation est une liste de parcelles** : regrouper, c'est passer des parcelles d'une liste à l'autre.
 - **Hameau vide** : les terres reviennent au propriétaire, qui les confie à un voisin, les regroupe ou les laisse en friche. Le bâtiment peut être réoccupé, sinon il tombe en ruine.
 - **Marchandise** : le hameau garde sa nourriture ; le surplus va au marché du bourg le plus proche. Un village n'a pas forcément de marché.
-- **Clergé et notables au village** : des personnages, pas des pops de 100.
+- **Clergé et notables au village** : des personnages, pas des pops de 100. *Remis à plus tard.*
+- **Sol et bâtiment** : un seul propriétaire pour les deux (conforme au §7). Les machines appartiennent à l'exploitant, qui peut être locataire des murs.
+- **Affectation des champs, par bail** : chaque parcelle de champ a un propriétaire et une ferme qui l'exploite. Au départ, chaque ferme reçoit les champs les plus proches, selon ses bras. Ensuite, seul un acte change l'affectation, après la récolte : le propriétaire loue à la ferme qui offre le meilleur loyer. L'offre baisse avec la distance et suppose des bras disponibles. Sans offre, friche.
