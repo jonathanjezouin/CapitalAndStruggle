@@ -42,3 +42,5 @@
 | D36 | 2026-12-22 | Les prix suivent les stocks, les salaires suivent les places vides et les candidats. Un marché extérieur au bord de la carte achète et vend. | Boucle qui se corrige seule. | `objets.md` §14 |
 | D37 | 2026-12-22 | Toute marchandise passe par le marché, qui sert de stock. Le transport coûte selon la distance, sans charretiers simulés au début. | Version simple. | `objets.md` §14 |
 | D38 | 2026-12-22 | La ferme est un lieu de travail unique avec ses champs, même dispersés. Elle paie ses journaliers d'abord en nourriture, puis en argent. | Une pop paysanne travaille sur beaucoup de tuiles. | `objets.md` §14 |
+| D39 | 2026-12-23 | Deux types de fermes : le hameau paysan (logement et travail sur la même tuile, la pop mange sa récolte) et la grande ferme (lieu de travail seul, journaliers salariés). Ajoute un troisième type bâti à D25. | Passer de l'un à l'autre libère des bras et nourrit l'exode rural. | `objets.md` §14 |
+| D40 | 2026-12-23 | Une pop paysanne peut partir d'elle-même pour un meilleur salaire, rarement, sauf si le régime légal l'attache à la terre (servage). | Remarque de l'auteur. | `objets.md` §14 |

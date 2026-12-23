@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>La campagne à l'échelle</title>
+<style>body{margin:0;background:#f4f0e4;color:#2a2620;font:22px/1.35 sans-serif;width:900px}h2{font-size:34px;margin:26px 30px 2px}p{margin:0 30px 6px}canvas{display:block}.l{display:flex;flex-wrap:wrap;gap:8px 24px;margin:6px 30px 26px}.l i{display:inline-block;width:22px;height:22px;border-radius:4px;margin-right:8px;vertical-align:-4px}</style>
+<h2>1. Avant : cinq pops paysannes</h2><p>Chaque couleur = les 70 tuiles d'une pop.</p><canvas id="a"></canvas>
+<h2>2. Après : regroupement et départ</h2><p>Au centre, deux terres de 70 n'en font plus qu'une. Au nord, la pop est partie.</p><canvas id="b"></canvas>
+<div class="l"><span><i style="background:#a9c47f"></i>Pâture</span><span><i style="background:#4f7a45"></i>Bois</span><span><i style="background:#b3a77f"></i>Lande</span><span><i style="background:#cfc9b4"></i>Friche</span></div>
+<script>
+// Maquette jetable : une commune d'environ 1 000 tuiles de 100 m. Tracé déterministe, sans simulation.
+const R=18,S=14,W=900,HH=800,s3=Math.sqrt(3),T=new Map(),k=(q,r)=>q+','+r;
+const D=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+const n=(q,r)=>Math.sin(q*.33+1.3)*Math.cos(r*.41+.4)+.6*Math.sin((q+r)*.52+2.1);
+const h=(q,r)=>{const x=Math.sin(q*127.1+r*311.7)*43758.5453;return x-Math.floor(x)};
+for(let q=-R;q<=R;q++)for(let r=Math.max(-R,-q-R);r<=Math.min(R,-q+R);r++){const v=n(q,r);T.set(k(q,r),{q,r,sol:Math.abs(q)+Math.abs(r)+Math.abs(q+r)<=10?'pature':v>.72?'bois':v<-.95?'lande':'pature',f:-1})}
+// fermes : deux au village (0,1), trois hameaux
+const F=[{q:-1,r:0,c:'#e3b23c'},{q:1,r:0,c:'#d98a3d'},{q:6,r:-13,c:'#c9685a'},{q:-12,r:10,c:'#8f78b5'},{q:7,r:7,c:'#5f97b8'}];
+const village=[[-1,0],[1,0],[0,0]];
+F.forEach(f=>T.get(k(f.q,f.r)).bati=1);T.get('0,0').bati=1;
+const fr=F.map((f,i)=>[[0,f.q,f.r]]),seen=F.map(()=>new Set()),cnt=F.map(()=>0);
+let go=true;while(go){go=false;F.forEach((f,i)=>{while(cnt[i]<70&&fr[i].length){fr[i].sort((a,b)=>a[0]-b[0]);const[c,q,r]=fr[i].shift(),t=T.get(k(q,r));if(!t||seen[i].has(k(q,r)))continue;seen[i].add(k(q,r));
+ const libre=t.f<0&&!t.bati&&t.sol==='pature';for(const d of D){const Q=q+d[0],Z=r+d[1],u=T.get(k(Q,Z));if(u)fr[i].push([c+1+h(Q,Z)*.8+(u.sol==='pature'?0:1),Q,Z])}
+ if(libre){t.f=i;cnt[i]++;go=true;break}}})}
+document.title+=' '+T.size+' '+cnt;
+function draw(id,ap){const c=document.getElementById(id);c.width=W*2;c.height=HH*2;c.style.width=W+'px';const g=c.getContext('2d');g.scale(2,2);
+ const P=(q,r)=>[W/2+S*s3*(q+r/2),HH/2+S*1.5*r];
+ const col=t=>{if(t.f>=0){if(ap){if(t.f<2)return'#e3b23c';if(t.f===2)return'#cfc9b4'}return F[t.f].c}return{bois:'#4f7a45',lande:'#b3a77f',pature:'#a9c47f'}[t.sol]};
+ for(const t of T.values()){const[x,y]=P(t.q,t.r);g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;g.lineTo(x+S*Math.cos(a),y+S*Math.sin(a))}g.closePath();g.fillStyle=col(t);g.fill();g.strokeStyle='#0002';g.stroke()}
+ g.strokeStyle='#fff8e6';g.lineWidth=4;g.lineCap='round';const v=P(0,0);
+ for(const f of F.slice(2)){const p=P(f.q,f.r);g.beginPath();g.moveTo(...v);g.quadraticCurveTo((v[0]+p[0])/2+18,(v[1]+p[1])/2+14,...p);g.stroke()}
+ g.lineWidth=7;g.beginPath();g.moveTo(...v);g.quadraticCurveTo(650,370,880,430);g.stroke();
+ const maison=(q,r,ruine)=>{const[x,y]=P(q,r);g.fillStyle=ruine?'#8d877a':'#fff';g.strokeStyle='#2a2620';g.lineWidth=2;g.beginPath();g.moveTo(x-10,y+9);g.lineTo(x-10,y-2);g.lineTo(x,y-11);g.lineTo(x+10,y-2);g.lineTo(x+10,y+9);g.closePath();g.fill();g.stroke()};
+ village.forEach(a=>maison(...a));F.slice(2).forEach((f,i)=>maison(f.q,f.r,ap&&i===0));
+ const L=(x,y,s)=>{g.font='bold 20px sans-serif';g.textAlign='center';const w=g.measureText(s).width;g.fillStyle='#2a2620e0';g.beginPath();g.roundRect(x-w/2-9,y-16,w+18,31,7);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(s,x,y+1)};
+ L(v[0],v[1]-34,ap?'Village : 1 grande ferme, 140 tuiles':'Village : 3 pops, dont 2 paysannes');
+ F.slice(2).forEach((f,i)=>{const p=P(f.q,f.r);L(p[0],p[1]+32,ap&&i===0?'Hameau vide':'Hameau : 1 pop')});
+ L(800,394,ap?'2 pops vers la ville':'Vers la ville');
+ g.fillStyle='#2a2620';g.fillRect(40,HH-22,S*s3*10,5);g.font='20px sans-serif';g.textAlign='left';g.fillText('1 km, 12 min à pied',40,HH-34)}
+draw('a',0);draw('b',1);
+</script></html>
