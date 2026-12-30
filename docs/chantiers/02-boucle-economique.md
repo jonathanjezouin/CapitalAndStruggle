@@ -60,4 +60,4 @@ Un critère manqué est un résultat : on le montre et on en discute, sans force
 - **Stabilité : atteinte pour 9 graines sur 10** ; le prix du grain s'écarte de 35 % sur la graine 5. À nuancer : charbon et grain sont souvent collés aux prix extérieurs. Et le chômage, donc la faim, persiste sur plusieurs graines (jusqu'à 12 pops).
 - Exode : 33 à 36 % de pops rurales, contre 66 à 67 % sans grandes fermes.
 - Atelier : 0 pop avec la filature, 30 à 34 sans.
-- Choc : le chômage monte de 5 à 11 pops dans les cinq ans ; après 15 ans, il est revenu près de son niveau de départ (à 2 pops près) pour 5 graines sur 10.
+- Choc : le chômage augmente de 9 à 13 pops dans les cinq ans ; après 15 ans, il est revenu près de son niveau de départ (à 2 pops près) pour 5 graines sur 10.
