@@ -1,7 +1,7 @@
 # Chantier 02 : la boucle économique, en courbes
 
 - **Jalon** : J1
-- **Statut** : à cadrer (fiche à valider par l'auteur, pas de code avant)
+- **Statut** : en cours (fiche validée le 2026-12-30 ; population fixe, filature disponible dès le départ)
 - **Branche** : `claude/vibrant-brahmagupta-vruvz5`
 - **Ouvert le** : 2026-12-30   · **Clos le** :
 
@@ -11,12 +11,12 @@ Vérifier que la boucle de `objets.md` §14 tourne seule pendant 50 ans : une vi
 
 ## Critère de fin
 
-- [ ] **L'argent ne se crée pas** : à chaque mois, somme des caisses = somme initiale + solde avec l'extérieur.
-- [ ] **Déterminisme** : même graine, mêmes courbes.
+- [x] **L'argent ne se crée pas** : à chaque mois, somme des caisses = somme initiale + solde avec l'extérieur.
+- [x] **Déterminisme** : même graine, mêmes courbes.
 - [ ] **Stabilité** : sans choc, prix et salaires varient de moins de 20 % autour de leur moyenne (lissée sur l'année) pendant les 20 dernières années, sans famine en cascade.
-- [ ] **L'exode rural apparaît seul** : la part des pops de campagne baisse avec les grandes fermes, nettement plus que dans la partie témoin où elles sont interdites.
-- [ ] **La filature ruine l'atelier** : comparaison de deux parties, avec et sans filature.
-- [ ] **Choc extérieur** : si la demande extérieure est divisée par deux, le chômage monte, puis on observe si la ville se redresse.
+- [x] **L'exode rural apparaît seul** : la part des pops de campagne baisse avec les grandes fermes, nettement plus que dans la partie témoin où elles sont interdites.
+- [x] **La filature ruine l'atelier** : comparaison de deux parties, avec et sans filature.
+- [x] **Choc extérieur** : si la demande extérieure est divisée par deux, le chômage monte, puis on observe si la ville se redresse.
 
 Un critère manqué est un résultat : on le montre et on en discute, sans forcer les réglages.
 
@@ -46,7 +46,18 @@ Un critère manqué est un résultat : on le montre et on en discute, sans force
 
 ## Découvertes
 
-- …
+- **Écarts à la fiche** : l'extérieur achète aussi grain (18) et charbon (2), et vend charbon (5) et vêtements (9), conformément à D36. Sans ces bornes, les prix s'emballaient. Les outils et machines sont entretenus par le chantier. Les bourgeois dépensent 2 % par mois de leur caisse au-delà de 1 000 en luxe importé.
+- **L'exode est trop rapide** : une dizaine d'années.
+- **Les grandes fermes pèsent sur les salaires** : environ 37 contre 55 dans la partie témoin. Deux maisons bourgeoises accumulent environ 110 000, toutes les autres pops ensemble quelques centaines.
+- **Sans emploi, une pop a faim** : aucune assistance n'existe.
+- **Les mines emploient environ 18 pops** parce que l'extérieur achète tout le charbon au prix plancher. Sans ce débouché, le chômage reste à 13-18 pops (3 graines) ; l'exode et la baisse des salaires demeurent.
 
 ## Bilan
 
+*Maquette faite, en attente du retour de l'auteur avant clôture. Vérifier : `node prototypes/boucle/criteres.js` (10 graines, environ 35 s) ; voir : `prototypes/boucle/index.html`.*
+
+- Argent conservé (écart sous 1e-6) ; déterminisme vérifié.
+- **Stabilité : atteinte pour 9 graines sur 10** ; le prix du grain s'écarte de 35 % sur la graine 5. À nuancer : charbon et grain sont souvent collés aux prix extérieurs. Et le chômage, donc la faim, persiste sur plusieurs graines (jusqu'à 12 pops).
+- Exode : 33 à 36 % de pops rurales, contre 66 à 67 % sans grandes fermes.
+- Atelier : 0 pop avec la filature, 30 à 34 sans.
+- Choc : le chômage monte de 5 à 11 pops dans les cinq ans ; après 15 ans, il est revenu près de son niveau de départ (à 2 pops près) pour 5 graines sur 10.
