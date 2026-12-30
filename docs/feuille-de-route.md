@@ -26,7 +26,7 @@ Seuls les premiers sont détaillés. La liste bougera.
 |---|---|---|---|
 | 00 | Carte des interactions (`interactions.md`) : relire et corriger le brouillon | ✅ terminé (D20, D21, D22) | — |
 | 01 | Squelette Rust : espace de travail Cargo, temps, hasard à graine, tests de déterminisme | à cadrer | — |
-| 02 | Prototype économique minimal : une ville, quelques biens, sans affichage, sortie en courbes. Objectif : vérifier tôt que l'émergence fonctionne. | à cadrer | — |
+| 02 | Prototype économique minimal : une ville, quelques biens, sans affichage, sortie en courbes. Objectif : vérifier tôt que l'émergence fonctionne. | à valider | `chantiers/02-boucle-economique.md` |
 | 02b | Test de charge du moteur : 100 000 parcelles et 10 000 acteurs pendant 200 ans simulés, chronométrés | à cadrer, après 01 | — |
 | 03 | Portage du relief, des champs et des chemins (maquette v4) en Rust | plus tard | — |
 | 04 | Visionneuse web lisant l'export du moteur | plus tard | — |
@@ -40,4 +40,4 @@ En parallèle, sans limite, depuis le téléphone : voir `domaines/`. Les notion
 
 ## Chantier actif
 
-Aucun. On spécifie d'abord les objets de `objets.md` (§13 pour les questions ouvertes). Première conversation recommandée : les classes et le matériel de production.
+02, la boucle économique en courbes : fiche rédigée, **à valider par l'auteur** avant tout code (`chantiers/02-boucle-economique.md`).
