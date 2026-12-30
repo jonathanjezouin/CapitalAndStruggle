@@ -317,5 +317,16 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 - **Hameau vide** : les terres reviennent au propriétaire, qui les confie à un voisin, les regroupe ou les laisse en friche. Le bâtiment peut être réoccupé, sinon il tombe en ruine.
 - **Marchandise** : le hameau garde sa nourriture ; le surplus va au marché du bourg le plus proche. Un village n'a pas forcément de marché.
 - **Clergé et notables au village** : des personnages, pas des pops de 100. *Remis à plus tard.*
-- **Sol et bâtiment** : un seul propriétaire pour les deux (conforme au §7). Les machines appartiennent à l'exploitant, qui peut être locataire des murs.
-- **Affectation des champs, par bail** : chaque parcelle de champ a un propriétaire et une ferme qui l'exploite. Au départ, chaque ferme reçoit les champs les plus proches, selon ses bras. Ensuite, seul un acte change l'affectation, après la récolte : le propriétaire loue à la ferme qui offre le meilleur loyer. L'offre baisse avec la distance et suppose des bras disponibles. Sans offre, friche.
+- **Sol et bâtiment** *(tranché, D43)* : un seul propriétaire pour les deux (conforme au §7). Les machines appartiennent à l'exploitant, qui peut être locataire des murs.
+- **Affectation des champs, par bail** *(tranché, D44)* : chaque parcelle de champ a un propriétaire et une ferme qui l'exploite. Au départ, chaque ferme reçoit les champs les plus proches, selon ses bras. Ensuite, seul un acte change l'affectation, après la récolte : le propriétaire loue à la ferme qui offre le meilleur loyer. L'offre baisse avec la distance et suppose des bras disponibles. Sans offre, friche.
+
+### 14.1 Chiffrage de départ (proposé)
+
+*Calcul : `prototypes/comptes/comptes.py`. Ordres de grandeur de mémoire (Angleterre, fin du XVIIIe siècle), à vérifier et à régler. Comptes statiques : la stabilité reste à prouver par simulation.*
+
+- **Unité** : 1 part = ce qu'une pop journalière consomme en un mois. Montants en livres, par pop et par mois.
+- **Ouvriers** : salaire 45 ; nourriture 27,5, logement 5, chauffage 3,3, vêtements 6,6 (marge du marché de 10 % comprise). Reste 2,6.
+- **Bourgeois** : 2 parts de nourriture, 3 de chauffage, 6 de vêtements, logement 20, soit environ 125.
+- **Production par pop et par mois** : hameau 1,5 part de nourriture (il en mange 1) ; grande ferme 3 ; mine 25 parts de chauffage (volontairement sous le réel) ; atelier 12 parts de vêtements ; filature 40 (dont 5 parts de charbon consommées). Marché : 1 pop pour 20 pops clientes.
+- **Constats** : une ville de 30 pops demande 64 hameaux ou 16 pops de grandes fermes ; fermage de 140 tuiles, 12 en hameaux contre 14 en grande ferme ; si le prix des vêtements tombe de 6 à 3,5, la filature gagne encore 10 et l'atelier perd 18.
+- **Trou repéré** : les besoins locaux n'emploient qu'environ 12 des 28 pops ouvrières de cette ville. Il faut exporter, ou ajouter des emplois (chantiers, artisanat).

@@ -46,3 +46,5 @@
 | D40 | 2026-12-23 | Une pop paysanne peut partir d'elle-même pour un meilleur salaire, rarement, sauf si le régime légal l'attache à la terre (servage). | Remarque de l'auteur. | `objets.md` §14 |
 | D41 | 2026-12-23 | Trois régimes fonciers existent dans le modèle (servile, coutumier, libre), fixés par la loi. Seul le régime libre est développé pour l'instant ; les autres sont gardés pour les futures lois. | Le plus simple conceptuellement. | `objets.md` §14 |
 | D42 | 2026-12-23 | Un bâtiment d'habitation a un propriétaire qui touche un loyer ; un bâtiment de production a un propriétaire, et des machines. | Clarification de l'auteur. | `objets.md` §14 |
+| D43 | 2026-12-30 | Le sol et le bâtiment d'une parcelle ont un seul et même propriétaire. Les machines appartiennent à l'exploitant, qui peut louer les murs. | Séparer les deux ajouterait un loyer pour peu de jeu. | `objets.md` §14 |
+| D44 | 2026-12-30 | Chaque champ est affecté à une ferme par un bail, au meilleur loyer offert, révisable après la récolte. Sans offre, friche. | Le regroupement des terres vient de lui-même. | `objets.md` §14 |
