@@ -263,6 +263,17 @@ Chaque objet sélectionnable remplit les mêmes rubriques : **identité**, **lie
 | **Tronçon de route** | Nature, charge, propriétaire | Les pops et charrettes qui l'empruntent |
 | **Territoire** | Autorité, lois, population | Ses tuiles et sa frontière |
 
+**Gabarit de la fiche** *(proposé, maquette : `prototypes/fiches`)*, le même pour tous les objets et dans cet ordre :
+
+1. **Titre** : type, taille, nom.
+2. **En clair** : une phrase qui dit ce que fait l'objet et pourquoi. Elle vient de la simulation, qui garde la raison de chaque choix.
+3. **État** : besoins pour une pop, places et stock pour un bâtiment, sol et altitude pour une tuile.
+4. **Liens** : logement, travail, propriétaire, exploitant. Chacun est cliquable et ouvre sa fiche.
+5. **Argent, par mois** : entrées, sorties, reste.
+6. **Histoire** : les derniers actes.
+
+Les **actes possibles** s'ajouteront en bas quand le joueur pourra agir.
+
 Un clic désigne l'objet le plus précis sous le curseur. Un deuxième clic au même endroit remonte d'un niveau (de la pop à la parcelle, de la parcelle à la tuile, de la tuile à la commune).
 
 ## 11. Le style visuel

@@ -17,6 +17,10 @@ Simulation historique du capitalisme mondial, 1750–1950.
 - `docs/objets.md` : **le modèle de référence**. Tuile d’un hectare, parcelles, relief, réseau, territoires, propriété, pops, classes, personnages, actes, sélection, style visuel, questions ouvertes.
 - `prototypes/essai-styles/` : **la référence visuelle**, en voxels (three.js). `index.html` compare la même scène en voxels et en 2D vue de dessus ; `train.html` montre un petit train sur sept tuiles (gare, ponts, tunnel, caméra libre). `scene.js` contient la scène, `voxels.js` le rendu retenu, `dessus.js` le rendu 2D écarté. Textures 2D reprises de `TheAgeOfCapital`.
 - `prototypes/tuile-habitations/` : dix-neuf tuiles d’un hectare en relief. On ajoute des pops, on ouvre des routes, on change l’altitude, et la tuile passe du hameau au tissu dense.
+- `prototypes/campagne/` : une commune d'environ 1 000 tuiles à l'échelle, avec ses hameaux, avant et après regroupement des terres.
+- `prototypes/comptes/` : les comptes mensuels de la boucle de base (`python3 comptes.py`).
+- `prototypes/boucle/` : simulation jetable de cette boucle, une ville et ses fermes, en courbes (`index.html` ; critères : `node criteres.js`).
+- `prototypes/fiches/` : la fiche de sélection, avec le même gabarit pour une pop, un bâtiment et une tuile.
 
 ## Vision et pistes
 
