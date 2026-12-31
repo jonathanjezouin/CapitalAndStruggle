@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La boucle économique</title>
+<style>:root{--s:#fcfcfb;--i:#0b0b0b;--i2:#52514e;--g:#e1e0d9;--a:#257de0;--b:#f47230}
+@media(prefers-color-scheme:dark){:root{--s:#1a1a19;--i:#fff;--i2:#c3c2b7;--g:#2c2c2a;--a:#257de0;--b:#e76624}}
+body{margin:0 auto;padding:16px;max-width:520px;background:var(--s);color:var(--i);font:15px/1.4 system-ui,sans-serif}h1{font-size:22px;margin:0}h2{font-size:17px;margin:26px 0 2px}p{margin:0 0 4px;color:var(--i2)}
+svg{display:block;width:100%;touch-action:pan-y}text{font:12px system-ui,sans-serif;fill:var(--i2)}.k{display:flex;gap:16px;color:var(--i2);font-size:13px}.k i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.t{height:18px;font-size:13px;font-variant-numeric:tabular-nums}button{font:inherit;padding:8px 14px;margin:10px 0;border:1px solid var(--g);border-radius:8px;background:none;color:inherit}table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:3px 8px;border-bottom:1px solid var(--g)}</style>
+<h1>50 ans d'une ville et de ses fermes</h1><p>Simulation : 92 pops ouvrières et paysannes, 2 maisons bourgeoises. Moyennes annuelles, partie n° <span id="g"></span>.</p><button id="n">Autre partie</button><div id="c"></div>
+<script src="sim.js"></script><script>
+const an=S=>{const r=[];for(let i=0;i<S.h.length;i+=12){const a=S.h.slice(i,i+12),o={};for(const k in a[0])o[k]=a.reduce((s,x)=>s+x[k],0)/12;r.push(o)}return r};
+const W=480,H=190,L=44,Rr=12,T=10,Bt=22;
+function graphe(titre,txt,max,pas,fmt,series,marque){const n=50,x=i=>L+(W-L-Rr)*i/(n-1),y=v=>T+(H-T-Bt)*(1-v/max),d=document.createElement('section');
+ let g='';for(let v=0;v<=max;v+=pas)g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--g)"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+ for(const a of[1,10,20,30,40,50])g+=`<text x="${x(a-1)}" y="${H-5}" text-anchor="middle">${a===1?'an 1':a}</text>`;
+ if(marque)g+=`<line x1="${x(marque-1)}" x2="${x(marque-1)}" y1="${T}" y2="${H-Bt}" stroke="var(--i2)" stroke-dasharray="3 3"/><text x="${x(marque-1)-5}" y="${T+10}" text-anchor="end">ventes ÷ 2</text>`;
+ series.forEach(s=>g+=`<path fill="none" stroke="var(--${s.c})" stroke-width="2" stroke-linejoin="round" d="M${s.v.map((v,i)=>x(i).toFixed(1)+' '+y(Math.min(v,max)).toFixed(1)).join('L')}"/>`);
+ d.innerHTML=`<h2>${titre}</h2><p>${txt}</p><div class="k">${series.map(s=>`<span><i style="background:var(--${s.c})"></i>${s.n}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${titre}">${g}<line class="v" y1="${T}" y2="${H-Bt}" stroke="var(--i2)" visibility="hidden"/></svg><div class="t"></div>`;
+ const sv=d.querySelector('svg'),l=d.querySelector('.v'),t=d.querySelector('.t');
+ sv.onpointermove=sv.onpointerdown=e=>{const b=sv.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-b.left)/b.width*W-L)/(W-L-Rr)*(n-1))));l.setAttribute('x1',x(i));l.setAttribute('x2',x(i));l.setAttribute('visibility','visible');t.textContent='An '+(i+1)+' : '+series.map(s=>s.n+' '+fmt(s.v[i],1)).join(' ; ')};
+ document.getElementById('c').append(d)}
+let graine=1;function tout(){document.getElementById('c').textContent='';document.getElementById('g').textContent=graine;
+ const r=an(Boucle.lancer({graine})),t=an(Boucle.lancer({graine,grandeFerme:false})),c=an(Boucle.lancer({graine,choc:{mois:360,facteur:.5}}));
+ const v=(h,k)=>h.map(x=>x[k]),pc=(x,d)=>Math.round(x*100)+' %',nb=(x,d)=>d?x.toFixed(1).replace('.',','):x,A='Grandes fermes permises',Z='Interdites';
+ graphe("L'exode rural",'Part des pops qui vivent à la campagne',1,.25,pc,[{n:A,c:'a',v:v(r,'rural')},{n:Z,c:'b',v:v(t,'rural')}]);
+ graphe('Les salaires en ville','Livres par mois et par pop',80,20,nb,[{n:A,c:'a',v:v(r,'salaire')},{n:Z,c:'b',v:v(t,'salaire')}]);
+ graphe("La filature chasse l'atelier",'Pops employées, grandes fermes permises',40,10,nb,[{n:'Atelier',c:'a',v:v(r,'atelier')},{n:'Filature',c:'b',v:v(r,'filature')}]);
+ graphe('Le choc extérieur',"Pops sans emploi. L'extérieur achète moitié moins de vêtements à partir de l'an 31",40,10,nb,[{n:'Avec choc',c:'a',v:v(c,'chomage')},{n:'Sans choc',c:'b',v:v(r,'chomage')}],31);
+ const K=[['Rural','rural',pc],['Salaire','salaire',nb],['Pain','pNourriture',nb],['Vêt.','pVetements',nb],['Loyer','loyer',nb],['Chôm.','chomage',nb]],d=document.createElement('details');
+ d.innerHTML='<summary>Tableau (grandes fermes permises)</summary><table><tr><th>An</th>'+K.map(k=>`<th>${k[0]}</th>`).join('')+'</tr>'+[1,2,5,10,15,20,30,40,50].map(a=>`<tr><td>${a}</td>`+K.map(k=>`<td>${k[2](r[a-1][k[1]],1)}</td>`).join('')+'</tr>').join('')+'</table>';document.getElementById('c').append(d)}
+document.getElementById('n').onclick=()=>{graine=graine%10+1;tout()};tout();
+</script></html>

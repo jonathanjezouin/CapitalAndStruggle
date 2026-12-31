@@ -263,6 +263,17 @@ Chaque objet sélectionnable remplit les mêmes rubriques : **identité**, **lie
 | **Tronçon de route** | Nature, charge, propriétaire | Les pops et charrettes qui l'empruntent |
 | **Territoire** | Autorité, lois, population | Ses tuiles et sa frontière |
 
+**Gabarit de la fiche** *(proposé, maquette : `prototypes/fiches`)*, le même pour tous les objets et dans cet ordre :
+
+1. **Titre** : type, taille, nom.
+2. **En clair** : une phrase qui dit ce que fait l'objet et pourquoi. Elle vient de la simulation, qui garde la raison de chaque choix.
+3. **État** : besoins pour une pop, places et stock pour un bâtiment, sol et altitude pour une tuile.
+4. **Liens** : logement, travail, propriétaire, exploitant. Chacun est cliquable et ouvre sa fiche.
+5. **Argent, par mois** : entrées, sorties, reste.
+6. **Histoire** : les derniers actes.
+
+Les **actes possibles** s'ajouteront en bas quand le joueur pourra agir.
+
 Un clic désigne l'objet le plus précis sous le curseur. Un deuxième clic au même endroit remonte d'un niveau (de la pop à la parcelle, de la parcelle à la tuile, de la tuile à la commune).
 
 ## 11. Le style visuel
@@ -292,3 +303,41 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 9. **La naissance dans une maison bourgeoise** : une pop sans patrimoine, donc de quelle classe et de quel métier (§8.3) ?
 10. **Expropriation** : faut-il des percées tardives plus chères que dans la maquette ? Pas tranché.
 11. **Le matériel de production** : quels objets, comment sont-ils produits, vendus, usés, et où sont-ils placés ?
+
+## 14. L'économie de base
+
+*Première version, volontairement simple (D34 à D38). Les valeurs sont à régler.*
+
+- **Consommation d'une pop**, dans l'ordre : nourriture, logement, chauffage, vêtements. Les attentes augmentent avec la classe. Unité : ce qu'une pop consomme en un mois.
+- **Lieux de travail** : ferme, mine de charbon, atelier ou filature, marché.
+- **Propriété** : lieux de travail, terres et logements ont un propriétaire, une pop bourgeoise au départ. L'employeur paie les salaires, vend et garde le profit ; le bailleur touche les loyers.
+- **Ajustements** : stock bas, prix en hausse ; places vides, salaire en hausse ; candidats nombreux, salaire en baisse.
+- **Changer de travail** : au-delà d'un seuil de mécontentement, la pop compare les lieux de travail accessibles. Sans place libre, elle reste, même mal payée.
+- **Distance maximale d'embauche** : une heure de marche, environ 40 tuiles par la route, moins en pente.
+- **Marché** : toute marchandise y passe et y est stockée, dont le grain entre deux récoltes. Un marché extérieur, au bord de la carte, achète et vend.
+- **Ferme** : un lieu de travail et ses champs, même dispersés (plusieurs parcelles). La pop est embauchée par la ferme et va au champ du moment. Elle est payée d'abord en nourriture, puis en argent.
+- **Fiche d'une pop** : trajet, besoins couverts ou non, arbitrage écrit en clair, avec sa raison. On la sélectionne depuis son logement ou son travail.
+
+- **Hameau paysan** : logement et travail sur la même tuile, environ 70 tuiles de champs par pop. **Grande ferme** : lieu de travail seul, environ 150 tuiles par pop. Ordres de grandeur de mémoire, à vérifier et à régler. Maquette à l'échelle : `prototypes/campagne`.
+
+**Proposé, pas encore tranché** :
+
+- **Trois rôles, en ville comme à la campagne** : propriétaire du sol (touche le loyer), exploitant (caisse, matériel, récolte), travailleur. Au hameau, la même pop est exploitante et travailleuse.
+- **Un régime foncier, fixé par la loi de l'État** *(tranché, D41 ; seul le régime libre est développé)* : servile (pop attachée, part de récolte ou corvée), coutumier (redevance fixe, pas d'expulsion), libre (loyer négocié, vente et expulsion possibles). L'aristocratie s'y ajoutera plus tard comme propriétaire à privilèges, sans changer le système.
+- **Une exploitation est une liste de parcelles** : regrouper, c'est passer des parcelles d'une liste à l'autre.
+- **Hameau vide** : les terres reviennent au propriétaire, qui les confie à un voisin, les regroupe ou les laisse en friche. Le bâtiment peut être réoccupé, sinon il tombe en ruine.
+- **Marchandise** : le hameau garde sa nourriture ; le surplus va au marché du bourg le plus proche. Un village n'a pas forcément de marché.
+- **Clergé et notables au village** : des personnages, pas des pops de 100. *Remis à plus tard.*
+- **Sol et bâtiment** *(tranché, D43)* : un seul propriétaire pour les deux (conforme au §7). Les machines appartiennent à l'exploitant, qui peut être locataire des murs.
+- **Affectation des champs, par bail** *(tranché, D44)* : chaque parcelle de champ a un propriétaire et une ferme qui l'exploite. Au départ, chaque ferme reçoit les champs les plus proches, selon ses bras. Ensuite, seul un acte change l'affectation, après la récolte : le propriétaire loue à la ferme qui offre le meilleur loyer. L'offre baisse avec la distance et suppose des bras disponibles. Sans offre, friche.
+
+### 14.1 Chiffrage de départ (D45)
+
+*Calcul : `prototypes/comptes/comptes.py`. Ordres de grandeur de mémoire (Angleterre, fin du XVIIIe siècle), à vérifier et à régler. Comptes statiques : la stabilité reste à prouver par simulation.*
+
+- **Unité** : 1 part = ce qu'une pop journalière consomme en un mois. Montants en livres, par pop et par mois.
+- **Ouvriers** : salaire 45 ; nourriture 27,5, logement 5, chauffage 3,3, vêtements 6,6 (marge du marché de 10 % comprise). Reste 2,6.
+- **Bourgeois** : 2 parts de nourriture, 3 de chauffage, 6 de vêtements, logement 20, soit environ 125.
+- **Production par pop et par mois** : hameau 1,5 part de nourriture (il en mange 1) ; grande ferme 3 ; mine 25 parts de chauffage (volontairement sous le réel) ; atelier 12 parts de vêtements ; filature 40 (dont 5 parts de charbon consommées). Marché : 1 pop pour 20 pops clientes.
+- **Constats** : une ville de 30 pops demande 64 hameaux ou 16 pops de grandes fermes ; fermage de 140 tuiles, 12 en hameaux contre 14 en grande ferme ; si le prix des vêtements tombe de 6 à 3,5, la filature gagne encore 10 et l'atelier perd 18.
+- **Trou repéré** : les besoins locaux n'emploient qu'environ 12 des 28 pops ouvrières de cette ville. La ville exporte donc ses vêtements, et le **chantier**, cinquième lieu de travail, bâtit logements et lieux de travail (D46).

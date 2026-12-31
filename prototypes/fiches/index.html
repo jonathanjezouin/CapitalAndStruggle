@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiches de sélection</title>
+<!-- Maquette jetable : un seul gabarit pour la pop, le bâtiment et la tuile (objets.md §10). Chiffres d'exemple tirés du §14.1. -->
+<style>
+body{margin:0;background:#8fa66b;font:16px/1.4 system-ui,sans-serif;color:#2b2722;padding:24px;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start}
+article{width:400px;background:#fbf7ec;border-radius:10px;box-shadow:0 3px 14px #0005;overflow:hidden}
+header{background:#2b2722;color:#fbf7ec;padding:14px 18px}header small{color:#d9c79a;font-size:14px}h1{font-size:22px;margin:0;line-height:1.2}
+.clair{padding:12px 18px;background:#f1e6c8;font-size:17px}
+section{padding:12px 18px;border-top:1px solid #e3dac3}h2{font-size:14px;margin:0 0 6px;color:#75694f}
+.l{display:flex;justify-content:space-between;gap:12px;padding:2px 0}.l b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}.tot{border-top:1px solid #cfc3a5;margin-top:4px;padding-top:5px}
+a{color:#a03d1f;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.j{display:grid;grid-template-columns:100px 1fr 84px;gap:10px;align-items:center;padding:3px 0}.j i{height:9px;border-radius:5px;background:#e3dac3;overflow:hidden}.j i::before{content:"";display:block;height:100%;width:var(--p);background:var(--c,#4f7a45)}.j b{font-size:14px;font-weight:600;text-align:right}
+</style><script>
+const lien=t=>`<a>${t}</a>`,l=(a,b,c='')=>`<div class="l ${c}"><span>${a}</span><b>${b}</b></div>`,j=(n,p,t,c)=>`<div class="j"><span>${n}</span><i style="--p:${p}%;${c?'--c:'+c:''}"></i><b>${t}</b></div>`;
+const F=[
+{type:'Pop, 100 habitants',nom:'Fileurs de coton',clair:'Reste à la filature Holt : la mine paie 15 % de plus, mais elle est complète.',
+ r:{'État':j('Nourriture',100,'couvert')+j('Logement',100,'couvert')+j('Chauffage',100,'couvert')+j('Vêtements',60,'60 %','#c98a1b'),
+ 'Liens':l('Habite',lien('Rue du Moulin'))+l('Travaille',lien('Filature Holt'))+l('Trajet','9 tuiles, 11 min')+l('Loyer versé à',lien('Maison Holt')),
+ 'Argent, par mois':l('Salaire','+ 45 £')+l('Nourriture (pain cher)','− 32 £')+l('Logement','− 5 £')+l('Chauffage et vêtements','− 7,3 £')+l('Reste','+ 0,7 £','tot'),
+ 'Histoire':l('Arrivée du hameau de Long Croft','1793')+l('Embauchée à la filature','1794')}},
+{type:'Lieu de travail, 1 tuile',nom:'Filature Holt',clair:'Cherche une pop : une place est vide depuis deux mois, le salaire monte.',
+ r:{'État':j('Places',75,'3 sur 4','#c98a1b')+l('Production','120 parts par mois')+l('Stock invendu','1 mois'),
+ 'Liens':l('Propriétaire des murs',lien('Maison Holt'))+l('Exploitant',lien('Maison Holt'))+l('Travailleurs',lien('3 pops'))+l('Vend à',lien('Marché')),
+ 'Argent, par mois':l('Ventes','+ 420 £')+l('Salaires','− 135 £')+l('Coton','− 150 £')+l('Charbon','− 45 £')+l('Entretien des machines','− 60 £')+l('Profit','+ 30 £','tot'),
+ 'Histoire':l('Bâtie sur un champ','1791')+l('Agrandie d’une place','1796')}},
+{type:'Tuile, 1 hectare',nom:'Champ de Long Croft',clair:'Cultivé par la Grande ferme du Pont, qui a offert le meilleur loyer.',
+ r:{'État':l('Sol','terre arable')+l('Altitude','84 m')+l('Sous-sol','aucun gisement')+l('Récolte de la parcelle','2,9 parts par an'),
+ 'Liens':l('Parcelle',lien('Long Croft, 12 tuiles'))+l('Propriétaire',lien('Maison Holt'))+l('Cultivée par',lien('Ferme du Pont'))+l('Distance à la ferme','6 tuiles, 7 min')+l('Commune',lien('Kettleford')),
+ 'Argent, par mois':l('Loyer de la parcelle','1,2 £'),
+ 'Histoire':l('Cultivée par le hameau','jusqu’en 1793')+l('Reprise par la grande ferme','1793')}}];
+document.write(F.map(f=>`<article><header><small>${f.type}</small><h1>${f.nom}</h1></header><div class="clair">${f.clair}</div>${Object.entries(f.r).map(([t,c])=>`<section><h2>${t}</h2>${c}</section>`).join('')}</article>`).join(''));
+</script></html>
