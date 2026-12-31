@@ -1,9 +1,9 @@
 # Chantier 02 : la boucle économique, en courbes
 
 - **Jalon** : J1
-- **Statut** : en cours (fiche validée le 2026-12-30 ; population fixe, filature disponible dès le départ)
+- **Statut** : terminé
 - **Branche** : `claude/vibrant-brahmagupta-vruvz5`
-- **Ouvert le** : 2026-12-30   · **Clos le** :
+- **Ouvert le** : 2026-12-30   · **Clos le** : 2026-12-31
 
 ## Objectif
 
@@ -54,7 +54,7 @@ Un critère manqué est un résultat : on le montre et on en discute, sans force
 
 ## Bilan
 
-*Maquette faite, en attente du retour de l'auteur avant clôture. Vérifier : `node prototypes/boucle/criteres.js` (10 graines, environ 35 s) ; voir : `prototypes/boucle/index.html`.*
+*Retour de l'auteur : des équilibres sur une dizaine d'années suffisent ; 50 ans, c'est trop pour un morceau d'économie isolé. On ne raffine pas cette simulation. Vérifier : `node prototypes/boucle/criteres.js` (10 graines, environ 35 s) ; voir : `prototypes/boucle/index.html`.*
 
 - Argent conservé (écart sous 1e-6) ; déterminisme vérifié.
 - **Stabilité : atteinte pour 9 graines sur 10** ; le prix du grain s'écarte de 35 % sur la graine 5. À nuancer : charbon et grain sont souvent collés aux prix extérieurs. Et le chômage, donc la faim, persiste sur plusieurs graines (jusqu'à 12 pops).

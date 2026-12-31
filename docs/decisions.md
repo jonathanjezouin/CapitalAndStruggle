@@ -50,3 +50,4 @@
 | D44 | 2026-12-30 | Chaque champ est affecté à une ferme par un bail, au meilleur loyer offert, révisable après la récolte. Sans offre, friche. | Le regroupement des terres vient de lui-même. | `objets.md` §14 |
 | D45 | 2026-12-30 | Le chiffrage de `objets.md` §14.1 sert de point de départ. | À régler par la simulation. | `objets.md` §14.1 |
 | D46 | 2026-12-30 | La ville exporte ses vêtements vers le marché extérieur. Cinquième lieu de travail : le chantier, qui bâtit logements et lieux de travail. | Les besoins locaux n'emploient qu'une partie des bras. | `objets.md` §14.1 |
+| D47 | 2026-12-31 | Les simulations d'essai restent courtes et simples : on cherche des équilibres sur une dizaine d'années, pas des trajectoires de 50 ans sur un morceau d'économie isolé. | Choix de l'auteur. | `chantiers/02-boucle-economique.md` |

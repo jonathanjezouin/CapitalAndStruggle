@@ -7,6 +7,9 @@
 *Capture rapide, une ligne par idée, sans réfléchir. Vidé à chaque revue de la semaine (voir `methode.md`).*
 
 - **Grands sites industriels** : une usine sur plusieurs tuiles fusionnées, avec des gains de productivité liés à la taille. (Auteur, 2026-12-22 ; `objets.md` §3.1 admet déjà une filature de 1 à 3 tuiles, le gain de productivité est nouveau.)
+- **Rythme de l'exode rural** : baux longs, propriétaires prudents. (Chantier 02 : l'exode prend dix ans, trop rapide.)
+- **Aide aux pauvres** payée par une taxe sur les propriétaires : première loi à disputer. (Chantier 02)
+- **Départ de la région** pour une pop affamée. (Chantier 02)
 - …
 
 ## Au frais
