@@ -263,7 +263,7 @@ Chaque objet sélectionnable remplit les mêmes rubriques : **identité**, **lie
 | **Tronçon de route** | Nature, charge, propriétaire | Les pops et charrettes qui l'empruntent |
 | **Territoire** | Autorité, lois, population | Ses tuiles et sa frontière |
 
-**Gabarit de la fiche** *(proposé, maquette : `prototypes/fiches`)*, le même pour tous les objets et dans cet ordre :
+**Gabarit de la fiche** *(D48, maquette : `prototypes/fiches`)*, le même pour tous les objets et dans cet ordre :
 
 1. **Titre** : type, taille, nom.
 2. **En clair** : une phrase qui dit ce que fait l'objet et pourquoi. Elle vient de la simulation, qui garde la raison de chaque choix.

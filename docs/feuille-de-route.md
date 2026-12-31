@@ -31,6 +31,7 @@ Seuls les premiers sont détaillés. La liste bougera.
 | 03 | Portage du relief, des champs et des chemins (maquette v4) en Rust | plus tard | — |
 | 04 | Visionneuse web lisant l'export du moteur | plus tard | — |
 | 05 | Croissance de la ville pilotée par l'économie | plus tard | — |
+| 06 | Un village vivant en voxels : pops, trajets, fiches de sélection | à valider | `chantiers/06-scene-village.md` |
 
 *Le 00 est une conversation de conception, sans code. Les 02 et 02b traitent les deux grands risques (émergence, performances) : à faire tôt.*
 
@@ -40,4 +41,4 @@ En parallèle, sans limite, depuis le téléphone : voir `domaines/`. Les notion
 
 ## Chantier actif
 
-Aucun. Le 02 est clos : la boucle de base trouve des équilibres (`chantiers/02-boucle-economique.md`). On reprend la spécification des objets de `objets.md`.
+Aucun. Le 02 est clos : la boucle de base trouve des équilibres (`chantiers/02-boucle-economique.md`). **Prochaine étape** : le 06, un village vivant en voxels, fiche à valider en ouverture de la prochaine conversation (`chantiers/06-scene-village.md`).

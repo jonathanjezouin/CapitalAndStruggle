@@ -51,3 +51,4 @@
 | D45 | 2026-12-30 | Le chiffrage de `objets.md` §14.1 sert de point de départ. | À régler par la simulation. | `objets.md` §14.1 |
 | D46 | 2026-12-30 | La ville exporte ses vêtements vers le marché extérieur. Cinquième lieu de travail : le chantier, qui bâtit logements et lieux de travail. | Les besoins locaux n'emploient qu'une partie des bras. | `objets.md` §14.1 |
 | D47 | 2026-12-31 | Les simulations d'essai restent courtes et simples : on cherche des équilibres sur une dizaine d'années, pas des trajectoires de 50 ans sur un morceau d'économie isolé. | Choix de l'auteur. | `chantiers/02-boucle-economique.md` |
+| D48 | 2026-12-31 | Une seule forme de fiche pour tout objet sélectionné : titre, phrase « en clair », état, liens cliquables, argent, histoire. | Les choix des pops doivent être explicites et visibles. | `objets.md` §10 |
