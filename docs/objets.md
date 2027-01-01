@@ -39,7 +39,7 @@ Le joueur ne voit jamais de demi-tuile. Un marais asséché, ce sont des tuiles 
 ### 2.2 Le relief, et les ruptures
 
 - Chaque tuile a une altitude. Entre deux tuiles voisines, **l'écart d'altitude donne la pente**, qui pèse sur le coût des routes, des constructions et des cultures.
-- **Au-delà d'un seuil, l'écart devient une rupture** : falaise, escarpement, berge abrupte, gorge. Une rupture **bloque le passage** (pas de route, pas de chemin direct) et se **dessine** comme telle.
+- **Au-delà de 12 m d'écart entre deux tuiles voisines (D52), l'écart devient une rupture** : falaise, escarpement, berge abrupte, gorge. Une rupture **bloque le passage** (pas de route, pas de chemin direct) et se **dessine** comme telle. En dessous du seuil, le sol est dessiné en pente continue d'une tuile à l'autre, sans marche ni trait (D51).
 - Les ruptures donnent des **paysages déchirés** et lisibles : une ville haute et une ville basse, une vallée encaissée, un plateau qui ne se franchit qu'en quelques points. Le relief découpe les quartiers et dirige les réseaux.
 
 ### 2.3 Distances et voisinage
@@ -263,7 +263,7 @@ Chaque objet sélectionnable remplit les mêmes rubriques : **identité**, **lie
 | **Tronçon de route** | Nature, charge, propriétaire | Les pops et charrettes qui l'empruntent |
 | **Territoire** | Autorité, lois, population | Ses tuiles et sa frontière |
 
-**Gabarit de la fiche** *(proposé, maquette : `prototypes/fiches`)*, le même pour tous les objets et dans cet ordre :
+**Gabarit de la fiche** *(D48 ; maquette : `prototypes/fiches` ; en situation : `prototypes/village`)*, le même pour tous les objets et dans cet ordre :
 
 1. **Titre** : type, taille, nom.
 2. **En clair** : une phrase qui dit ce que fait l'objet et pourquoi. Elle vient de la simulation, qui garde la raison de chaque choix.
@@ -283,6 +283,7 @@ Un clic désigne l'objet le plus précis sous le curseur. Un deuxième clic au m
 - **Tailles de voxel essayées** : 1 m pour le sol, 75 cm pour les bâtiments, 50 cm pour les véhicules.
 - **Caméra libre** : tourner, incliner, déplacer, zoomer. C'est elle qui permet de voir ce qu'un bâtiment masque, y compris les flux.
 - **La densité et l'époque se lisent sur le bâti** : chaume, puis tuile, puis ardoise ; maisons basses, puis étages.
+- **Une pop se voit à toutes les distances** : dix silhouettes de près, une pastille de couleur au-dessus d'elles de loin (D49). Bleu pour une pop ouvrière, vert pour une paysanne, prune pour une bourgeoise, orange pour celle qu'on a choisie (D53).
 - **Cible : l'ordinateur.**
 - **Reste à prouver** : la fluidité à l'échelle d'une ville entière, et la simplification de ce qui est loin.
 
@@ -293,7 +294,7 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 ## 13. Questions ouvertes
 
 1. **Le marché** : où une pop achète-t-elle, et comment se forment les prix ?
-2. **Le seuil de rupture** : à partir de quel écart d'altitude entre deux tuiles a-t-on une falaise ?
+2. ~~**Le seuil de rupture**~~ : tranché, 12 m (D52).
 3. **Les places par tuile** : les valeurs du §3.4 sont à régler en jouant. Combien de pops travaillent sur une tuile de travail ?
 4. **Les classes** : quelles classes exactement, et à partir de quels seuils de patrimoine passe-t-on de l'une à l'autre (§8.4) ?
 5. **Les ménages mixtes** (le père journalier, les enfants fileurs) : une pop, ou deux ?

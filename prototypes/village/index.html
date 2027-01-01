@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Village en voxels</title>
+<meta name="claude:search" content="Kettleford, un village de 1800 en voxels, à la vraie échelle : dix pops de cent personnes, une filature, un marché, une grande ferme, un hameau et leurs champs. On touche une pop, un bâtiment ou un champ pour lire sa fiche : ce qu’elle fait et pourquoi, ses besoins, son argent, son histoire ; son logement, son travail et son trajet s’allument sur la carte. Les mois passent et la simulation vit. Caméra 3D libre, comme dans un jeu de construction de ville.">
+<style>
+:root{color-scheme:light;--encre:#2b2722;--papier:#fbf7ec;--lien:#a03d1f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9d3bf}
+body{font:600 16px/1.25 "Hanken Grotesk",system-ui,sans-serif;color:var(--encre);-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+button{font:inherit;min-height:48px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:#fbf2dd;cursor:pointer;touch-action:manipulation}
+button:hover{background:#4a4034}button[aria-pressed=true]{background:#efb94a;color:var(--encre)}button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.b{display:flex;gap:3px;background:var(--encre);padding:4px;border-radius:12px;max-width:100%}
+/* en haut : la commune, la date, le temps */
+#h{position:fixed;left:8px;top:8px;margin:0;font-size:16px}
+#co{text-align:left;line-height:1.1}#co b{display:block;font-size:20px;margin-bottom:3px}#co span{display:inline-block;min-width:7.6em;font-size:15px;color:#d9c79a;font-variant-numeric:tabular-nums}
+#av{width:48px;padding:0;display:grid;place-items:center}#av svg{width:20px;height:20px;fill:currentColor}
+/* posés sur la scène, toujours sous la fiche */
+#l{position:fixed;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
+#l span{position:fixed;left:0;top:0;padding:4px 9px;border-radius:8px;background:#2b2722e0;color:#fbf2dd;font-size:14px;white-space:nowrap;pointer-events:none;will-change:transform}
+#l span::after{content:"";position:absolute;left:calc(50% + var(--x,0px));top:100%;width:2px;height:var(--t,8px);background:#2b2722e0}
+#l i{position:fixed;left:0;top:0;width:25px;height:25px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 1px 5px #0009;color:#fff;font:700 14px/19px system-ui,sans-serif;text-align:center;pointer-events:none;will-change:transform}
+#l i.on{width:33px;height:33px;line-height:27px;font-size:16px;z-index:1}
+#p,#a{position:fixed;padding:9px 14px;border-radius:10px;background:#fbf7ecf0;font-size:15px;pointer-events:none}
+#p{left:8px;top:74px;width:min(300px,calc(100% - 16px))}#p i{display:block;height:5px;margin-top:7px;border-radius:3px;background:linear-gradient(#b0452b,#b0452b) 0/var(--k,0%) 100% no-repeat #d5c9a8}
+#a{left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 24px));text-align:center;transition:opacity .5s}
+nav{position:fixed;left:8px;right:8px;bottom:12px;display:grid;justify-items:center;transition:right .2s}
+#rb svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+/* la fiche : même gabarit pour tous les objets (D48) */
+#fi{position:fixed;right:12px;top:12px;width:400px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:var(--papier);border-radius:12px;box-shadow:0 6px 30px #0007;overflow:hidden;font-weight:500;line-height:1.4;user-select:text;-webkit-user-select:text}
+#fi header{flex:none;display:flex;align-items:center;gap:2px;background:var(--encre);color:var(--papier);padding:10px 6px 10px 18px}#fi header div{flex:1}
+#ty{font-size:14px;color:#d9c79a}#ty i{display:inline-block;width:11px;height:11px;margin:0 7px 0 2px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
+#no{font-size:22px;margin:1px 0 0;line-height:1.2;outline:0}
+#fi header button{width:44px;min-height:44px;padding:0;display:grid;place-items:center}#fi header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#gr{display:none!important}
+#cl{flex:none;margin:0;padding:11px 18px;background:#f1e6c8;font-size:17px}
+#li{overflow:auto;overscroll-behavior:contain;padding-bottom:6px}#li section{padding:10px 18px;border-top:1px solid #e3dac3}#li section:first-child{border:0}#li h3{font-size:14px;margin:0 0 4px;color:#75694f}
+.l,.j{min-height:28px;align-items:center;gap:12px}.l{display:flex;justify-content:space-between;width:100%}.l b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.tot{border-top:1px solid #cfc3a5;margin-top:3px;padding-top:3px}
+button.l{min-height:34px;padding:0;border-radius:4px;color:inherit;font-weight:500}button.l b{color:var(--lien);text-decoration:underline;text-underline-offset:3px}button.l:hover{background:#f1e6c8}button.l:focus-visible{outline:2px solid var(--lien);outline-offset:2px}
+.j{display:grid;grid-template-columns:100px 1fr 76px}.j u{height:9px;border-radius:5px;background:#e3dac3;overflow:hidden}.j u::before{content:"";display:block;height:100%;width:var(--p);background:#4f7a45}.j.k u::before{background:#c98a1b}.j b{font-size:15px;font-weight:600;text-align:right}
+/* réglages et mesure */
+#rg,#r{position:fixed;padding:16px;border-radius:14px;background:var(--papier);box-shadow:0 8px 40px #0007}
+#rg{right:12px;bottom:76px;width:min(330px,calc(100% - 24px));display:grid;gap:8px}#rg p{margin:0;font-size:15px;font-weight:500}#rg p b{font-size:20px;font-variant-numeric:tabular-nums}#rg button,#r button{background:var(--encre)}#rg button:hover,#r button:hover{background:#4a4034}#rg button[aria-pressed=true]{background:#efb94a}#rg button:disabled{opacity:.55}
+#r{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,calc(100% - 24px));user-select:text;-webkit-user-select:text}
+#r h2{margin:0 0 4px;font-size:22px}#r p{margin:0 0 12px;font-weight:500}#r table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#r td,#r th{padding:8px 4px;text-align:right;border-top:1px solid #d9cda9;font-weight:500}#r th:first-child{text-align:left}#r thead th{border:0;font-size:14px}#r td{font-size:22px;font-weight:700}
+#r div{display:flex;gap:8px;margin-top:14px}#r button{flex:1}#c2{width:100%;margin-top:10px;padding:8px;border:1px solid #d9cda9;border-radius:8px;background:#fff;font:500 13px/1.35 ui-monospace,monospace;resize:none}
+[hidden]{display:none!important}
+.ouvert nav{right:424px}.ouvert #rg{right:424px}
+/* téléphone debout : la fiche monte du bas, la scène garde le haut */
+@media(max-width:1023px) and (orientation:portrait){
+ #fi{left:0;right:0;top:auto;bottom:0;width:auto;height:47vh;height:47dvh;max-height:none;border-radius:16px 16px 0 0;transition:height .2s}#fi.grand{height:calc(100vh - 76px);height:calc(100dvh - 76px)}#gr{display:grid!important}#fi.grand #gr{transform:rotate(180deg)}
+ .ouvert nav,.ouvert #rg{display:none}}
+@media(max-width:480px){nav button{padding:6px 10px;font-size:15px}nav #rb{padding:6px 11px}}@media(max-width:380px){nav button{padding:6px 7px;font-size:14px}nav #rb{padding:6px 8px}}
+@media(max-width:900px) and (orientation:landscape){#fi{width:340px}.ouvert nav,.ouvert #rg{right:360px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="l"></div>
+<h1 id="h" class="b"><button id="co" title="Ouvrir la fiche de la commune"><b>Kettleford</b><span id="da">…</span></button><button id="av" aria-pressed="false" aria-label="Laisser passer les mois"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg></button><button id="su">Mois suivant</button></h1>
+<div id="p">Le village se construit<i></i></div>
+<div id="a"></div>
+<nav><div class="b"><div id="ou" class="b" style="padding:0"><button data-v="village" aria-pressed="true">Village</button><button data-v="filature" aria-pressed="false">Filature</button><button data-v="ferme" aria-pressed="false">Ferme</button><button data-v="hameau" aria-pressed="false">Hameau</button><button data-v="tout" aria-pressed="false">Tout</button></div><button id="rb" aria-expanded="false" aria-controls="rg" aria-label="Réglages"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h8M15 6h5M2 16h4M11 16h9"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></svg></button></div></nav>
+<aside id="fi" hidden aria-labelledby="no"><header><div><div id="ty"></div><h2 id="no" tabindex="-1"></h2></div><button id="re" aria-label="Fiche précédente"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4l-7 7 7 7"/></svg></button><button id="gr" aria-label="Agrandir ou réduire la fiche"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 14l7-7 7 7"/></svg></button><button id="fx" aria-label="Fermer la fiche"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17"/></svg></button></header><p id="cl"></p><div id="li"></div></aside>
+<div id="rg" hidden><p><b id="fp">–</b> images par seconde</p><button id="q" aria-pressed="false">Détail léger</button><button id="m" disabled>Mesurer la fluidité</button></div>
+<section id="r" hidden aria-labelledby="rt"><h2 id="rt">Images par seconde</h2><p id="rn"></p><table><thead><tr><th></th><th>De près</th><th>Village</th><th>Tout</th></tr></thead><tbody id="rr"></tbody></table><textarea id="c2" rows="5" readonly aria-label="Résultat à copier"></textarea><div><button id="cp">Copier le résultat</button><button id="fe">Fermer</button></div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="tuiles.js"></script><script src="carte.js"></script><script src="etat.js"></script><script src="fiches.js"></script><script src="rendu.js"></script><script src="camera.js"></script><script src="selection.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),doigts=matchMedia('(pointer:coarse)').matches,calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dire=t=>{$('p').hidden=false;$('p').textContent=t};
+let Rd=null;try{carte();Rd=Rendu(cv,{carteOmbres:doigts?2048:4096})}catch(e){console.error(e);dire('La scène a besoin d’une connexion et de la 3D du navigateur (WebGL).')}
+if(Rd){
+/* ---------- caméra ---------- */
+const alt=(x,y)=>{const t=tuile(x,y);return t?zAt(t,x,y):0},Cam=Camera(cv,{altitude:alt,dedans:(x,y)=>!!tuile(x,y),bornes:[1360,1200]}),L=S.lieux;
+const LIEU={village:()=>({...(innerWidth<innerHeight?{x:66,y:-33,D:1200}:{x:168,y:30,D:960}),yaw:-.5,pit:.66}),filature:()=>({x:L.filature.x,y:L.filature.y+5,D:420,yaw:.35,pit:.5}),ferme:()=>({x:L.ferme.x,y:L.ferme.y,D:430,yaw:.35,pit:.55}),hameau:()=>({x:L.hameau.x,y:L.hameau.y,D:430,yaw:.5,pit:.55}),tout:()=>({...Cam.tout(),yaw:-.3}),pres:()=>({x:L.habA.x-10,y:L.habA.y,D:190,yaw:.3,pit:.45})};
+const choix=v=>$('ou').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)),aide=()=>$('a').style.opacity=0;
+$('ou').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){Cam.aller(LIEU[v](),calme);choix(v);aide()}};
+$('a').textContent=`${doigts?'Touche':'Clique sur'} une pop, un bâtiment ou un champ pour lire sa fiche. ${doigts?'Un doigt pour se déplacer, deux pour zoomer et tourner.':'Glisser pour se déplacer, clic droit pour tourner, molette pour zoomer.'}`;
+let gestes=0;Cam.quandGeste(()=>{choix('');if(++gestes===60)aide()});
+/* ---------- le temps : la simulation avance mois par mois, quand on le demande ---------- */
+const E=Vie.creer(S,{graine:1}),Sel=Selection(Rd,Cam,S,$('l'));Vie.mois(E);let passe=false,attente=0;
+const afficher=()=>{$('da').textContent=Fiches.date(E,E.mois-1);Sel.maj(E);if(ref)lire()},avancer=()=>{Vie.mois(E);attente=0;afficher()};
+const laisser=o=>{passe=o;attente=0;$('av').setAttribute('aria-pressed',o);$('av').querySelector('path').setAttribute('d',o?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 3l12 7-12 7z')};
+$('su').onclick=()=>{laisser(false);avancer()};$('av').onclick=()=>laisser(!passe);
+/* ---------- la fiche ---------- */
+const TITRES={etat:'État',liens:'Liens',argent:'Argent, ce mois-ci',histoire:'Histoire'},CLASSE={ouvriere:'#2f6fb5',paysanne:'#2f9e7c',bourgeoise:'#b8336a'};let ref=null,pile=[],touche='';
+const ligne=x=>x.part!==undefined?`<div class="j ${x.manque?'k':''}"><span>${x.nom}</span><u style="--p:${Math.round(x.part*100)}%"></u><b>${x.valeur}</b></div>`:x.vers?`<button class="l" data-vers="${x.vers}"><span>${x.nom}</span><b>${x.valeur}</b></button>`:`<div class="l ${x.total?'tot':''}"><span>${x.nom}</span><b>${x.valeur}</b></div>`;
+function lire(){const f=Fiches.fiche(E,S,ref),foyer=document.activeElement?.dataset?.vers;$('ty').innerHTML=(f.classe?`<i style="--c:${CLASSE[f.classe]}"></i>`:'')+f.type;$('no').textContent=f.nom;$('cl').textContent=f.clair;$('re').hidden=!pile.length;
+ $('li').innerHTML=Object.keys(TITRES).filter(k=>f[k].length).map(k=>`<section><h3>${TITRES[k]}</h3>${f[k].map(ligne).join('')}</section>`).join('');if(foyer)$('li').querySelector(`[data-vers="${foyer}"]`)?.focus({preventScroll:true})}
+/* la partie de l'écran que rien ne cache */
+const libre=()=>{const b=$('fi').hidden?null:$('fi').getBoundingClientRect(),bas=b&&b.left<1;return[26,84,(b&&!bas?b.left:innerWidth)-26,bas?b.top-26:innerHeight-84]};
+const zoner=()=>{const z=libre();if(z[3]-z[1]>60)Cam.libre(z);/* sinon la fiche est agrandie, ou se réduit : la mesure d'avant reste bonne */Sel.panneaux([$('h'),$('fi'),$('ou').parentNode].map(e=>e.getBoundingClientRect()).filter(r=>r.width))};$('fi').addEventListener('transitionend',zoner);
+/* montrer l'objet choisi. Une pop : tout son trajet si le zoom le permet, sinon là où elle est. Fiche agrandie : on attend qu'elle se réduise */
+function montrer(recul){if(!ref||$('fi').classList.contains('grand'))return;zoner();const tout=ref.startsWith('pop')&&Sel.points(true),P=tout&&Cam.tient(tout)?tout:Sel.points();if(P.length&&Cam.cadrer(P,recul))choix('')}
+function ouvrir(r,comment){if(r===ref&&comment!=='retour')return;if(comment!=='retour'&&ref)pile.push(ref);if(pile.length>30)pile.shift();ref=r;$('fi').hidden=false;document.body.classList.add('ouvert');lire();$('li').scrollTop=0;Sel.choisir(ref);aide();montrer(comment!=='touche')}
+function fermer(){ref=null;pile=[];touche='';$('fi').hidden=true;$('fi').classList.remove('grand');document.body.classList.remove('ouvert');Sel.choisir(null);zoner()}
+$('li').onclick=e=>{const v=e.target.closest('[data-vers]')?.dataset.vers;if(!v)return;if(v==='*'){$('fi').classList.remove('grand');zoner();Cam.cadrer(Sel.points(true),true)}else{ouvrir(v,'lien');$('no').focus({preventScroll:true})}};
+$('re').onclick=()=>{const r=pile.pop();if(r)ouvrir(r,'retour')};$('fx').onclick=fermer;$('gr').onclick=()=>{if(!$('fi').classList.toggle('grand'))montrer(true)};$('co').onclick=()=>ouvrir('commune','lien');
+/* un clic ouvre l'objet le plus précis ; un autre au même endroit remonte d'un niveau */
+Cam.quandTape((x,y)=>{$('rg').hidden=true;$('rb').setAttribute('aria-expanded',false);const N=Sel.pointer(x,y,doigts?26:17);if(!N){fermer();return}const s=N.join(),i=s===touche?N.indexOf(ref):-1;touche=s;ouvrir(N[(i+1)%N.length],'touche')});
+cv.addEventListener('pointermove',e=>{if(!e.buttons&&e.pointerType==='mouse')cv.style.cursor=Sel.survol(e.clientX,e.clientY)?'pointer':'grab'});
+addEventListener('keydown',e=>{if(e.key==='Escape')fermer()});
+/* ---------- détail : plein, ou léger pour comparer ---------- */
+let leger=false;const dim=()=>{if(getComputedStyle($('gr')).display==='none')$('fi').classList.remove('grand');const d=devicePixelRatio||1;Rd.taille(innerWidth,innerHeight,leger?Math.min(1.25,d):Math.min(2,d));Cam.taille(innerWidth,innerHeight);zoner()};
+const regler=l=>{leger=l;Rd.detail(l?.5:1,l||doigts?2048:4096);$('q').setAttribute('aria-pressed',l);dim()};
+addEventListener('resize',dim);dim();$('q').onclick=()=>regler(!leger);$('rb').onclick=()=>{$('rg').hidden=!$('rg').hidden;$('rb').setAttribute('aria-expanded',!$('rg').hidden)};
+/* ---------- compteur et mesure ---------- */
+let DT=[],rel=0,mes=null;const moy=a=>a.reduce((s,x)=>s+x,0)/a.length,ips=ms=>Math.round(1000/ms);
+const compter=(ms,t)=>{DT.push(ms);if(mes)mes.push(ms);if(t-rel<500||DT.length<2)return;rel=t;$('fp').textContent=ips(moy(DT));DT=[]};
+const attendre=ms=>new Promise(r=>setTimeout(r,ms));let orbite=0;
+async function mesurer(){const garde={...Cam.V},lg=leger,res=[];fermer();laisser(false);$('m').disabled=true;aide();let n=0;
+ for(const l of[false,true]){regler(l);for(const v of['pres','village','tout']){$('m').textContent=`Mesure ${++n} sur 6`;Cam.aller(LIEU[v](),true);orbite=.25;await attendre(900);mes=[];await attendre(2600);const m=mes.slice().sort((a,b)=>a-b);mes=null;res.push(m.length>3?{v:ips(moy(m)),c:ips(moy(m.slice(-Math.ceil(m.length*.05))))}:{v:0,c:0})}}
+ orbite=0;regler(lg);Cam.aller(garde,true);$('m').textContent='Mesurer la fluidité';$('m').disabled=false;$('rg').hidden=true;
+ const V=res.map(r=>r.v),g=Rd.rd.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),puce=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'puce inconnue';
+ $('rr').innerHTML=['Plein','Léger'].map((n,i)=>`<tr><th>${n}</th>${V.slice(i*3,i*3+3).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+ $('rn').textContent=V.every(v=>v>27&&v<32)?'Tout tombe à 30 : le mode économie d’énergie limite sans doute l’écran. Recommence sans lui.':Math.min(...V.slice(0,3))>=50?'Parfaitement fluide, même en détail plein.':Math.min(...V.slice(0,3))>=28?'Jouable en détail plein. Au-dessus de 50, on ne voit plus de différence.':'Trop lent en détail plein : il faudra alléger.';
+ const d=(a,b)=>res.slice(a,b).map(r=>`${r.v} (${r.c})`).join(', ');$('c2').value=`Plein : ${d(0,3)} ; léger : ${d(3,6)} ; écran ${innerWidth}×${innerHeight} ×${devicePixelRatio} ; construit en ${(Rd.ST.ms/1000).toFixed(1)} s ; ${puce}`;$('r').hidden=false;$('cp').focus()}
+$('m').onclick=()=>mesurer();$('fe').onclick=()=>$('r').hidden=true;$('cp').onclick=()=>{const ok=()=>{$('cp').textContent='Copié';setTimeout(()=>$('cp').textContent='Copier le résultat',1600)},non=()=>{$('c2').focus();$('c2').select()};try{navigator.clipboard.writeText($('c2').value).then(ok,non)}catch{non()}};
+/* ---------- boucle ---------- */
+let t0=0;const im=t=>{const ms=t-t0,dt=Math.min(.05,ms/1000);if(t0&&ms<1000&&Rd.ST.ms)compter(ms,t);// rien pendant la construction : le chiffre serait trompeur
+ if(t0&&passe&&(attente+=Math.min(ms,250))>1200)avancer();t0=t;if(orbite)Cam.V.yaw+=orbite*dt;const v=Cam.avance(dt);window.VILLAGE.info=Rd.image(calme?0:dt,v.pos,v.cible,v.fov,v.D,v.Z);Sel.image();requestAnimationFrame(im)};
+window.VILLAGE={Rd,Cam,Sel,E,LIEU,regler,mesurer,ouvrir,fermer,avancer};// pour essayer depuis la console
+const hot=window.claude?.hot,re=d=>{while(E.mois<(d?.mois||0))Vie.mois(E);afficher();Cam.aller(d?.V||LIEU.village(),true);if(d?.V)choix('');if(d?.leger)regler(true);if(d?.ref)ouvrir(d.ref,'lien');requestAnimationFrame(im);
+ Rd.construire(k=>{$('p').lastElementChild?.style.setProperty('--k',Math.round(k*100)+'%');if(k===1){$('p').hidden=true;$('m').disabled=false;Sel.maj(E)}},Cam.V.x,Cam.V.y).catch(e=>{console.error(e);dire('La construction de la scène a échoué.')})};
+hot?.snapshot?.(()=>({V:{...Cam.V},leger,mois:E.mois,ref}));hot?.ready?hot.ready(re):re(hot?.data);
+}
+}
+</script>
+</body>
+</html>

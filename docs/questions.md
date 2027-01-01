@@ -13,6 +13,7 @@
 | Q03 | L'échelle du premier scénario : une ville et sa région (environ 50 × 50 km) ? | Chantier 03 | |
 | Q10 | ~~Qu'est-ce qu'une « unité » de bâtiment ?~~ Réponse de principe : les capacités se comptent en places de pop par tuile (`objets.md`, §3.4). Valeurs à régler. | — | D24, D28 |
 | Q04 | Sauvegarde : graine et journal des actions, ou instantané complet ? | Avant J3 | Le déterminisme (D14) rend le journal possible dès J1. |
+| Q13 | Deux règles essayées au chantier 06 et absentes du modèle : le prix suit le niveau du stock, au lieu de bouger un peu chaque mois ; une pop qui a de l'épargne achète du superflu. Les garder ? | Avant de porter l'économie dans le moteur | `chantiers/06-scene-village.md`, « Écarts avec le modèle ». |
 
 ## Plus tard
 

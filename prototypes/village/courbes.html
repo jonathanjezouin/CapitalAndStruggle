@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dix ans au village</title>
+<meta name="claude:search" content="Courbes d’une petite simulation de village en 1800 : où travaillent sept groupes d’ouvriers, les salaires de la filature, de la ferme et du marché, et le prix de la nourriture, mois par mois pendant dix ans. On touche un mois, ou on passe d’un changement de travail au suivant, et une phrase dit qui part, où et pourquoi. Graphique interactif sur fond crème.">
+<!-- Les courbes de l'état simulé (etat.js), pour le juger sans la scène. Tout est recalculé à l'ouverture ; ?graine=2 ouvre une autre partie. -->
+<style>
+:root{color-scheme:light;--fond:#fbf7ec;--carte:#f1e6c8;--encre:#2b2722;--gris:#6b614b;--trait:#e6dcc4;--filature:#2f6fb5;--ferme:#d9621f;--marche:#2f9e7c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.45 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:20px 16px 28px}
+h1{font-size:24px;line-height:1.2;margin:0}p{margin:0}.tete{display:flex;align-items:center;justify-content:space-between;gap:12px}.intro{color:var(--gris);margin:4px 0 12px}
+button{font:600 15px system-ui,sans-serif;color:var(--encre);background:none;border:1.5px solid var(--gris);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:3px solid var(--filature);outline-offset:2px}
+ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;padding:0;font-size:15px}li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:7px}
+svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}svg text{font:13px system-ui,sans-serif;fill:var(--gris);font-variant-numeric:tabular-nums}svg .t{font-weight:600;font-size:15px;fill:var(--encre)}svg .nom{font-weight:600;fill:var(--encre);paint-order:stroke;stroke:var(--fond);stroke-width:4px;stroke-linejoin:round}
+/* la phrase reste sous les yeux pendant qu'on touche la courbe, même sur un petit écran */
+#mot{position:sticky;bottom:8px;background:var(--carte);border-radius:10px;padding:10px 14px 12px;margin-top:10px;box-shadow:0 0 0 1px var(--trait),0 3px 12px #2b272226}.pas{display:flex;align-items:center;gap:8px;margin-bottom:6px}#quand{font-size:17px;flex:1}#quoi{min-height:47px}#combien{color:var(--gris);font-size:14px;margin-top:4px}
+details{margin-top:14px}summary{cursor:pointer;color:var(--gris);padding:8px 0}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:4px 3px;border-top:1px solid var(--trait);font-weight:400}th:first-child,td:first-child{text-align:left}thead th{color:var(--gris);border:0}
+</style></head><body>
+<main><div class="tete"><h1>Dix ans au village</h1><button id="autre">Autre partie</button></div>
+<p class="intro">7 pops ouvrières pour 8 places : il en manque toujours une quelque part. Touche un mois pour savoir ce qui s’y passe.</p>
+<ul><li style="--c:var(--filature)">Filature, 5 places<li style="--c:var(--ferme)">Ferme, 2<li style="--c:var(--marche)">Marché, 1</ul>
+<svg id="g" role="img" aria-label="Travail de chaque pop, salaires et prix de la nourriture, mois par mois"></svg>
+<section id="mot" aria-live="polite"><div class="pas"><strong id="quand"></strong><button id="avant" aria-label="Changement précédent">‹</button><button id="apres" aria-label="Changement suivant">Suivant ›</button></div><p id="quoi"></p><p id="combien"></p></section>
+<details><summary>Les chiffres, année par année</summary><table id="tab"></table></details></main>
+<script src="tuiles.js"></script><script src="carte.js"></script><script src="etat.js"></script>
+<script>
+const N=120,$=id=>document.getElementById(id),G=$('g'),VILLAGE=carte();
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],LE={filature:'la filature',ferme:'la ferme',marche:'le marché'},NOM={filature:'Filature',ferme:'Ferme',marche:'Marché'};
+const maj=s=>s[0].toUpperCase()+s.slice(1),f1=x=>x.toFixed(1).replace('.',','),moy=(h,f)=>h.reduce((s,x)=>s+f(x),0)/h.length;
+let graine=+new URLSearchParams(location.search).get('graine')||1,E,C,TR,ACTES,MV,M1,choisi;
+/* ---------- une partie : dix ans simulés, puis relus ---------- */
+function jouer(){E=Vie.creer(VILLAGE,{graine});C=E.courbe;TR=E.pops.map(()=>[]);ACTES=[];M1=1+E.P.marge;
+ for(let i=0;i<N;i++){Vie.mois(E);E.pops.forEach((p,k)=>TR[k].push(p.travail));ACTES.push(Vie.SALARIES.map(k=>({k,...E.lieux[k].acte})))}
+ MV=E.pops.flatMap(p=>p.histoire.map(h=>({...h,logis:E.logis[p.logis].nom.replace('Rue','rue')}))).sort((a,b)=>a.mois-b.mois);
+ choisi=MV.reduce((m,x)=>(x.gain||0)>(m?.gain||0)?x:m,null)?.mois??0;// on ouvre sur le changement le plus net
+ $('tab').innerHTML='<thead><tr><th>Année<th>Filature<th>Ferme<th>Marché<th>Nourr.<th>Vêt.</thead>'+[...Array(N/12)].map((_,a)=>{const h=C.slice(a*12,a*12+12);return`<tr><td>${E.P.annee+a}`+[...Vie.SALARIES.map(k=>x=>x.salaire[k]),x=>x.nourriture*M1,x=>x.vetements*M1].map(f=>`<td>${f1(moy(h,f))}`).join('')}).join('');
+ dessiner()}
+/* ---------- le dessin : trois panneaux sur le même axe de temps ---------- */
+function dessiner(){const W=G.clientWidth,g=22,d=10,x=i=>g+(W-g-d)*i/N,o=[],txt=(X,Y,s,a='start',c='')=>o.push(`<text x="${X}" y="${Y}" text-anchor="${a}" class="${c}">${s}</text>`);
+ const ph=17,y0=36,yS=y0+7*ph+52,hS=150,yP=yS+hS+56,hP=96,H=yP+hP+26,ici=x(choisi+.5);G.setAttribute('viewBox',`0 0 ${W} ${H}`);G.style.height=H+'px';
+ const montant=X=>[[y0-4,y0+7*ph+6],[yS,yS+hS],[yP,yP+hP]].map(([a,b])=>`M${X} ${a}V${b}`).join('');// un trait vertical, coupé entre les panneaux
+ for(let a=0;a<=10;a++){o.push(`<path d="${montant(x(a*12))}" stroke="var(--trait)"/>`);if(a%2===0)txt(x(a*12),H-6,E.P.annee+a,a?a===10?'end':'middle':'start')}
+ /* 1. une ligne par pop ouvrière, de la couleur de son travail */
+ txt(0,18,'Où travaille chaque pop','start','t');
+ E.pops.filter(p=>p.logis.startsWith('hab')).forEach((p,r)=>{const y=y0+r*ph+(r>3?6:0),t=TR[p.id];
+  for(let i=0,j;i<N;i=j){for(j=i;j<N&&t[j]===t[i];)j++;if(t[i])o.push(`<rect x="${x(i)+(i?1:0)}" y="${y}" width="${x(j)-x(i)-(i?1:0)-(j<N?1:0)}" height="${ph-4}" rx="2" fill="var(--${t[i]})"/>`)}
+  if(r===0||r===4)o.push(`<text transform="translate(12 ${y+(r?1.5:2)*ph-2}) rotate(-90)" text-anchor="middle">${r?'Puits':'Moulin'}</text>`)});
+ o.push(`<path d="${montant(ici)}" stroke="var(--encre)"/>`);
+ /* 2. les salaires ; 3. la nourriture */
+ const courbe=(titre,Y,h,L,bas,haut,pas)=>{const y=v=>Y+h-(v-bas)/(haut-bas)*h;txt(0,Y-16,titre,'start','t');
+  for(let v=bas;v<=haut;v+=pas){o.push(`<path d="M${g} ${y(v)}H${W-d}" stroke="var(--trait)"/>`);txt(g-4,y(v)+4,v,'end')}
+  for(const[c,f]of L)o.push(`<path d="M${C.map((m,i)=>x(i+.5).toFixed(1)+' '+y(f(m)).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
+  for(const[c,f]of L)o.push(`<circle cx="${ici}" cy="${y(f(C[choisi]))}" r="4.5" fill="${c}" stroke="var(--fond)" stroke-width="2"/>`);
+  /* le nom de chaque ligne au mois choisi, sans qu'ils se marchent dessus */
+  const noms=L.filter(l=>l[2]).map(([,f,n])=>[y(f(C[choisi])),n]).sort((a,b)=>a[0]-b[0]),cote=ici>W*.7?-1:1;noms.forEach((n,i)=>{if(i)n[0]=Math.max(n[0],noms[i-1][0]+15);txt(ici+10*cote,n[0]+4,n[1],cote>0?'start':'end','nom')})};
+ courbe('Salaire, en £ par mois',yS,hS,[...Vie.SALARIES].reverse().map(k=>[`var(--${k})`,m=>m.salaire[k],NOM[k]]),40,60,5);
+ courbe('Ce qu’une pop paie en nourriture, en £ par mois',yP,hP,[['var(--encre)',m=>m.nourriture*M1]],25,35,5);
+ G.innerHTML=o.join('');
+ G.onpointermove=G.onpointerdown=e=>{const i=Math.max(0,Math.min(N-1,Math.floor((e.clientX-G.getBoundingClientRect().left-g)/(W-g-d)*N)));if(i!==choisi){choisi=i;dessiner()}};dire()}
+/* ---------- le mois choisi, en clair : tout vient des raisons gardées par la simulation ---------- */
+function dire(){const m=C[choisi],q=m.equipe,s=m.salaire;
+ let M=MV.filter(h=>h.mois===choisi).map(h=>`Une pop de la ${h.logis} `+(!h.a?`est renvoyée par ${LE[h.de]}.`:!h.de?`retrouve une place : ${LE[h.a]}.`:`quitte ${LE[h.de]} pour ${LE[h.a]} : ${Math.round(h.gain*100)} % de plus, trajet compris.`));
+ if(!M.length)M=ACTES[choisi].filter(a=>a.depuis).map(a=>`${maj(LE[a.k])} cherche une pop depuis ${a.depuis} mois : ${a.type==='hausse'?'le salaire monte':'payer plus rognerait sa marge'}.`);
+ $('quand').textContent=`${maj(MOIS[choisi%12])} ${E.P.annee+Math.floor(choisi/12)}`;$('quoi').textContent=M.join(' ')||'Personne ne change de travail.';
+ $('combien').textContent=`Filature ${f1(s.filature)} £ (${q.filature} sur 5), ferme ${f1(s.ferme)} £ (${q.ferme} sur 2), marché ${f1(s.marche)} £ (${q.marche} sur 1). Nourriture ${f1(m.nourriture*M1)} £.`;
+ $('avant').disabled=!MV.some(h=>h.mois<choisi);$('apres').disabled=!MV.some(h=>h.mois>choisi)}
+$('avant').onclick=()=>{choisi=MV.filter(h=>h.mois<choisi).pop().mois;dessiner()};
+$('apres').onclick=()=>{choisi=MV.find(h=>h.mois>choisi).mois;dessiner()};
+$('autre').onclick=()=>{graine++;jouer()};
+addEventListener('resize',dessiner);jouer();
+</script></body></html>
