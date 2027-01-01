@@ -345,7 +345,7 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 
 ### 14.2 La circulation des marchandises
 
-*Conception du 2027-01-01 (D55 à D72). Chiffres de mémoire, à vérifier et à régler.*
+*Conception du 2027-01-01 (D55 à D73). Chiffres de mémoire, à vérifier et à régler.*
 
 **Le temps et les unités**
 
@@ -381,7 +381,7 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 - **Rayon** : 500 tuiles (50 km) le long des voies, sur tous les types de voies. Au-delà, il faut un second dépôt.
 - **Stock** : aucun à elle ; une marchandise en transit reste à l'expéditeur.
 
-**Proposé, pas encore tranché** :
+**La concurrence entre transporteurs** (D73)
 
 - **Concurrence** : les voies sont ouvertes à toutes les sociétés. Plusieurs dépôts peuvent couvrir la même zone, le vendeur choisit le moins cher, et il peut toujours livrer lui-même par la route, ce qui plafonne le tarif.
 - **Tarif** : il baisse si le dépôt a des bras inoccupés, il monte s'il refuse des chargements (même logique que D36). Au plus bas, le salaire des pops ; au plus haut, ce que le vendeur perdrait à livrer lui-même. Un hameau tire d'une journée moins qu'un salaire (environ 1,25 £ contre 1,5) : il livre lui-même. Une mine ou une grande ferme en tire plus (environ 2,5 £) : elle a intérêt à payer.
