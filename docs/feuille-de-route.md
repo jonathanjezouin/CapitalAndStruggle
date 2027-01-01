@@ -41,7 +41,7 @@ En parallèle, sans limite, depuis le téléphone : voir `domaines/`. Les notion
 
 ## Chantier actif
 
-**Aucun.** Le prochain est à choisir avec l'auteur, dans une conversation de pilotage.
+**Aucun.** Le prochain est la **V0.0.1 de l'application** (D74) : réunir le village et la circulation des marchandises sur un vrai morceau de la région Lyon - Saint-Étienne, 1800-1810 (D75). Fiche à écrire une fois Q15 à Q17 tranchées.
 
 - **Le 06 est clos** (2027-01-01, `chantiers/06-scene-village.md`) : une commune en voxels à la vraie échelle, dix pops en équilibre sur dix ans, une fiche pour chaque objet. L'auteur a arrêté là cette première modélisation ; les trajets animés sont au frigo.
 - **Le 02 est clos** (`chantiers/02-boucle-economique.md`) : la boucle de base trouve des équilibres.
