@@ -11,7 +11,7 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 
 ## Critère de fin
 
-- [ ] Une scène en voxels avec un village, un hameau paysan, une grande ferme et ses champs, une filature, un marché.
+- [x] Une scène en voxels avec un village, un hameau paysan, une grande ferme et ses champs, une filature, un marché.
 - [ ] Chaque pop a un logement et un travail ; elle fait le trajet par la route, matin et soir.
 - [ ] Un clic sur une pop, un bâtiment ou une tuile ouvre sa fiche (gabarit de `objets.md` §10, maquette `prototypes/fiches`). Un deuxième clic remonte d'un niveau. Les liens de la fiche ouvrent l'objet cité.
 - [ ] Sélectionner une pop surligne son logement, son travail et son trajet ; sélectionner une ferme surligne ses champs.
@@ -41,9 +41,45 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 ## Plan
 
 1. Le décor à la vraie échelle, avec caméra libre et compteur d'images par seconde, dans `prototypes/village/` (style de `prototypes/essai-styles`, sol fusionné, voir *Mesures*). **L'auteur l'essaie sur son ordinateur et son téléphone avant la suite.** *Fait le 2027-01-01 : « très fluide, même sur mon tél ».*
-2. L'état : pops, lieux, champs, baux, prix, avec les règles de `prototypes/boucle/sim.js` (à simplifier). Test en ligne de commande : argent conservé, même graine même résultat, équilibre sur une dizaine d'années.
+2. L'état : pops, lieux, champs, baux, prix, avec les règles de `prototypes/boucle/sim.js` (à simplifier). Test en ligne de commande : argent conservé, même graine même résultat, équilibre sur une dizaine d'années. *Fait le 2027-01-01, voir « L'état simulé ».*
 3. Sélection, fiches, surlignages.
 4. Trajets animés.
+
+## L'état simulé
+
+*`prototypes/village/etat.js`, sans aucun dessin. Un tour = un mois. Les réglages sont réunis en tête du fichier (`REGLES`).*
+
+- **Un mois, dans l'ordre** : produire, payer, consommer, exporter les vêtements, fixer les prix, récolter et revoir les baux (en août), décisions des patrons, décisions des pops.
+- **Prix** : il dépend des mois d'avance en magasin. Magasin vide, c'est le prix de l'extérieur ; magasin plein, le prix est au plus bas. Il rattrape la moitié de l'écart chaque mois.
+- **Salaires** : +2 % par mois tant qu'il manque une pop et que l'employeur garde 30 % de ce qu'elle lui rapporte ; −1 % par mois si sa marge est plus mince que cela, ou si d'autres pops attendent la place.
+- **Places** : une place ferme après trois mois à perte ; elle rouvre dès qu'elle redevient rentable.
+- **Pops** : elles comparent les salaires, trajet déduit. Il faut une place libre et 10 % de mieux pour partir ; plus l'écart est grand, plus le départ est probable ce mois-là.
+- **Champs** : un bail sur cinq est remis en jeu chaque année, au meilleur loyer (D44).
+- **Raisons** : chaque décision garde la sienne, en données (`pop.choix`, `lieu.acte`, `champ.bail`). Les phrases « En clair » de l'étape 3 en viendront.
+
+**Résultat, sur dix parties de dix ans** : argent conservé, comptes justes, raisons toutes vraies, même graine même partie. Ni faim, ni chômage, ni ruine. Moyennes, avec le plus grand écart d'une année à l'autre :
+
+- nourriture 28,9 £ (3 %), vêtements 4,0 £ (5 %) ;
+- salaires : filature 53,2 £ (9 %), ferme 52,6 £ (11 %), marché 51,6 £ (7 %).
+
+**Ce qu'on voit** : il manque toujours une pop. Le lieu complet baisse son salaire, celui qui manque de bras le monte, jusqu'à ce qu'une pop change, environ une fois par an (9 à 13 changements en dix ans, sur 200 parties).
+
+**Solidité** (20 parties par essai) :
+
+- Réglages voisins (seuil de départ de 5 à 20 %, hausse des salaires de 1 à 4 %, prix plus lents) : même équilibre.
+- La part que les patrons veulent garder (30 %) fixe le niveau des salaires : 46 £ si elle est de 40 %, 61 £ si elle est de 20 %. Mais à 20 %, une maison bourgeoise finit ruinée dans 18 parties sur 20 ; à 25 %, aucune.
+- Récoltes variant de 50 % au lieu de 10 % : l'équilibre tient, avec trois ou quatre mois de manque en dix ans pour tout le village.
+- **La demande extérieure fait vivre le village.** Un quart de moins : les salaires de la filature tombent à 42 £, sans faim. **Moitié moins : il s'effondre.** Salaires divisés par deux, plus d'un mois sur quatre sans manger à sa faim, Maison Holt ruinée. Rien n'arrête la chute : une pop ne peut pas quitter la région (au frigo depuis le chantier 02).
+
+**Écarts avec le modèle**, à revoir avant de porter quoi que ce soit dans le moteur :
+
+- Le prix suit le niveau du stock, au lieu de monter ou baisser chaque mois comme dans `prototypes/boucle/sim.js` : avec dix pops, il restait collé à son plafond.
+- Une cinquième dépense, le superflu : une pop garde une réserve, et dépense chaque mois un dixième de ce qui la dépasse en produits lointains (2 % pour les bourgeois). Sans cela, l'argent s'entasse : 940 £ par pop au bout de dix ans, au lieu de 160.
+- Le village importe la moitié de sa nourriture : 370 tuiles de champs ne nourrissent pas dix pops dont deux bourgeoises. Le prix reste donc près de celui de l'extérieur, sauf après la récolte.
+- Pas de mine, d'atelier, de chantier ni d'investissement : le charbon et les outils viennent de l'extérieur.
+- Autant de logements que de pops, loyers fixes. La pop paysanne ne peut donc pas quitter sa terre.
+
+**Reproduire** : `node prototypes/village/verifier.js` (2 s). Les courbes : ouvrir `prototypes/village/courbes.html` ; `?graine=2` ouvre une autre partie.
 
 ## Mesures
 
@@ -69,7 +105,7 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 
   Préparation : 3,1 s. À refaire avec le bouton « Mesurer la fluidité ».
 
-**Reproduire** : ouvrir `prototypes/village/index.html` dans un navigateur, avec une connexion (three.js vient d'un CDN). `node prototypes/village/verifier.js` contrôle la carte : même carte à chaque calcul, composition, trajets par la route, bâtiments hors des routes.
+**Reproduire** : ouvrir `prototypes/village/index.html` dans un navigateur, avec une connexion (three.js vient d'un CDN). `node prototypes/village/verifier.js` contrôle aussi la carte : même carte à chaque calcul, composition, trajets par la route, bâtiments hors des routes.
 
 ## Découvertes
 
@@ -77,6 +113,8 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 - Le sol fusionné laisse des fentes d'un pixel aux jointures des rectangles : on voit des points clairs qui scintillent. Les faces débordent donc de 5 cm.
 - Les marches de relief de 50 cm dessinaient des traits sombres dans les champs, qu'on prenait pour des limites de parcelles. **Réglé** (D51) : jusqu'à 1 m entre deux cases, une marche prend la couleur et la lumière du sol ; au-delà, c'est une falaise, avec sa roche et son ombre. Vérifié aussi sur un relief d'essai cinq fois plus raide.
 - Sans ces traits, rien ne montre plus une pente douce vue d'en haut. Sur une carte aux collines marquées, il faudra éclairer les pentes pour que le relief se lise.
+- Un patron qui ne regarde que le salaire du mois embauche et renvoie la même pop en boucle. Il compare donc ce que rapporte la dernière pop embauchée, et attend trois mois de perte.
+- Une raison notée au moment du choix devient fausse dès qu'une autre pop bouge (« c'est complet », alors qu'une place vient de se libérer). Les raisons sont donc écrites une fois que plus personne ne bouge.
 
 ## Bilan
 

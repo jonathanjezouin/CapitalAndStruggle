@@ -41,4 +41,4 @@ En parallèle, sans limite, depuis le téléphone : voir `domaines/`. Les notion
 
 ## Chantier actif
 
-**Le 06**, un village vivant en voxels (`chantiers/06-scene-village.md`), ouvert le 2027-01-01. Étape en cours : le décor seul, que l'auteur essaie sur son ordinateur et son téléphone avant la suite. Le 02 est clos : la boucle de base trouve des équilibres (`chantiers/02-boucle-economique.md`).
+**Le 06**, un village vivant en voxels (`chantiers/06-scene-village.md`), ouvert le 2027-01-01. Faits : le décor (fluide sur le téléphone de l'auteur) et l'état simulé (équilibre sur dix ans). Prochaine étape : la sélection et les fiches. Le 02 est clos : la boucle de base trouve des équilibres (`chantiers/02-boucle-economique.md`).
