@@ -19,3 +19,4 @@
 | Concurrence entre régions, inertie des parts de marché | 💡 idée | |
 | Concentration, cartels | 💡 idée | Frigo. |
 | Finance, crédit, monnaie | 💡 idée | Bien plus tard. |
+| Marché de détail public, entrepôts privés, réserves par profil | ✏️ esquisse | D56 à D65 ; `objets.md` §14.2. |

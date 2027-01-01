@@ -14,6 +14,11 @@
 - **Éclairer les pentes** : vue d'en haut, une pente douce ne se voit plus. À prévoir pour une carte aux collines marquées. (Chantier 06)
 - **Fiche d'une maison bourgeoise** : nommer à part ce qu'elle avance à sa filature ou à sa ferme, aujourd'hui compté dans ses dépenses. À faire quand l'investissement existera. (Chantier 06)
 - **Superflu** : une pop qui a de l'épargne achète des produits lointains (thé, sucre, luxe). Sans cela, l'argent s'entasse. (Chantier 06)
+- **Droits de place et budget de la commune** : taxer les étals du marché pour entretenir les routes. (Circulation des marchandises)
+- **Centre commercial, enseignes concurrentes** : un marché privé qui loue ses places à des vendeurs. (Auteur, circulation des marchandises)
+- **Entretien des routes** par la commune ou l'État : budget, impôt ou corvée, et ce qui arrive à une route non entretenue. (Auteur, circulation des marchandises)
+- **Construire une voie** : qui décide, qui paie, expropriation, loi. (Circulation des marchandises)
+- **Tarifs d'un monopole** : sur un canal ou un rail, la société peut facturer presque le prix de la route ; une loi peut plafonner ses tarifs. À voir quand les voies auront un propriétaire. (Circulation des marchandises)
 - …
 
 ## Au frais

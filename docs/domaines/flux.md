@@ -17,3 +17,5 @@
 | Flux de personnes : trajets domicile-travail, exode, émigration | 💡 idée | Chantier 06 : trajet par la route calculé et surligné, pas encore animé. |
 | Plus courts chemins précalculés, recalculés quand le réseau change | ✏️ esquisse | Point de performance. |
 | Compagnies propriétaires des réseaux (canal, rail) | 💡 idée | |
+| Voies par type, capacité et coût par tuile, dépassement | ✏️ esquisse | D66, D67 ; `objets.md` §14.2. Remplace le coût selon la densité de `temps-et-circulation.md`. |
+| Lieux d'échange, sociétés de transport (dépôt, gares) | ✏️ esquisse | D68 ; `objets.md` §14.2. |
