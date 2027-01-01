@@ -94,7 +94,7 @@ function lire(){const f=Fiches.fiche(E,S,ref),foyer=document.activeElement?.data
  $('li').innerHTML=Object.keys(TITRES).filter(k=>f[k].length).map(k=>`<section><h3>${TITRES[k]}</h3>${f[k].map(ligne).join('')}</section>`).join('');if(foyer)$('li').querySelector(`[data-vers="${foyer}"]`)?.focus({preventScroll:true})}
 /* la partie de l'écran que rien ne cache */
 const libre=()=>{const b=$('fi').hidden?null:$('fi').getBoundingClientRect(),bas=b&&b.left<1;return[26,84,(b&&!bas?b.left:innerWidth)-26,bas?b.top-26:innerHeight-84]};
-const zoner=()=>{const z=libre();if(z[3]-z[1]>60)Cam.libre(z)};// fiche agrandie, ou en train de se réduire : la mesure d'avant reste bonne
+const zoner=()=>{const z=libre();if(z[3]-z[1]>60)Cam.libre(z);/* sinon la fiche est agrandie, ou se réduit : la mesure d'avant reste bonne */Sel.panneaux([$('h'),$('fi'),$('ou').parentNode].map(e=>e.getBoundingClientRect()).filter(r=>r.width))};$('fi').addEventListener('transitionend',zoner);
 /* montrer l'objet choisi. Une pop : tout son trajet si le zoom le permet, sinon là où elle est. Fiche agrandie : on attend qu'elle se réduise */
 function montrer(recul){if(!ref||$('fi').classList.contains('grand'))return;zoner();const tout=ref.startsWith('pop')&&Sel.points(true),P=tout&&Cam.tient(tout)?tout:Sel.points();if(P.length&&Cam.cadrer(P,recul))choix('')}
 function ouvrir(r,comment){if(r===ref&&comment!=='retour')return;if(comment!=='retour'&&ref)pile.push(ref);if(pile.length>30)pile.shift();ref=r;$('fi').hidden=false;document.body.classList.add('ouvert');lire();$('li').scrollTop=0;Sel.choisir(ref);aide();montrer(comment!=='touche')}

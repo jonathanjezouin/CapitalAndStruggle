@@ -56,6 +56,7 @@ const jeton=()=>{const e=document.createElement('i');boite.append(e);return e},J
 const NOMS=[['commune','Kettleford','marche',16,1300],['lieu:filature','Filature Holt','filature',46,620],['lieu:ferme','Ferme du Pont','ferme',18,620],['lieu:hameau','Long Croft','hameau',16,620],['lieu:marche','Marché','marche',16,620,1300],['lieu:maisons','Les Ormes','maisons',16,620,1300],['lieu:habA','Rue du Moulin','habA',14,620,1300],['lieu:habB','Rue du Puits','habB',14,620,1300]]
  .map(([ref,nom,k,h,de,a=1e9])=>{const e=document.createElement('span');e.textContent=nom;boite.append(e);return{ref,e,k,h,de,a}});// de, a : distances entre lesquelles on lit ce nom
 const PLACE=[0,-16,-32,-48].flatMap(b=>[0,-.22,.22,-.42,.42].map(a=>[a,b]));// décalages d'un nom : en largeurs d'étiquette, puis en pixels
+let panneaux=[];// ce que la page pose sur la carte, et qui couperait un nom en deux : {x, y, l, h}
 let vus=[];// ce qui est affiché à cet instant : pastilles {x, y, k, p} et noms {x, y, l, h, ref}
 /* m : pixels pour un mètre, à cet endroit */
 function jetons(D){const V=[],c=Rd.cam,f=innerHeight/2/Math.tan(c.fov*PI/360),par={};for(const o of ici)(par[o.k]=par[o.k]||[]).push(o);let j=0;
@@ -66,7 +67,7 @@ function jetons(D){const V=[],c=Rd.cam,f=innerHeight/2/Math.tan(c.fov*PI/360),pa
  while(j<JETONS.length)JETONS[j++].hidden=true;
  /* les noms : au-dessus de leur lieu, sinon un peu de côté ou plus haut ; on cache celui qui n'a plus de place */
  for(const n of NOMS){const t=L[n.k],p=D>n.de&&D<=n.a&&Rd.ecran(t.x,sol(t.x,t.y)+n.h,t.y);let ok=p&&p[2]&&p[0]>-80&&p[0]<innerWidth+80&&p[1]>-20&&p[1]<innerHeight+40;if(ok){n.e.hidden=false;n.l=n.l||n.e.offsetWidth;n.H=n.H||n.e.offsetHeight;
-   const y0=p[1]-10-n.H/2,gene=([a,b])=>V.some(v=>Math.abs(v.x-p[0]-a*n.l)<(n.l+(v.l||26))/2-2&&Math.abs(v.y-y0-b)<(n.H+(v.h||26))/2-3);n.c=[PLACE[0],n.c||PLACE[0],...PLACE].find(c=>!gene(c));ok=!!n.c;
+   const y0=p[1]-10-n.H/2,gene=([a,b])=>V.some(v=>Math.abs(v.x-p[0]-a*n.l)<(n.l+(v.l||26))/2-2&&Math.abs(v.y-y0-b)<(n.H+(v.h||26))/2-3)||panneaux.some(v=>Math.abs(v.x-p[0]-a*n.l)<(n.l+v.l)/2+4&&Math.abs(v.y-y0-b)<(n.H+v.h)/2+4);n.c=[PLACE[0],n.c||PLACE[0],...PLACE].find(c=>!gene(c));ok=!!n.c;
    if(ok){const[a,b]=n.c,x=p[0]+a*n.l,y=y0+b;n.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;n.e.style.setProperty('--t',8-b+'px');n.e.style.setProperty('--x',-a*n.l+'px');V.push({x,y,l:n.l,h:n.H,ref:n.ref,k:n.k})}}n.e.hidden=!ok}
  vus=V}
 /* ---------- ce qu'on pointe ---------- */
@@ -89,5 +90,6 @@ return{pointer,
  choisir(ref){choisi=ref;surligner()},
  /* les points à garder à l'écran : l'objet choisi, ou tout ce qui s'allume avec lui */
  points(tout){if(!C)return[];if(tout)return[...C.fort,...C.fin].flat().flatMap(coins);if(choisi.startsWith('pop')){const o=ici.find(o=>o.p.id===C.pops[0]);return[[o.x-8,o.y-8],[o.x+8,o.y+8]]}return C.ici.flatMap(coins)},
+ panneaux(R){panneaux=R.map(r=>({x:r.x+r.width/2,y:r.y+r.height/2,l:r.width,h:r.height}))},
  image(){taille.value=2*Math.tan(Rd.cam.fov*PI/360)/innerHeight;corps.visible=ombre.visible=Cam.E.D<2600;jetons(Cam.E.D)},
  survol:(px,py)=>vus.some(v=>v.ref?Math.abs(px-v.x)<v.l/2&&Math.abs(py-v.y)<v.h/2:Math.hypot(v.x-px,v.y-py)<15)}}
