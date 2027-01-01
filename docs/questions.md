@@ -8,7 +8,7 @@
 
 | # | Question | Échéance | Notes |
 |---|---|---|---|
-| Q01 | Le pas de temps : mensuel, avec des sous-pas pour le marché ? Comment le temps réel s'articule-t-il avec la pause ? | Chantier 01 | Couches jour / mois / année proposées dans `conception.md`. |
+| Q01 | Le pas de temps : en partie tranché (D55 : horloge à l'heure, économie au jour). Comment le temps réel s'articule-t-il avec la pause ? | Chantier 01 | Couches jour / mois / année proposées dans `conception.md`. |
 | Q02 | L'économie minimale du premier prototype : quels biens, quels marchés, quelle formation des prix ? | Chantier 02 | Piste : grain, textile, charbon, fer (`conception.md`). |
 | Q03 | L'échelle du premier scénario : une ville et sa région (environ 50 × 50 km) ? | Chantier 03 | |
 | Q10 | ~~Qu'est-ce qu'une « unité » de bâtiment ?~~ Réponse de principe : les capacités se comptent en places de pop par tuile (`objets.md`, §3.4). Valeurs à régler. | — | D24, D28 |

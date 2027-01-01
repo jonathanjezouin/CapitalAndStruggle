@@ -342,3 +342,19 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 - **Production par pop et par mois** : hameau 1,5 part de nourriture (il en mange 1) ; grande ferme 3 ; mine 25 parts de chauffage (volontairement sous le réel) ; atelier 12 parts de vêtements ; filature 40 (dont 5 parts de charbon consommées). Marché : 1 pop pour 20 pops clientes.
 - **Constats** : une ville de 30 pops demande 64 hameaux ou 16 pops de grandes fermes ; fermage de 140 tuiles, 12 en hameaux contre 14 en grande ferme ; si le prix des vêtements tombe de 6 à 3,5, la filature gagne encore 10 et l'atelier perd 18.
 - **Trou repéré** : les besoins locaux n'emploient qu'environ 12 des 28 pops ouvrières de cette ville. La ville exporte donc ses vêtements, et le **chantier**, cinquième lieu de travail, bâtit logements et lieux de travail (D46).
+
+### 14.2 La circulation des marchandises
+
+*Conception en cours (conversation ouverte le 2027-01-01). Chiffres de mémoire, à vérifier et à régler.*
+
+**Tranché** : horloge à l'heure et économie au jour (D55) ; marchands propriétaires de leur stock, propriété toujours lisible (D56) ; coût de transport à l'unité, modulé par la qualité de la marchandise, et malus pour qui transporte soi-même (D57).
+
+**Proposé, pas encore tranché** :
+
+- **Unité** : la ration, ce qu'une pop ouvrière consomme en un jour (1 part du §14.1 = 30 rations).
+- **Rythmes** : chaque jour, produire, consommer, faire avancer les convois ; chaque semaine, paie, achats, prix ; chaque mois, loyers, salaires, embauches ; chaque année, récolte et baux. Les jours d'achat sont répartis entre les pops.
+- **Stock visé** : de quoi tenir jusqu'au prochain approvisionnement, plus une marge. La demande prévue est la moyenne des 30 derniers jours.
+- **Propriété** : ce qui est dans un bâtiment appartient à son exploitant ; ce qui roule appartient à l'expéditeur. La vente a lieu à l'arrivée, et l'expéditeur supporte le transport.
+- **Tarif** : rations × distance × qualité × voie. Base : 100 rations de nourriture sur 10 km, environ 2,6 £. Volumineux +100 %, léger −90 %. Le périssable perd une part par jour, en stock comme en route.
+- **Transporter soi-même** : le double du tarif, payé en marchandise et non en argent (une part de la cargaison n'arrive pas). Un malus en argent que personne ne touche ferait disparaître de la monnaie.
+- **Réseau** : chaque tronçon a une charge par jour (pops en trajet et marchandises) et une capacité ; au-delà, durée et coût montent. Pas de trafic calculé à l'heure : l'écran joue les trajets du jour.
