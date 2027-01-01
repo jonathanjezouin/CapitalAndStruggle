@@ -55,3 +55,4 @@
 | D49 | 2027-01-01 | Une pop se dessine de près en dix silhouettes, et de loin avec une pastille de couleur au-dessus d'elles. | Une pop doit rester visible et sélectionnable à la vraie échelle. | `objets.md` §11 |
 | D50 | 2027-01-01 | La scène du chantier 06 est à la vraie échelle : 547 tuiles, 2,7 km de large. La caméra s'ouvre sur le village. | Choix de l'auteur, plutôt que de rétrécir les champs. | `chantiers/06-scene-village.md` |
 | D51 | 2027-01-01 | Le sol est dessiné en pente continue d'une tuile à l'autre ; seule une rupture se voit, en falaise (complète D26). | Un trait de marche dans un champ se confond avec une limite de parcelle. | `objets.md` §2.2 |
+| D52 | 2027-01-01 | La rupture (falaise) commence au-delà de 12 m d'écart d'altitude entre deux tuiles voisines. | Choix de l'auteur, valeur de la maquette : en dessous, la pente reste continue et se franchit. | `objets.md` §2.2 |
