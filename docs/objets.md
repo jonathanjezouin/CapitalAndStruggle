@@ -315,7 +315,7 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 - **Ajustements** : stock bas, prix en hausse ; places vides, salaire en hausse ; candidats nombreux, salaire en baisse.
 - **Changer de travail** : au-delà d'un seuil de mécontentement, la pop compare les lieux de travail accessibles. Sans place libre, elle reste, même mal payée.
 - **Distance maximale d'embauche** : une heure de marche, environ 40 tuiles par la route, moins en pente.
-- **Marché** : toute marchandise y passe et y est stockée, dont le grain entre deux récoltes. Un marché extérieur, au bord de la carte, achète et vend.
+- **Marché** : voir §14.2 (D62, D64), qui remplace la première version où tout y passait et y était stocké. Un marché extérieur, au bord de la carte, achète et vend.
 - **Ferme** : un lieu de travail et ses champs, même dispersés (plusieurs parcelles). La pop est embauchée par la ferme et va au champ du moment. Elle est payée d'abord en nourriture, puis en argent.
 - **Fiche d'une pop** : trajet, besoins couverts ou non, arbitrage écrit en clair, avec sa raison. On la sélectionne depuis son logement ou son travail.
 
@@ -339,7 +339,7 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 - **Unité** : 1 part = ce qu'une pop journalière consomme en un mois. Montants en livres, par pop et par mois.
 - **Ouvriers** : salaire 45 ; nourriture 27,5, logement 5, chauffage 3,3, vêtements 6,6 (marge du marché de 10 % comprise). Reste 2,6.
 - **Bourgeois** : 2 parts de nourriture, 3 de chauffage, 6 de vêtements, logement 20, soit environ 125.
-- **Production par pop et par mois** : hameau 1,5 part de nourriture (il en mange 1) ; grande ferme 3 ; mine 25 parts de chauffage (volontairement sous le réel) ; atelier 12 parts de vêtements ; filature 40 (dont 5 parts de charbon consommées). Marché : 1 pop pour 20 pops clientes.
+- **Production par pop et par mois** : hameau 1,5 part de nourriture (il en mange 1) ; grande ferme 3 ; mine 25 parts de chauffage (volontairement sous le réel) ; atelier 12 parts de vêtements ; filature 40 (dont 5 parts de charbon consommées). ~~Marché : 1 pop pour 20 pops clientes~~ (D64 : aucune pop au marché).
 - **Constats** : une ville de 30 pops demande 64 hameaux ou 16 pops de grandes fermes ; fermage de 140 tuiles, 12 en hameaux contre 14 en grande ferme ; si le prix des vêtements tombe de 6 à 3,5, la filature gagne encore 10 et l'atelier perd 18.
 - **Trou repéré** : les besoins locaux n'emploient qu'environ 12 des 28 pops ouvrières de cette ville. La ville exporte donc ses vêtements, et le **chantier**, cinquième lieu de travail, bâtit logements et lieux de travail (D46).
 
@@ -356,13 +356,18 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 - **Réserves** (D61) : une pop garde une semaine, une entreprise un mois (matières et invendus), un marchand ce que contient son entrepôt. Exception, la ferme : sa grange garde la récolte, vendue au fil de l'année. Une pop remplit sa semaine dans l'ordre des besoins, puis garde le reste en argent. Seul le marchand spécule.
 - **Marché et entrepôt** (D62) : le marché de détail est une place publique, propriété de la commune (§7), avec un court périmètre où les pops viennent sans temps ni coût de trajet. L'entrepôt (gros) est un bâtiment privé, exploité par un marchand bourgeois ; il achète aux producteurs, fournit les marchés et les usines.
 
+- **Vente au détail** (D64) : une fois par semaine, les vendeurs (fermes, hameaux, usines, marchands) apportent leur marchandise à leurs frais et gagnent de l'argent quand une pop achète. Le marché n'achète rien, n'emploie personne, n'a pas de stock ; l'invendu reste au vendeur. Un seul prix par marchandise et par marché ; les ventes se partagent au prorata de ce que chacun propose. Les emplois du commerce sont à l'entrepôt ; les boutiques pourront venir plus tard.
+- **Le marchand** n'est pas un passage obligé : son pouvoir vient de son argent et de son entrepôt. Tout producteur peut vendre directement.
+- **Étendue du détail** (D65) : 20 tuiles par la route (une demi-heure de marche), 50 pops clientes au plus par place. C'est ce plafond qui donne plusieurs marchés à une ville : environ 3 pour 150 pops, 10 pour 500.
+- **Étendue du gros** (D65) : aucun périmètre. On vend là où le prix, transport déduit, est le meilleur. En charrette, le prix double à environ 17 km pour le charbon, 280 km pour la nourriture, 670 km pour les vêtements (un jour de pop compté 1,5 £).
+- **Entre villes** : les marchands comparent les prix de leur entrepôt à ceux des autres marchés et expédient si l'écart paie le transport (D04). Le marché extérieur est un entrepôt au bord de la carte.
+
 **Proposé, pas encore tranché** :
 
-- **Valeurs du transport**, en jours d'une pop pour 100 rations sur 10 km, chevaux et charrettes compris : nourriture 2, charbon 4 (+100 %), vêtements 0,2 (−90 %). À comparer à la production : 33, 4 et 2,5 jours.
-- **Pas de pop au marché** : le marché n'achète rien, n'emploie personne et n'a pas de stock. Une fois par semaine, les vendeurs (fermes, hameaux, usines, marchands) viennent vendre directement aux pops ; l'invendu reste chez eux. Remplace la pop employée au marché (§14, 1 pop pour 20 clientes) et l'idée de pops boutiquières. Le travail de distribution est compté dans la livraison et dans l'entrepôt, qui emploie des pops. Les boutiques pourront venir plus tard, en ville.
-- **Prix** : un seul par marchandise et par marché. Les ventes se partagent au prorata de ce que chacun propose.
-- **Le pouvoir du marchand** vient de son argent et de la taille de son entrepôt, pas d'un passage obligé : tout producteur peut vendre directement, et plusieurs marchands se concurrencent.
-- **Étendue du détail** : 20 tuiles par la route (une demi-heure de marche), 50 pops clientes au plus par tuile de marché. C'est ce plafond, plus que la distance, qui donne plusieurs marchés à une ville : environ 3 pour 150 pops, 10 pour 500.
-- **Étendue du gros** : aucun périmètre. On vend là où le prix, transport déduit, est le meilleur. En charrette, le prix double à environ 17 km pour le charbon, 280 km pour la nourriture, 670 km pour les vêtements (un jour de pop compté 1,5 £).
-- **Entre villes** : les marchands comparent les prix de leur entrepôt à ceux des autres marchés et expédient si l'écart paie le transport (D04). Le marché extérieur est un entrepôt au bord de la carte.
-- **Réseau** : chaque tronçon a une charge par jour (pops en trajet et marchandises) et une capacité ; au-delà, durée et coût montent. Pas de trafic calculé à l'heure : l'écran joue les trajets du jour.
+- **Valeurs du transport**, en jours d'une pop pour 100 rations sur 10 km de chemin, chevaux et charrettes compris : nourriture 2, charbon 4 (+100 %), vêtements 0,2 (−90 %). À comparer à la production : 33, 4 et 2,5 jours.
+- **Charge d'un tronçon**, par jour, en **passages** : une pop qui va travailler (aller et retour) = 100 rations de nourriture = 1 passage. Les qualités s'appliquent avec les mêmes pourcentages que pour le coût : 100 rations de charbon = 2, de vêtements = 0,1. Repère : 150 pops reçoivent environ 5 passages de marchandises par jour, pour une centaine de pops en trajet. Les gens chargent les rues, les marchandises chargent les longues liaisons.
+- **Saturation** : jusqu'à la capacité, rien ne change. Au-delà, temps et coût augmentent en proportion (deux fois la capacité, deux fois plus long), pour les pops comme pour les marchandises. Une pop peut alors dépasser l'heure de trajet et perdre l'accès à son emploi. Les choix se font sur la charge moyenne des 30 derniers jours, pour éviter les oscillations.
+- **Voies** (jours de travail, chemin = 1) : sentier 2, empierrée 0,7, pavée 0,6, canal 0,25, rail 0,1, mer 0,05. Le prix du charbon double alors à environ 17 km par chemin, 65 par canal, 170 par rail, 330 par mer, hors transbordement. Le canal ne porte que des marchandises.
+- **Le transporteur est celui qui exploite la voie** : chemins et routes sont à la commune, gratuits, chacun y livre lui-même. Canal et rail appartiennent à une compagnie (privée ou publique) qui emploie des pops et fait payer un tarif en argent ; le vendeur n'y passe plus ses propres jours de travail.
+- **Transbordement** : changer de voie coûte 1 jour de pop pour 100 rations de nourriture (mêmes pourcentages selon la qualité). Un canal ne vaut donc la peine qu'au-delà d'une douzaine de km, et les entrepôts s'installent aux ports et aux carrefours.
+- Pas de trafic calculé à l'heure : l'écran joue les trajets du jour.
