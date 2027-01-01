@@ -1,9 +1,9 @@
 # Chantier 06 : un village vivant en voxels
 
 - **Jalon** : J1
-- **Statut** : à valider (principe accepté par l'auteur le 2026-12-31 ; plan précisé et proposé en ouverture de conversation, pas de code avant son accord)
+- **Statut** : en cours (plan validé par l'auteur le 2027-01-01)
 - **Branche** : `claude/focused-hypatia-o5mxt9`
-- **Ouvert le** :   · **Clos le** :
+- **Ouvert le** : 2027-01-01   · **Clos le** :
 
 ## Objectif
 
@@ -17,13 +17,18 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 - [ ] Sélectionner une pop surligne son logement, son travail et son trajet ; sélectionner une ferme surligne ses champs.
 - [ ] La phrase « En clair » et les chiffres viennent de l'état simulé, jamais d'un texte écrit d'avance.
 
-## Proposé, à valider par l'auteur
+## Retenu
 
-- **Vraie échelle** : 547 tuiles (hexagone de rayon 13), 2,7 km de large. Le village y paraît petit ; la caméra s'ouvre donc sur lui.
+*Validé par l'auteur le 2027-01-01 :*
+
+- **Vraie échelle** (D50) : 547 tuiles (hexagone de rayon 13), 2,7 km de large. Le village y paraît petit ; la caméra s'ouvre donc sur lui.
+- **Aspect d'une pop** (D49) : dix silhouettes à l'échelle, et une pastille au-dessus d'elles vue de loin. Sans pastille, une pop est à peine visible quand on cadre le village, et invisible au-delà.
+
+*Composition de départ, montrée à l'auteur et réglable en cours de route :*
+
 - **10 pops** : 7 ouvrières et 2 bourgeoises au village, 1 au hameau.
 - **8 places pour les 7 pops ouvrières** : filature 5, grande ferme 2, marché 1. Une place de trop, pour que les patrons se disputent les bras et que les salaires bougent.
 - **Champs** : 300 tuiles pour la grande ferme, 70 pour le hameau, en parcelles d'environ 9 tuiles. Haies entre parcelles seulement, pour que les hexagones ne se voient pas.
-- **Aspect d'une pop** : dix silhouettes à l'échelle, et une pastille au-dessus d'elles vue de loin. Sans pastille, une pop est à peine visible quand on cadre le village, et invisible au-delà.
 - **Horloge** : celle de `prototypes/vue-pops` (×1, un jour en 48 s ; ×5, un quart de seconde). L'économie avance au mois.
 - **Sélection** : sur la route, mais aussi depuis le logement ou le travail (`objets.md` §14). La fiche d'un bâtiment liste donc ses pops.
 
@@ -35,7 +40,7 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 
 ## Plan
 
-1. Le décor à la vraie échelle, avec caméra libre et compteur d'images par seconde, dans `prototypes/village/` (style de `prototypes/essai-styles`, sol fusionné, voir *Mesures*). **L'auteur l'essaie sur son ordinateur et son téléphone avant la suite.**
+1. Le décor à la vraie échelle, avec caméra libre et compteur d'images par seconde, dans `prototypes/village/` (style de `prototypes/essai-styles`, sol fusionné, voir *Mesures*). **L'auteur l'essaie sur son ordinateur et son téléphone avant la suite.** *Codé le 2027-01-01, en attente de cet essai.*
 2. L'état : pops, lieux, champs, baux, prix, avec les règles de `prototypes/boucle/sim.js` (à simplifier). Test en ligne de commande : argent conservé, même graine même résultat, équilibre sur une dizaine d'années.
 3. Sélection, fiches, surlignages.
 4. Trajets animés.
@@ -50,9 +55,20 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 - **Total** : 2,2 millions de triangles par image, contre 0,95 million pour `train.html`.
 - **Préparation de la scène** : environ 4 s. **Fluidité non mesurée** : pas de carte graphique dans l'environnement de l'agent.
 
+*Décor du 2027-01-01, `prototypes/village/`.*
+
+- **Triangles par image** : de 0,2 à 0,9 million selon la vue (0,5 au village, 0,6 pour toute la scène). La scène est découpée en blocs de 256 m, dessinés seulement s'ils sont dans le champ, et les arbres ont quatre finesses selon la distance.
+- **Préparation** : 1,5 s de calcul, par petits morceaux, du village vers les bords. La page reste utilisable pendant ce temps.
+- **Ombres** : calculées seulement là où on regarde, et refaites au plus une fois sur une centaine d'images quand on se déplace.
+- **Fluidité** : à mesurer par l'auteur avec le bouton « Mesurer la fluidité » (21 s, trois vues, détail plein puis léger). Résultat à reporter ici.
+
+**Reproduire** : ouvrir `prototypes/village/index.html` dans un navigateur, avec une connexion (three.js vient d'un CDN). `node prototypes/village/verifier.js` contrôle la carte : même carte à chaque calcul, composition, trajets par la route, bâtiments hors des routes.
+
 ## Découvertes
 
-- La branche par défaut de GitHub est restée `ccr-1a5cd842-368mmv` (état du 8 décembre) : une nouvelle conversation part de là, sans `CLAUDE.md` ni les docs récentes, et non de `main`.
+- La branche par défaut de GitHub était restée `ccr-1a5cd842-368mmv` (état du 8 décembre) : une nouvelle conversation partait de là, sans `CLAUDE.md` ni les docs récentes. **Réglé par l'auteur le 2027-01-01** : c'est `main`.
+- Le sol fusionné laisse des fentes d'un pixel aux jointures des rectangles : on voit des points clairs qui scintillent. Les faces débordent donc de 5 cm.
+- Les marches de relief de 50 cm dessinent des traits sombres dans les champs, qu'on peut prendre pour des limites de parcelles. À adoucir si l'auteur le demande.
 
 ## Bilan
 

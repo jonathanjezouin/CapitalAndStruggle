@@ -52,3 +52,5 @@
 | D46 | 2026-12-30 | La ville exporte ses vêtements vers le marché extérieur. Cinquième lieu de travail : le chantier, qui bâtit logements et lieux de travail. | Les besoins locaux n'emploient qu'une partie des bras. | `objets.md` §14.1 |
 | D47 | 2026-12-31 | Les simulations d'essai restent courtes et simples : on cherche des équilibres sur une dizaine d'années, pas des trajectoires de 50 ans sur un morceau d'économie isolé. | Choix de l'auteur. | `chantiers/02-boucle-economique.md` |
 | D48 | 2026-12-31 | Une seule forme de fiche pour tout objet sélectionné : titre, phrase « en clair », état, liens cliquables, argent, histoire. | Les choix des pops doivent être explicites et visibles. | `objets.md` §10 |
+| D49 | 2027-01-01 | Une pop se dessine de près en dix silhouettes, et de loin avec une pastille de couleur au-dessus d'elles. | Une pop doit rester visible et sélectionnable à la vraie échelle. | `objets.md` §11 |
+| D50 | 2027-01-01 | La scène du chantier 06 est à la vraie échelle : 547 tuiles, 2,7 km de large. La caméra s'ouvre sur le village. | Choix de l'auteur, plutôt que de rétrécir les champs. | `chantiers/06-scene-village.md` |

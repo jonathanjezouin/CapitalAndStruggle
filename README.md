@@ -21,6 +21,7 @@ Simulation historique du capitalisme mondial, 1750–1950.
 - `prototypes/comptes/` : les comptes mensuels de la boucle de base (`python3 comptes.py`).
 - `prototypes/boucle/` : simulation jetable de cette boucle, une ville et ses fermes, en courbes (`index.html` ; critères : `node criteres.js`).
 - `prototypes/fiches/` : la fiche de sélection, avec le même gabarit pour une pop, un bâtiment et une tuile.
+- `prototypes/village/` : **le chantier 06**, un village et sa campagne en voxels, à la vraie échelle (547 tuiles). Pour l'instant le décor seul, avec caméra libre et mesure de la fluidité (`index.html` ; contrôle de la carte : `node verifier.js`).
 
 ## Vision et pistes
 

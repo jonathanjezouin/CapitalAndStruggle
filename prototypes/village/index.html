@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Village en voxels</title>
+<meta name="claude:search" content="Un village et sa campagne en voxels, à la vraie échelle : 547 tuiles d’un hectare, une filature, un marché, une grande ferme, un hameau, des champs et des bois. On se déplace librement avec une caméra 3D, comme dans un jeu de construction de ville, et un compteur mesure la fluidité. Diorama en 3D.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9d3bf}
+body{font:600 16px/1.25 "Hanken Grotesk",system-ui,sans-serif;color:#2a231b;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+h1{position:fixed;left:12px;top:12px;margin:0;padding:9px 13px;border-radius:10px;background:#f6efdce6;font-size:20px;line-height:1;pointer-events:none}
+#f{position:fixed;right:12px;top:12px;padding:7px 12px;border-radius:10px;background:#2a231b;color:#fbf2dd;text-align:right;font-size:14px;line-height:1.1;pointer-events:none;font-variant-numeric:tabular-nums}
+#f b{display:block;font-size:26px;line-height:1}#f.bien b{color:#a9dd72}#f.moyen b{color:#f4c04e}#f.lent b{color:#ff8d74}
+#p{position:fixed;left:12px;top:58px;width:min(300px,calc(100% - 130px));padding:9px 13px;border-radius:10px;background:#f6efdce6;font-size:15px;pointer-events:none}
+#p i{display:block;height:5px;margin-top:7px;border-radius:3px;background:linear-gradient(#b0452b,#b0452b) 0/var(--k,0%) 100% no-repeat #d5c9a8}
+#l span{position:fixed;left:0;top:0;padding:4px 9px;border-radius:8px;background:#2a231be0;color:#fbf2dd;font-size:14px;white-space:nowrap;pointer-events:none;will-change:transform}
+#l span::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:12px;background:#2a231be0}
+#a{position:fixed;left:50%;bottom:142px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:9px 14px;border-radius:10px;background:#f6efdcf0;font-size:15px;text-align:center;pointer-events:none;transition:opacity .5s}
+nav{position:fixed;left:8px;right:8px;bottom:12px;display:grid;gap:8px;justify-items:center}
+nav div{display:flex;gap:3px;background:#2a231b;padding:4px;border-radius:12px;max-width:100%}
+button{font:inherit;min-height:48px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:#fbf2dd;cursor:pointer;touch-action:manipulation}
+button:hover{background:#4a4034}button[aria-pressed=true]{background:#efb94a;color:#2a231b}button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#m{background:#be3226;color:#fff}#m:disabled{opacity:.55}
+#r{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,calc(100% - 24px));padding:18px;border:0;border-radius:16px;background:#fbf5e4;box-shadow:0 12px 50px #0007;user-select:text;-webkit-user-select:text}
+#r h2{margin:0 0 4px;font-size:22px}#r p{margin:0 0 12px;font-weight:500}#r table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#r td,#r th{padding:8px 4px;text-align:right;border-top:1px solid #d9cda9;font-weight:500}#r th:first-child{text-align:left}#r thead th{border:0;font-size:14px}#r td{font-size:22px;font-weight:700}
+#r div{display:flex;gap:8px;margin-top:14px}#r button{flex:1;background:#2a231b}#r button:hover{background:#4a4034}#c2{width:100%;margin-top:10px;padding:8px;border:1px solid #d9cda9;border-radius:8px;background:#fff;font:500 13px/1.35 ui-monospace,monospace;resize:none}
+[hidden]{display:none!important}
+@media(max-width:480px){button{padding:6px 10px;font-size:15px}h1{font-size:18px}}
+@media(min-width:760px),(max-height:520px){nav{grid-auto-flow:column;justify-content:center}#a{bottom:82px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="l"></div>
+<h1>Village en voxels</h1>
+<div id="f"><b id="fi">–</b>images/s</div>
+<div id="p">Le village se construit<i></i></div>
+<div id="a"></div>
+<nav>
+<div id="ou"><button data-v="village" aria-pressed="true">Village</button><button data-v="filature" aria-pressed="false">Filature</button><button data-v="ferme" aria-pressed="false">Ferme</button><button data-v="hameau" aria-pressed="false">Hameau</button><button data-v="tout" aria-pressed="false">Tout</button></div>
+<div><button id="m" disabled>Mesurer la fluidité</button><button id="q" aria-pressed="false">Détail léger</button></div>
+</nav>
+<section id="r" hidden aria-labelledby="rt"><h2 id="rt">Images par seconde</h2><p id="rn"></p><table><thead><tr><th></th><th>De près</th><th>Village</th><th>Tout</th></tr></thead><tbody id="rb"></tbody></table><textarea id="c2" rows="5" readonly aria-label="Résultat à copier"></textarea><div><button id="co">Copier le résultat</button><button id="fe">Fermer</button></div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="tuiles.js"></script><script src="carte.js"></script><script src="rendu.js"></script><script src="camera.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),doigts=matchMedia('(pointer:coarse)').matches,calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dire=t=>{$('p').hidden=false;$('p').textContent=t};
+let Rd=null;try{carte();Rd=Rendu(cv,{carteOmbres:doigts?2048:4096})}catch(e){console.error(e);dire('La scène a besoin d’une connexion et de la 3D du navigateur (WebGL).')}
+if(Rd){
+window.VILLAGE={Rd};// pour essayer depuis la console
+/* ---------- caméra ---------- */
+const alt=(x,y)=>{const t=tuile(x,y);return t?zAt(t,x,y):0},Cam=Camera(cv,{altitude:alt,bornes:[1360,1200]}),L=S.lieux;
+const LIEU={village:()=>({...(innerWidth<innerHeight?{x:66,y:-33,D:1200}:{x:168,y:30,D:960}),yaw:-.5,pit:.66}),filature:()=>({x:L.filature.x,y:L.filature.y+5,D:420,yaw:.35,pit:.5}),ferme:()=>({x:L.ferme.x,y:L.ferme.y,D:430,yaw:.35,pit:.55}),hameau:()=>({x:L.hameau.x,y:L.hameau.y,D:430,yaw:.5,pit:.55}),tout:()=>({...Cam.tout(),yaw:-.3}),pres:()=>({x:L.habA.x-10,y:L.habA.y,D:190,yaw:.3,pit:.45})};
+const choix=v=>$('ou').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+$('ou').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){Cam.aller(LIEU[v](),calme);choix(v);$('a').style.opacity=0}};
+$('a').textContent=doigts?'Un doigt pour se déplacer, deux doigts pour zoomer, tourner et incliner':'Glisser pour se déplacer, clic droit pour tourner, molette pour zoomer';
+let gestes=0;Cam.quandGeste(()=>{choix('');if(++gestes===40)$('a').style.opacity=0});
+/* ---------- détail : plein, ou léger pour comparer ---------- */
+let leger=false;const dim=()=>{const d=devicePixelRatio||1;Rd.taille(innerWidth,innerHeight,leger?Math.min(1.25,d):Math.min(2,d));Cam.taille(innerWidth,innerHeight)};
+const regler=l=>{leger=l;Rd.detail(l?.5:1,l||doigts?2048:4096);$('q').setAttribute('aria-pressed',l);dim()};
+addEventListener('resize',dim);dim();$('q').onclick=()=>regler(!leger);
+/* ---------- noms des lieux, quand on est assez loin pour se perdre ---------- */
+const NOMS=[['Village',L.habB,16],['Marché',L.marche,16],['Filature',L.filature,46],['Grande ferme',L.ferme,18],['Hameau',L.hameau,16]].map(([n,t,h])=>{const e=document.createElement('span');e.textContent=n;$('l').append(e);return{e,t,h,z:alt(t.x,t.y)}});
+const nommer=()=>{const loin=Cam.E.D>620;for(const n of NOMS){const p=loin&&Rd.ecran(n.t.x,n.z+n.h,n.t.y),ok=p&&p[2]&&!(n.t===L.marche&&Cam.E.D>2600);n.e.hidden=!ok;if(ok)n.e.style.transform=`translate(${p[0]}px,${p[1]-12}px) translate(-50%,-100%)`}};
+/* ---------- compteur et mesure ---------- */
+let DT=[],rel=0,mes=null;const moy=a=>a.reduce((s,x)=>s+x,0)/a.length,ips=ms=>Math.round(1000/ms);
+const compter=(ms,t)=>{DT.push(ms);if(mes)mes.push(ms);if(t-rel<500||DT.length<2)return;rel=t;const v=ips(moy(DT));$('fi').textContent=v;$('f').className=v>=50?'bien':v>=28?'moyen':'lent';DT=[]};
+const attendre=ms=>new Promise(r=>setTimeout(r,ms));let orbite=0;
+async function mesurer(){const garde={...Cam.V},lg=leger,res=[];$('m').disabled=true;$('a').style.opacity=0;let n=0;
+ for(const l of[false,true]){regler(l);for(const v of['pres','village','tout']){$('m').textContent=`Mesure ${++n} sur 6`;Cam.aller(LIEU[v](),true);orbite=.25;await attendre(900);mes=[];await attendre(2600);const m=mes.slice().sort((a,b)=>a-b);mes=null;res.push(m.length>3?{v:ips(moy(m)),c:ips(moy(m.slice(-Math.ceil(m.length*.05))))}:{v:0,c:0})}}
+ orbite=0;regler(lg);Cam.aller(garde,true);$('m').textContent='Mesurer la fluidité';$('m').disabled=false;
+ const V=res.map(r=>r.v),g=Rd.rd.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),puce=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'puce inconnue';
+ $('rb').innerHTML=['Plein','Léger'].map((n,i)=>`<tr><th>${n}</th>${V.slice(i*3,i*3+3).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+ $('rn').textContent=V.every(v=>v>27&&v<32)?'Tout tombe à 30 : le mode économie d’énergie limite sans doute l’écran. Recommence sans lui.':Math.min(...V.slice(0,3))>=50?'Parfaitement fluide, même en détail plein.':Math.min(...V.slice(0,3))>=28?'Jouable en détail plein. Au-dessus de 50, on ne voit plus de différence.':'Trop lent en détail plein : il faudra alléger.';
+ const d=(a,b)=>res.slice(a,b).map(r=>`${r.v} (${r.c})`).join(', ');$('c2').value=`Plein : ${d(0,3)} ; léger : ${d(3,6)} ; écran ${innerWidth}×${innerHeight} ×${devicePixelRatio} ; construit en ${(Rd.ST.ms/1000).toFixed(1)} s ; ${puce}`;$('r').hidden=false;$('co').focus()}
+$('m').onclick=()=>mesurer();$('fe').onclick=()=>$('r').hidden=true;$('co').onclick=()=>{const ok=()=>{$('co').textContent='Copié';setTimeout(()=>$('co').textContent='Copier le résultat',1600)},non=()=>{$('c2').focus();$('c2').select()};try{navigator.clipboard.writeText($('c2').value).then(ok,non)}catch{non()}};
+/* ---------- boucle ---------- */
+let t0=0;const im=t=>{const ms=t-t0,dt=Math.min(.05,ms/1000);if(t0&&ms<1000&&Rd.ST.ms)compter(ms,t);// rien pendant la construction : le chiffre serait trompeur
+ t0=t;if(orbite)Cam.V.yaw+=orbite*dt;const v=Cam.avance(dt);window.VILLAGE.info=Rd.image(calme?0:dt,v.pos,v.cible,v.fov,v.D,v.Z);nommer();requestAnimationFrame(im)};
+Object.assign(window.VILLAGE,{Cam,LIEU,regler,mesurer});
+const hot=window.claude?.hot,re=d=>{Cam.aller(d?.V||LIEU.village(),true);if(d?.V)choix('');if(d?.leger)regler(true);requestAnimationFrame(im);
+ Rd.construire(k=>{$('p').lastElementChild?.style.setProperty('--k',Math.round(k*100)+'%');if(k===1){$('p').hidden=true;$('m').disabled=false}},Cam.V.x,Cam.V.y).catch(e=>{console.error(e);dire('La construction de la scène a échoué.')})};
+hot?.snapshot?.(()=>({V:{...Cam.V},leger}));hot?.ready?hot.ready(re):re(hot?.data);
+}
+}
+</script>
+</body>
+</html>
