@@ -293,14 +293,14 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 
 ## 13. Questions ouvertes
 
-1. **Le marché** : où une pop achète-t-elle, et comment se forment les prix ?
+1. **Le marché** : ~~où une pop achète-t-elle~~ (§14.2), et comment se forment les prix ? (Q13)
 2. ~~**Le seuil de rupture**~~ : tranché, 12 m (D52).
 3. **Les places par tuile** : les valeurs du §3.4 sont à régler en jouant. Combien de pops travaillent sur une tuile de travail ?
 4. **Les classes** : quelles classes exactement, et à partir de quels seuils de patrimoine passe-t-on de l'une à l'autre (§8.4) ?
 5. **Les ménages mixtes** (le père journalier, les enfants fileurs) : une pop, ou deux ?
 6. **Les groupes de tuiles** : quelles tailles, combien de niveaux ?
 7. **Les juridictions qui se chevauchent** (paroisse religieuse et commune civile, seigneuries) : plus tard.
-8. **La tuile du marché** : quelle fonction, et quels types pour la distribution et le stockage ?
+8. ~~**La tuile du marché**~~ : tranché, place publique pour le détail, entrepôt pour le gros (§14.2).
 9. **La naissance dans une maison bourgeoise** : une pop sans patrimoine, donc de quelle classe et de quel métier (§8.3) ?
 10. **Expropriation** : faut-il des percées tardives plus chères que dans la maquette ? Pas tranché.
 11. **Le matériel de production** : quels objets, comment sont-ils produits, vendus, usés, et où sont-ils placés ?
@@ -345,37 +345,44 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 
 ### 14.2 La circulation des marchandises
 
-*Conception en cours (conversation ouverte le 2027-01-01). Chiffres de mémoire, à vérifier et à régler.*
+*Conception du 2027-01-01 (D55 à D72). Chiffres de mémoire, à vérifier et à régler.*
 
-**Tranché** :
+**Le temps et les unités**
 
 - **Temps** (D55, D58) : horloge à l'heure, économie au jour. Chaque jour, produire, consommer, transporter ; chaque semaine, paie, achats, prix ; chaque mois, loyers, salaires, embauches ; chaque année, récolte.
-- **Unité** (D58) : la ration, ce qu'une pop ouvrière consomme en un jour. 1 part par mois du §14.1 = 1 ration par jour. On affiche la consommation par jour et le stock, en unités.
-- **Propriété** (D56, D59) : ce qui est dans un bâtiment appartient à son exploitant, ce qui roule appartient à l'expéditeur, la vente a lieu à l'arrivée. Des marchands achètent, stockent et revendent pour leur compte.
-- **Transport** (D57, D60, D63) : un coût à l'unité, compté en jours de travail, modulé en pourcentage par la qualité de la marchandise (volumineuse, légère, périssable…). Le vendeur livre et y passe ses propres jours de travail, sans malus. Le transporteur viendra plus tard et réduira ce coût grâce aux infrastructures.
-- **Réserves** (D61) : une pop garde une semaine, une entreprise un mois (matières et invendus), un marchand ce que contient son entrepôt. Exception, la ferme : sa grange garde la récolte, vendue au fil de l'année. Une pop remplit sa semaine dans l'ordre des besoins, puis garde le reste en argent. Seul le marchand spécule.
-- **Marché et entrepôt** (D62) : le marché de détail est une place publique, propriété de la commune (§7), avec un court périmètre où les pops viennent sans temps ni coût de trajet. L'entrepôt (gros) est un bâtiment privé, exploité par un marchand bourgeois ; il achète aux producteurs, fournit les marchés et les usines.
+- **Ration** (D58) : ce qu'une pop ouvrière consomme en un jour. 1 part par mois du §14.1 = 1 ration par jour. On affiche la consommation par jour et le stock, en unités.
 
-- **Vente au détail** (D64) : une fois par semaine, les vendeurs (fermes, hameaux, usines, marchands) apportent leur marchandise à leurs frais et gagnent de l'argent quand une pop achète. Le marché n'achète rien, n'emploie personne, n'a pas de stock ; l'invendu reste au vendeur. Un seul prix par marchandise et par marché ; les ventes se partagent au prorata de ce que chacun propose. Les emplois du commerce sont à l'entrepôt ; les boutiques pourront venir plus tard.
-- **Le marchand** n'est pas un passage obligé : son pouvoir vient de son argent et de son entrepôt. Tout producteur peut vendre directement.
-- **Étendue du détail** (D65) : 20 tuiles par la route (une demi-heure de marche), 50 pops clientes au plus par place. C'est ce plafond qui donne plusieurs marchés à une ville : environ 3 pour 150 pops, 10 pour 500.
-- **Étendue du gros** (D65) : aucun périmètre. On vend là où le prix, transport déduit, est le meilleur. En charrette, le prix double à environ 17 km pour le charbon, 280 km pour la nourriture, 670 km pour les vêtements (un jour de pop compté 1,5 £).
+**La propriété et les stocks**
+
+- **Propriété** (D59) : ce qui est dans un bâtiment appartient à son exploitant, ce qui roule appartient à l'expéditeur, la vente a lieu à l'arrivée.
+- **Réserves** (D61) : une pop garde une semaine, une entreprise un mois (matières et invendus), un marchand ce que contient son entrepôt. Exception, la ferme : sa grange garde la récolte, vendue au fil de l'année. Une pop remplit sa semaine dans l'ordre des besoins, puis garde le reste en argent. Seul le marchand spécule.
+
+**Les marchés**
+
+- **Détail** (D62, D64, D65) : une place publique, propriété de la commune (§7). Une fois par semaine, les vendeurs (fermes, hameaux, usines, marchands) y apportent leur marchandise à leurs frais et gagnent de l'argent quand une pop achète. Le marché n'achète rien, n'emploie personne, n'a pas de stock ; l'invendu reste au vendeur. Un seul prix par marchandise et par marché ; les ventes se partagent au prorata de ce que chacun propose.
+- **Étendue du détail** : 20 tuiles par la route, sans temps ni coût de trajet pour la pop, et 50 pops clientes au plus par place. Une ville a donc plusieurs marchés : environ 3 pour 150 pops, 10 pour 500.
+- **Gros** (D56, D62, D65) : un entrepôt privé, exploité par un marchand bourgeois, qui emploie des pops. Il achète aux producteurs, fournit les marchés et les usines. Ce n'est pas un passage obligé : tout producteur peut vendre directement. Aucun périmètre : on vend là où le prix, transport déduit, est le meilleur.
 - **Entre villes** : les marchands comparent les prix de leur entrepôt à ceux des autres marchés et expédient si l'écart paie le transport (D04). Le marché extérieur est un entrepôt au bord de la carte.
 
-- **Voies** (D66) : des types, sans niveau de qualité. Chaque type a une capacité et un coût par tuile. L'utilisation se calcule pour chaque voie, tuile par tuile.
-- **Dépassement** (D67) : 10 % de trajets en trop = 10 % de coût et de temps en plus, pops et marchandises confondues. Une pop peut ainsi dépasser l'heure de trajet et perdre l'accès à son emploi.
-- **Changer de type de transport** (D68) : il faut un lieu d'échange, et payer un coût fixe.
-- **À l'écran** : pas de trafic calculé à l'heure, on joue les trajets du jour.
+**Le transport**
+
+- **Qui livre** (D63) : le vendeur, en y passant ses propres jours de travail, sans malus ; ou une société de transport, payée en argent.
+- **Un trajet** (D69) : une pop qui va travailler et revient, ou un chargement : 100 rations de nourriture, 50 de charbon (volumineux), 1 000 de vêtements (léger) ; un peu plus petit si c'est périssable. C'est une unité de calcul, environ huit charrettes et non un train : un chargement incomplet compte en proportion, et rien n'attend d'être plein.
+- **Coût** (D66, D69) : trajets × tuiles × coût du type de voie. En jours de pop par chargement et pour 100 tuiles (10 km) : chemin 2, route pavée 1,5, canal 0,5, chemin de fer 0,2. À comparer à la production d'un chargement : nourriture 33, charbon 2, vêtements 25.
+- **Voies** (D66) : des types, sans niveau de qualité, chacun avec sa capacité et son coût par tuile. L'utilisation se calcule pour chaque voie, tuile par tuile. Capacités de départ, en trajets par jour : chemin 20, pavée 100, canal 100, voie simple 500, double voie 2 000.
+- **Dépassement** (D67) : 10 % de trajets en trop = 10 % de coût et de temps en plus, pops et marchandises confondues. Une pop peut ainsi dépasser l'heure de trajet et perdre l'accès à son emploi. *Proposé* : les choix se font sur la charge moyenne des 30 derniers jours, pour éviter les oscillations.
+- **Lieu d'échange** (D68) : obligatoire pour changer de type de transport, avec un coût fixe, 1 jour de pop par chargement au départ.
+- **Entretien** (D71) : gratuit pour l'instant, et pas de construction de voies.
+
+**La société de transport** (D70)
+
+- **Dépôt** : son seul lieu de travail, et un lieu d'échange. Le nombre de pops suit l'activité. Exemple, une mine de 10 pops livrant à 20 km occupe 20 pops par chemin, 5 par canal, 2 par rail.
+- **Gares, quais, terminaux** : une tuile, un lieu d'échange, sans pop. Un lieu sans équipement n'est pas desservi par le canal ou le rail.
+- **Rayon** : 500 tuiles (50 km) le long des voies, sur tous les types de voies. Au-delà, il faut un second dépôt.
+- **Stock** : aucun à elle ; une marchandise en transit reste à l'expéditeur.
 
 **Proposé, pas encore tranché** :
 
-- **Un trajet** = une pop qui va travailler et revient, ou un chargement. La qualité de la marchandise change la taille du chargement, pas son poids dans la saturation : 100 rations de nourriture, 50 de charbon (volumineux), 1 000 de vêtements (léger). Un chargement incomplet compte en proportion. Coût = trajets × tuiles × coût du type. Remplace les « passages » et les pourcentages, avec le même résultat.
-- **Coût**, en jours de pop par chargement et pour 100 tuiles (10 km) : chemin 2, route pavée 1,5, canal 0,5, chemin de fer 0,2. À comparer à la production d'un chargement : nourriture 33, charbon 2, vêtements 25. Lieu d'échange : 1 jour par chargement. Capacités de départ, en trajets par jour : chemin 20, pavée 100, canal 100, voie simple 500, double voie 2 000.
-- **Charge lissée** : les choix de trajet et de travail se font sur la charge moyenne des 30 derniers jours, pour éviter les oscillations.
-- **Société de transport** *(idée de l'auteur, détails proposés)* : elle exploite un canal ou un chemin de fer et fait payer un tarif en argent.
-  - **Dépôt** (siège) : le seul lieu de travail de la société, et un lieu d'échange. Le nombre de pops suit l'activité : trajets × tuiles × coût du type. Exemple, une mine de 10 pops livrant à 20 km occupe 20 pops par chemin, 5 par canal, 2 par rail.
-  - **Équipements secondaires** (gare, quai, terminal) : une tuile, un lieu d'échange, sans pop. Un lieu sans équipement n'est pas desservi.
-  - **Périmètre** : 500 tuiles (50 km) le long de la voie. Au-delà, il faut un second dépôt.
-  - **Stock** : aucun. Une marchandise en transit reste à l'expéditeur (D59) ; pour stocker, un marchand place son entrepôt à côté.
-- **Entretien** : un coût fixe par équipement et par tuile de voie, payé par la société au chantier (D46), pour que l'argent arrive à quelqu'un. Chemins et routes : publics, gratuits et sans entretien tant que communes et État n'ont pas de budget.
-- **Propriétaire** : une pop bourgeoise au départ ; une commune ou l'État plus tard, selon les lois. Pas de construction de voies pour l'instant.
+- **Concurrence** : les voies sont ouvertes à toutes les sociétés. Plusieurs dépôts peuvent couvrir la même zone, le vendeur choisit le moins cher, et il peut toujours livrer lui-même par la route, ce qui plafonne le tarif.
+- **Tarif** : il baisse si le dépôt a des bras inoccupés, il monte s'il refuse des chargements (même logique que D36). Au plus bas, le salaire des pops ; au plus haut, ce que le vendeur perdrait à livrer lui-même. Un hameau tire d'une journée moins qu'un salaire (environ 1,25 £ contre 1,5) : il livre lui-même. Une mine ou une grande ferme en tire plus (environ 2,5 £) : elle a intérêt à payer.
+- **Qui** : des pops ouvrières salariées au dépôt ; une maison bourgeoise propriétaire, qui peut aussi posséder une mine ou une filature. Plus tard, une pop voiturière possédant ses charrettes (petite bourgeoisie, §8.4), puis des sociétés publiques.

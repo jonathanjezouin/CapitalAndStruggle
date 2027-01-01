@@ -45,3 +45,4 @@ En parallèle, sans limite, depuis le téléphone : voir `domaines/`. Les notion
 
 - **Le 06 est clos** (2027-01-01, `chantiers/06-scene-village.md`) : une commune en voxels à la vraie échelle, dix pops en équilibre sur dix ans, une fiche pour chaque objet. L'auteur a arrêté là cette première modélisation ; les trajets animés sont au frigo.
 - **Le 02 est clos** (`chantiers/02-boucle-economique.md`) : la boucle de base trouve des équilibres.
+- **Conception prête à être essayée : la circulation des marchandises** (2027-01-01, `objets.md` §14.2). Pour la porter dans le prototype du village : passer l'économie du mois au jour, retirer la pop du marché, donner un propriétaire et un lieu à chaque stock, compter les trajets par tuile, puis animer (D72). Un village seul ne montre ni entrepôt, ni société de transport : il faudra au moins une ville et une mine.

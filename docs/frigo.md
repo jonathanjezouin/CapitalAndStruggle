@@ -18,6 +18,7 @@
 - **Centre commercial, enseignes concurrentes** : un marché privé qui loue ses places à des vendeurs. (Auteur, circulation des marchandises)
 - **Entretien des routes** par la commune ou l'État : budget, impôt ou corvée, et ce qui arrive à une route non entretenue. (Auteur, circulation des marchandises)
 - **Construire une voie** : qui décide, qui paie, expropriation, loi. (Circulation des marchandises)
+- **Tarifs d'un monopole** : sur un canal ou un rail, la société peut facturer presque le prix de la route ; une loi peut plafonner ses tarifs. À voir quand les voies auront un propriétaire. (Circulation des marchandises)
 - …
 
 ## Au frais
