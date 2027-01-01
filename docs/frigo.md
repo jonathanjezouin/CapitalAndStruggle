@@ -16,6 +16,8 @@
 - **Superflu** : une pop qui a de l'épargne achète des produits lointains (thé, sucre, luxe). Sans cela, l'argent s'entasse. (Chantier 06)
 - **Droits de place et budget de la commune** : taxer les étals du marché pour entretenir les routes. (Circulation des marchandises)
 - **Centre commercial, enseignes concurrentes** : un marché privé qui loue ses places à des vendeurs. (Auteur, circulation des marchandises)
+- **Entretien des routes** par la commune ou l'État : budget, impôt ou corvée, et ce qui arrive à une route non entretenue. (Auteur, circulation des marchandises)
+- **Construire une voie** : qui décide, qui paie, expropriation, loi. (Circulation des marchandises)
 - …
 
 ## Au frais

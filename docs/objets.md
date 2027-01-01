@@ -362,12 +362,20 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 - **Étendue du gros** (D65) : aucun périmètre. On vend là où le prix, transport déduit, est le meilleur. En charrette, le prix double à environ 17 km pour le charbon, 280 km pour la nourriture, 670 km pour les vêtements (un jour de pop compté 1,5 £).
 - **Entre villes** : les marchands comparent les prix de leur entrepôt à ceux des autres marchés et expédient si l'écart paie le transport (D04). Le marché extérieur est un entrepôt au bord de la carte.
 
+- **Voies** (D66) : des types, sans niveau de qualité. Chaque type a une capacité et un coût par tuile. L'utilisation se calcule pour chaque voie, tuile par tuile.
+- **Dépassement** (D67) : 10 % de trajets en trop = 10 % de coût et de temps en plus, pops et marchandises confondues. Une pop peut ainsi dépasser l'heure de trajet et perdre l'accès à son emploi.
+- **Changer de type de transport** (D68) : il faut un lieu d'échange, et payer un coût fixe.
+- **À l'écran** : pas de trafic calculé à l'heure, on joue les trajets du jour.
+
 **Proposé, pas encore tranché** :
 
-- **Valeurs du transport**, en jours d'une pop pour 100 rations sur 10 km de chemin, chevaux et charrettes compris : nourriture 2, charbon 4 (+100 %), vêtements 0,2 (−90 %). À comparer à la production : 33, 4 et 2,5 jours.
-- **Charge d'un tronçon**, par jour, en **passages** : une pop qui va travailler (aller et retour) = 100 rations de nourriture = 1 passage. Les qualités s'appliquent avec les mêmes pourcentages que pour le coût : 100 rations de charbon = 2, de vêtements = 0,1. Repère : 150 pops reçoivent environ 5 passages de marchandises par jour, pour une centaine de pops en trajet. Les gens chargent les rues, les marchandises chargent les longues liaisons.
-- **Saturation** : jusqu'à la capacité, rien ne change. Au-delà, temps et coût augmentent en proportion (deux fois la capacité, deux fois plus long), pour les pops comme pour les marchandises. Une pop peut alors dépasser l'heure de trajet et perdre l'accès à son emploi. Les choix se font sur la charge moyenne des 30 derniers jours, pour éviter les oscillations.
-- **Voies** (jours de travail, chemin = 1) : sentier 2, empierrée 0,7, pavée 0,6, canal 0,25, rail 0,1, mer 0,05. Le prix du charbon double alors à environ 17 km par chemin, 65 par canal, 170 par rail, 330 par mer, hors transbordement. Le canal ne porte que des marchandises.
-- **Le transporteur est celui qui exploite la voie** : chemins et routes sont à la commune, gratuits, chacun y livre lui-même. Canal et rail appartiennent à une compagnie (privée ou publique) qui emploie des pops et fait payer un tarif en argent ; le vendeur n'y passe plus ses propres jours de travail.
-- **Transbordement** : changer de voie coûte 1 jour de pop pour 100 rations de nourriture (mêmes pourcentages selon la qualité). Un canal ne vaut donc la peine qu'au-delà d'une douzaine de km, et les entrepôts s'installent aux ports et aux carrefours.
-- Pas de trafic calculé à l'heure : l'écran joue les trajets du jour.
+- **Un trajet** = une pop qui va travailler et revient, ou un chargement. La qualité de la marchandise change la taille du chargement, pas son poids dans la saturation : 100 rations de nourriture, 50 de charbon (volumineux), 1 000 de vêtements (léger). Un chargement incomplet compte en proportion. Coût = trajets × tuiles × coût du type. Remplace les « passages » et les pourcentages, avec le même résultat.
+- **Coût**, en jours de pop par chargement et pour 100 tuiles (10 km) : chemin 2, route pavée 1,5, canal 0,5, chemin de fer 0,2. À comparer à la production d'un chargement : nourriture 33, charbon 2, vêtements 25. Lieu d'échange : 1 jour par chargement. Capacités de départ, en trajets par jour : chemin 20, pavée 100, canal 100, voie simple 500, double voie 2 000.
+- **Charge lissée** : les choix de trajet et de travail se font sur la charge moyenne des 30 derniers jours, pour éviter les oscillations.
+- **Société de transport** *(idée de l'auteur, détails proposés)* : elle exploite un canal ou un chemin de fer et fait payer un tarif en argent.
+  - **Dépôt** (siège) : le seul lieu de travail de la société, et un lieu d'échange. Le nombre de pops suit l'activité : trajets × tuiles × coût du type. Exemple, une mine de 10 pops livrant à 20 km occupe 20 pops par chemin, 5 par canal, 2 par rail.
+  - **Équipements secondaires** (gare, quai, terminal) : une tuile, un lieu d'échange, sans pop. Un lieu sans équipement n'est pas desservi.
+  - **Périmètre** : 500 tuiles (50 km) le long de la voie. Au-delà, il faut un second dépôt.
+  - **Stock** : aucun. Une marchandise en transit reste à l'expéditeur (D59) ; pour stocker, un marchand place son entrepôt à côté.
+- **Entretien** : un coût fixe par équipement et par tuile de voie, payé par la société au chantier (D46), pour que l'argent arrive à quelqu'un. Chemins et routes : publics, gratuits et sans entretien tant que communes et État n'ont pas de budget.
+- **Propriétaire** : une pop bourgeoise au départ ; une commune ou l'État plus tard, selon les lois. Pas de construction de voies pour l'instant.
