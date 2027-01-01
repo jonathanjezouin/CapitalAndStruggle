@@ -10,6 +10,9 @@
 - **Rythme de l'exode rural** : baux longs, propriétaires prudents. (Chantier 02 : l'exode prend dix ans, trop rapide.)
 - **Aide aux pauvres** payée par une taxe sur les propriétaires : première loi à disputer. (Chantier 02)
 - **Départ de la région** pour une pop affamée. (Chantier 02 ; revu au 06 : quand la demande extérieure est divisée par deux, les salaires tombent et personne ne peut partir.)
+- **Trajets animés** : les pops marchent matin et soir entre logement et travail. (Chantier 06, étape non faite ; mode d'emploi dans sa fiche, « Pour reprendre ».)
+- **Éclairer les pentes** : vue d'en haut, une pente douce ne se voit plus. À prévoir pour une carte aux collines marquées. (Chantier 06)
+- **Fiche d'une maison bourgeoise** : nommer à part ce qu'elle avance à sa filature ou à sa ferme, aujourd'hui compté dans ses dépenses. À faire quand l'investissement existera. (Chantier 06)
 - **Superflu** : une pop qui a de l'épargne achète des produits lointains (thé, sucre, luxe). Sans cela, l'argent s'entasse. (Chantier 06)
 - …
 

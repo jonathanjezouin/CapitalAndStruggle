@@ -263,7 +263,7 @@ Chaque objet sélectionnable remplit les mêmes rubriques : **identité**, **lie
 | **Tronçon de route** | Nature, charge, propriétaire | Les pops et charrettes qui l'empruntent |
 | **Territoire** | Autorité, lois, population | Ses tuiles et sa frontière |
 
-**Gabarit de la fiche** *(D48, maquette : `prototypes/fiches`)*, le même pour tous les objets et dans cet ordre :
+**Gabarit de la fiche** *(D48 ; maquette : `prototypes/fiches` ; en situation : `prototypes/village`)*, le même pour tous les objets et dans cet ordre :
 
 1. **Titre** : type, taille, nom.
 2. **En clair** : une phrase qui dit ce que fait l'objet et pourquoi. Elle vient de la simulation, qui garde la raison de chaque choix.
@@ -283,7 +283,7 @@ Un clic désigne l'objet le plus précis sous le curseur. Un deuxième clic au m
 - **Tailles de voxel essayées** : 1 m pour le sol, 75 cm pour les bâtiments, 50 cm pour les véhicules.
 - **Caméra libre** : tourner, incliner, déplacer, zoomer. C'est elle qui permet de voir ce qu'un bâtiment masque, y compris les flux.
 - **La densité et l'époque se lisent sur le bâti** : chaume, puis tuile, puis ardoise ; maisons basses, puis étages.
-- **Une pop se voit à toutes les distances** : dix silhouettes de près, une pastille de couleur au-dessus d'elles de loin (D49).
+- **Une pop se voit à toutes les distances** : dix silhouettes de près, une pastille de couleur au-dessus d'elles de loin (D49). Bleu pour une pop ouvrière, vert pour une paysanne, prune pour une bourgeoise, orange pour celle qu'on a choisie (D53).
 - **Cible : l'ordinateur.**
 - **Reste à prouver** : la fluidité à l'échelle d'une ville entière, et la simplification de ce qui est loin.
 

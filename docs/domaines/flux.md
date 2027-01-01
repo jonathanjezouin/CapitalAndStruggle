@@ -14,6 +14,6 @@
 | Dénivelé : passage possible ou non, lacets, écluses | 💡 idée | |
 | Grands ouvrages qui coupent le parcellaire et exproprient | ✏️ esquisse | `fondations.md` §3.1. |
 | Flux de marchandises par arbitrage | ✏️ esquisse | D04. |
-| Flux de personnes : trajets domicile-travail, exode, émigration | 💡 idée | |
+| Flux de personnes : trajets domicile-travail, exode, émigration | 💡 idée | Chantier 06 : trajet par la route calculé et surligné, pas encore animé. |
 | Plus courts chemins précalculés, recalculés quand le réseau change | ✏️ esquisse | Point de performance. |
 | Compagnies propriétaires des réseaux (canal, rail) | 💡 idée | |

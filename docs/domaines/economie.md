@@ -13,7 +13,7 @@
 | Recettes de production, adoptées selon la rentabilité locale | ✏️ esquisse | Thèse d'Allen. |
 | Établissement : recette, emplois, comptes, propriétaire | ✏️ esquisse | `fondations.md` §4. |
 | Entrée et sortie : création et fermeture d'entreprises | ✏️ esquisse | Cœur du chantier 02. |
-| Salaires et loyers | 💡 idée | Lien avec la demande de logements. |
+| Salaires et loyers | 💡 idée | Lien avec la demande de logements. Salaires essayés au chantier 06 : en hausse quand une place reste vide, en baisse quand la marge est trop mince ; équilibre sur dix ans. |
 | Implantation selon l'accès aux intrants et aux débouchés | 💡 idée | Agglomération à la Krugman. |
 | Agrandir une usine pour produire plus | 💡 idée | Demande au domaine Bâti. |
 | Concurrence entre régions, inertie des parts de marché | 💡 idée | |

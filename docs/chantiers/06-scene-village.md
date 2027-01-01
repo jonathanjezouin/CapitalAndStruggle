@@ -1,9 +1,9 @@
 # Chantier 06 : un village vivant en voxels
 
 - **Jalon** : J1
-- **Statut** : en cours (plan validé par l'auteur le 2027-01-01)
+- **Statut** : terminé, arrêté par l'auteur avant les trajets animés (D54)
 - **Branche** : `claude/focused-hypatia-o5mxt9`
-- **Ouvert le** : 2027-01-01   · **Clos le** :
+- **Ouvert le** : 2027-01-01   · **Clos le** : 2027-01-01
 
 ## Objectif
 
@@ -12,7 +12,7 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 ## Critère de fin
 
 - [x] Une scène en voxels avec un village, un hameau paysan, une grande ferme et ses champs, une filature, un marché.
-- [ ] Chaque pop a un logement et un travail ; elle fait le trajet par la route, matin et soir.
+- [ ] Chaque pop a un logement et un travail ; elle fait le trajet par la route, matin et soir. *En partie : le trajet par la route est calculé et surligné, mais les pops ne marchent pas (voir « Pour reprendre »).*
 - [x] Un clic sur une pop, un bâtiment ou une tuile ouvre sa fiche (gabarit de `objets.md` §10, maquette `prototypes/fiches`). Un deuxième clic remonte d'un niveau. Les liens de la fiche ouvrent l'objet cité.
 - [x] Sélectionner une pop surligne son logement, son travail et son trajet ; sélectionner une ferme surligne ses champs.
 - [x] La phrase « En clair » et les chiffres viennent de l'état simulé, jamais d'un texte écrit d'avance.
@@ -42,8 +42,8 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 
 1. Le décor à la vraie échelle, avec caméra libre et compteur d'images par seconde, dans `prototypes/village/` (style de `prototypes/essai-styles`, sol fusionné, voir *Mesures*). **L'auteur l'essaie sur son ordinateur et son téléphone avant la suite.** *Fait le 2027-01-01 : « très fluide, même sur mon tél ».*
 2. L'état : pops, lieux, champs, baux, prix, avec les règles de `prototypes/boucle/sim.js` (à simplifier). Test en ligne de commande : argent conservé, même graine même résultat, équilibre sur une dizaine d'années. *Fait le 2027-01-01, voir « L'état simulé ».*
-3. Sélection, fiches, surlignages. *Fait le 2027-01-01, voir « La sélection et les fiches ». L'avis de l'auteur est attendu avant l'étape 4.*
-4. Trajets animés.
+3. Sélection, fiches, surlignages. *Fait le 2027-01-01, voir « La sélection et les fiches ». Retour de l'auteur : « tout bon ».*
+4. Trajets animés. *Pas fait, voir « Pour reprendre ».*
 
 ## L'état simulé
 
@@ -88,9 +88,9 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 - **Toucher** ouvre l'objet le plus précis sous le doigt : la pop (sa pastille ou ses silhouettes), sinon le lieu ou le champ, sinon la tuile. Toucher encore au même endroit remonte d'un niveau, jusqu'à la commune, puis revient au début.
 - **Fiche** : le gabarit de D48, dans le même ordre pour tous. Un lien ouvre l'objet cité ; une flèche ramène à la fiche d'avant. En bas de l'écran sur téléphone, à droite sur ordinateur.
 - **Surlignage** : trait épais pour l'objet (une pop : son logement, son travail et son trajet), trait fin pour ce qui en dépend (les champs d'une ferme, les biens d'une maison bourgeoise). Les bords en falaise d'une tuile sont en rouge.
-- **Pastilles** : bleu pour une pop ouvrière, vert pour une paysanne, prune pour une bourgeoise, orange pour celle qu'on a choisie. De loin, celles d'une même tuile se regroupent, avec leur nombre. *Couleurs proposées à l'auteur ; contrôlées pour les daltoniens.*
+- **Pastilles** : bleu pour une pop ouvrière, vert pour une paysanne, prune pour une bourgeoise, orange pour celle qu'on a choisie. De loin, celles d'une même tuile se regroupent, avec leur nombre. Couleurs validées par l'auteur (D53), et contrôlées pour les daltoniens.
 - **Caméra** : un toucher la déplace juste assez pour que la fiche ne cache pas l'objet ; un lien y va, et recule s'il le faut pour le montrer en entier. On ne peut plus la faire sortir de la carte.
-- **Temps** : « Mois suivant », ou lecture continue. La fiche ouverte se met à jour. En attendant les trajets, une pop se tient à son lieu de travail.
+- **Temps** : « Mois suivant », ou lecture continue. La fiche ouverte se met à jour. Une pop se tient à son lieu de travail, puisque les trajets ne sont pas animés.
 - **Phrase « En clair »** : elle vient des raisons gardées par l'état (`pop.choix`, `lieu.acte`, `champ.bail`), et de ce qui a bougé dans le mois.
 
 **Contrôles** (`verifier.js`) : toutes les fiches, chaque mois, sur quatre parties de dix ans, dont deux en crise, soit 31 267 fiches.
@@ -135,6 +135,8 @@ Sept fautes glissées exprès dans le code ont toutes été attrapées.
 
 ## Découvertes
 
+*Triées à la clôture : ce qui reste à faire est au frigo ou dans `questions.md` (Q13), le savoir-faire de rendu et de fiches dans `domaines/interface-rendu.md`.*
+
 - La branche par défaut de GitHub était restée `ccr-1a5cd842-368mmv` (état du 8 décembre) : une nouvelle conversation partait de là, sans `CLAUDE.md` ni les docs récentes. **Réglé par l'auteur le 2027-01-01** : c'est `main`.
 - Le sol fusionné laisse des fentes d'un pixel aux jointures des rectangles : on voit des points clairs qui scintillent. Les faces débordent donc de 5 cm.
 - Les marches de relief de 50 cm dessinaient des traits sombres dans les champs, qu'on prenait pour des limites de parcelles. **Réglé** (D51) : jusqu'à 1 m entre deux cases, une marche prend la couleur et la lumière du sol ; au-delà, c'est une falaise, avec sa roche et son ombre. Vérifié aussi sur un relief d'essai cinq fois plus raide.
@@ -145,5 +147,19 @@ Sept fautes glissées exprès dans le code ont toutes été attrapées.
 - Posée au hasard dans sa tuile, une pop disparaît souvent derrière un mur. On lui cherche un endroit dégagé, visible depuis le sud ; sa pastille reste visible de partout.
 - Dans la fiche d'une maison bourgeoise, les « dépenses » comprennent ce qu'elle avance à sa filature ou à sa ferme. À nommer à part le jour où l'investissement existera.
 
+## Pour reprendre : les trajets animés
+
+- **Prêt** : `trajet(a, b)`, dans `carte.js`, donne les points du trajet d'une tuile à l'autre, sur l'axe des routes (contrôlé à moins de 50 cm près). `selection.js` pose déjà les dix silhouettes et la pastille de chaque pop : il reste à les faire avancer sur ces points.
+- **Horloge prévue** : celle de `prototypes/vue-pops` (`SPDS`, `DEBUT`, `FIN`, `MARCHE`). Départ à 5 h 30, travail de 6 h à 19 h, retour ; repos le dimanche ; aux deux vitesses les plus hautes, une journée type. L'économie reste au mois, et la place des pops à l'écran n'y change rien (D12).
+- **Groupe en marche** : cinq rangs de deux, 2,6 m entre les rangs, environ 1 m de part et d'autre de l'axe.
+- **Aux champs** : la pop d'une ferme va au champ du moment, et une friche doit avoir l'air d'une friche.
+- **Fluidité** : à remesurer sur le téléphone de l'auteur. Elle ne l'a pas été depuis l'ajout des pops, des noms et des surlignages.
+
 ## Bilan
 
+*Retour de l'auteur (2027-01-01) : « tout bon ». Il arrête là cette première modélisation.*
+
+- **Fait** : une commune de 547 tuiles à la vraie échelle, fluide sur un téléphone ; dix pops, trois employeurs et leurs champs, en équilibre sur dix ans ; une fiche pour chaque pop, lieu, champ et tuile, écrite à partir de l'état simulé, avec ses surlignages.
+- **Pas fait** : les trajets animés, matin et soir.
+- **Appris** : une commune entière en voxels tient sur un téléphone. Dix pops trouvent un équilibre avec des règles simples, mais elles vivent de la demande extérieure : divisée par deux, le village s'effondre. Garder la raison de chaque choix dans l'état suffit pour écrire la phrase « En clair », et permet de la contrôler automatiquement.
+- **Vérifier** : `node prototypes/village/verifier.js` (3 s). **Voir** : `prototypes/village/index.html`, avec une connexion.
