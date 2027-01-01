@@ -13,9 +13,9 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 
 - [x] Une scène en voxels avec un village, un hameau paysan, une grande ferme et ses champs, une filature, un marché.
 - [ ] Chaque pop a un logement et un travail ; elle fait le trajet par la route, matin et soir.
-- [ ] Un clic sur une pop, un bâtiment ou une tuile ouvre sa fiche (gabarit de `objets.md` §10, maquette `prototypes/fiches`). Un deuxième clic remonte d'un niveau. Les liens de la fiche ouvrent l'objet cité.
-- [ ] Sélectionner une pop surligne son logement, son travail et son trajet ; sélectionner une ferme surligne ses champs.
-- [ ] La phrase « En clair » et les chiffres viennent de l'état simulé, jamais d'un texte écrit d'avance.
+- [x] Un clic sur une pop, un bâtiment ou une tuile ouvre sa fiche (gabarit de `objets.md` §10, maquette `prototypes/fiches`). Un deuxième clic remonte d'un niveau. Les liens de la fiche ouvrent l'objet cité.
+- [x] Sélectionner une pop surligne son logement, son travail et son trajet ; sélectionner une ferme surligne ses champs.
+- [x] La phrase « En clair » et les chiffres viennent de l'état simulé, jamais d'un texte écrit d'avance.
 
 ## Retenu
 
@@ -42,7 +42,7 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 
 1. Le décor à la vraie échelle, avec caméra libre et compteur d'images par seconde, dans `prototypes/village/` (style de `prototypes/essai-styles`, sol fusionné, voir *Mesures*). **L'auteur l'essaie sur son ordinateur et son téléphone avant la suite.** *Fait le 2027-01-01 : « très fluide, même sur mon tél ».*
 2. L'état : pops, lieux, champs, baux, prix, avec les règles de `prototypes/boucle/sim.js` (à simplifier). Test en ligne de commande : argent conservé, même graine même résultat, équilibre sur une dizaine d'années. *Fait le 2027-01-01, voir « L'état simulé ».*
-3. Sélection, fiches, surlignages.
+3. Sélection, fiches, surlignages. *Fait le 2027-01-01, voir « La sélection et les fiches ». L'avis de l'auteur est attendu avant l'étape 4.*
 4. Trajets animés.
 
 ## L'état simulé
@@ -55,7 +55,7 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 - **Places** : une place ferme après trois mois à perte ; elle rouvre dès qu'elle redevient rentable.
 - **Pops** : elles comparent les salaires, trajet déduit. Il faut une place libre et 10 % de mieux pour partir ; plus l'écart est grand, plus le départ est probable ce mois-là.
 - **Champs** : un bail sur cinq est remis en jeu chaque année, au meilleur loyer (D44).
-- **Raisons** : chaque décision garde la sienne, en données (`pop.choix`, `lieu.acte`, `champ.bail`). Les phrases « En clair » de l'étape 3 en viendront.
+- **Raisons** : chaque décision garde la sienne, en données (`pop.choix`, `lieu.acte`, `champ.bail`). Les phrases « En clair » en viennent.
 
 **Résultat, sur dix parties de dix ans** : argent conservé, comptes justes, raisons toutes vraies, même graine même partie. Ni faim, ni chômage, ni ruine. Moyennes, avec le plus grand écart d'une année à l'autre :
 
@@ -79,7 +79,33 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 - Pas de mine, d'atelier, de chantier ni d'investissement : le charbon et les outils viennent de l'extérieur.
 - Autant de logements que de pops, loyers fixes. La pop paysanne ne peut donc pas quitter sa terre.
 
-**Reproduire** : `node prototypes/village/verifier.js` (2 s). Les courbes : ouvrir `prototypes/village/courbes.html` ; `?graine=2` ouvre une autre partie.
+**Reproduire** : `node prototypes/village/verifier.js` (3 s). Les courbes : ouvrir `prototypes/village/courbes.html` ; `?graine=2` ouvre une autre partie.
+
+## La sélection et les fiches
+
+*`prototypes/village/fiches.js` écrit les textes à partir de l'état, sans aucun dessin. `selection.js` pose les pops, les pastilles, les noms et les surlignages.*
+
+- **Toucher** ouvre l'objet le plus précis sous le doigt : la pop (sa pastille ou ses silhouettes), sinon le lieu ou le champ, sinon la tuile. Toucher encore au même endroit remonte d'un niveau, jusqu'à la commune, puis revient au début.
+- **Fiche** : le gabarit de D48, dans le même ordre pour tous. Un lien ouvre l'objet cité ; une flèche ramène à la fiche d'avant. En bas de l'écran sur téléphone, à droite sur ordinateur.
+- **Surlignage** : trait épais pour l'objet (une pop : son logement, son travail et son trajet), trait fin pour ce qui en dépend (les champs d'une ferme, les biens d'une maison bourgeoise). Les bords en falaise d'une tuile sont en rouge.
+- **Pastilles** : bleu pour une pop ouvrière, vert pour une paysanne, prune pour une bourgeoise, orange pour celle qu'on a choisie. De loin, celles d'une même tuile se regroupent, avec leur nombre. *Couleurs proposées à l'auteur ; contrôlées pour les daltoniens.*
+- **Caméra** : un toucher la déplace juste assez pour que la fiche ne cache pas l'objet ; un lien y va, et recule s'il le faut pour le montrer en entier. On ne peut plus la faire sortir de la carte.
+- **Temps** : « Mois suivant », ou lecture continue. La fiche ouverte se met à jour. En attendant les trajets, une pop se tient à son lieu de travail.
+- **Phrase « En clair »** : elle vient des raisons gardées par l'état (`pop.choix`, `lieu.acte`, `champ.bail`), et de ce qui a bougé dans le mois.
+
+**Contrôles** (`verifier.js`) : toutes les fiches, chaque mois, sur quatre parties de dix ans, dont deux en crise, soit 31 267 fiches.
+
+- Aucun mot manquant ; chaque lien ouvre une fiche ; en remontant, on arrive toujours à la commune.
+- Le reste affiché est la somme des lignes, et ce dont la caisse a bougé.
+- La phrase d'un lieu de travail est vraie au moment où on la lit ; la fin de bail annoncée est la bonne.
+- Une pop allume son logement, son travail et son trajet ; une ferme, tous ses champs.
+- Lire une fiche ne change rien à l'état simulé (D12, D13).
+
+Sept fautes glissées exprès dans le code ont toutes été attrapées.
+
+**Essais de la page, hors dépôt** : vrais touchers sur téléphone et ordinateur, sans erreur ; cinq tailles d'écran de 360×640 à 1280×800, sans débordement ; 174 objets ouverts par lien à chaque taille, tous entiers à l'écran ; 2 500 glissements au hasard, carte jamais perdue.
+
+**Reproduire** : ouvrir `prototypes/village/index.html` et toucher une pop. `node prototypes/village/verifier.js --phrases` contrôle, puis liste toutes les sortes de phrases rencontrées.
 
 ## Mesures
 
@@ -115,6 +141,9 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 - Sans ces traits, rien ne montre plus une pente douce vue d'en haut. Sur une carte aux collines marquées, il faudra éclairer les pentes pour que le relief se lise.
 - Un patron qui ne regarde que le salaire du mois embauche et renvoie la même pop en boucle. Il compare donc ce que rapporte la dernière pop embauchée, et attend trois mois de perte.
 - Une raison notée au moment du choix devient fausse dès qu'une autre pop bouge (« c'est complet », alors qu'une place vient de se libérer). Les raisons sont donc écrites une fois que plus personne ne bouge.
+- Les patrons décident avant les pops : une phrase tirée de la seule décision du patron est périmée à la fin du mois (« cherche une pop », alors qu'elle vient d'arriver). La fiche dit donc d'abord qui est parti ou arrivé, puis les places vraiment vides.
+- Posée au hasard dans sa tuile, une pop disparaît souvent derrière un mur. On lui cherche un endroit dégagé, visible depuis le sud ; sa pastille reste visible de partout.
+- Dans la fiche d'une maison bourgeoise, les « dépenses » comprennent ce qu'elle avance à sa filature ou à sa ferme. À nommer à part le jour où l'investissement existera.
 
 ## Bilan
 

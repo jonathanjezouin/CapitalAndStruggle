@@ -28,6 +28,7 @@ const LIEUX={
 const LOGIS={habA:{nom:'Rue du Moulin',proprio:8,places:4,loue:true},habB:{nom:'Rue du Puits',proprio:9,places:3,loue:true},hameau:{nom:'Long Croft',proprio:8,places:1},maisons:{nom:'Les Ormes',places:2}};
 const DEPART=[['habA','filature'],['habA','filature'],['habA','filature'],['habA','marche'],['habB','filature'],['habB','ferme'],['habB','ferme'],['hameau','hameau'],['maisons',null,'Maison Holt'],['maisons',null,'Maison Crane']];
 const SALARIES=['filature','ferme','marche'],FERMES=['ferme','hameau'];
+const CHAMPS='Mill Field,Ten Acres,Calf Close,Brook Meadow,Barley Close,Ox Pasture,Great Ley,Stony Piece,Church Field,Pond Close,High Field,Nether Close,Thorn Close,Well Field,Kiln Close,Rye Hill,Pease Croft,Gorse Piece,Lark Hill,Hare Field,Crow Flat,Marl Field,Bean Croft,Broad Oak,Ash Close,Hollow Field,Far Field,Home Close,Hunger Hill,Swallow Field,Badger Bank,Withy Bed,Dove Close,Tithe Piece,Winter Ley,Summer Ley,Nut Croft,Elder Close,Pit Close,Quarry Field,Fox Field,Bramble Piece,Windy Bank,Long Furlong,Clay Field,Sheep Walk,Hay Close,Rook Field,Moss Side,Turf Field'.split(',');
 const borne=(x,a,b)=>Math.max(a,Math.min(b,x)),somme=(A,f)=>A.reduce((s,x)=>s+f(x),0);
 /* hasard à graine : la position du tirage fait partie de l'état */
 const tirer=E=>{E.des=E.des+0x6D2B79F5|0;let t=Math.imul(E.des^E.des>>>15,1|E.des);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -43,7 +44,7 @@ function creer(carte,opt){const P={...REGLES,...opt},L=carte.lieux;
  const possede=id=>[...Object.values(LIEUX),...Object.values(LOGIS)].some(x=>x.proprio===id);
  DEPART.forEach(([logis,travail,nom],id)=>{if(travail)E.lieux[travail].equipe.push(id);E.pops.push(acteur({id,nom,logis,travail,possede:possede(id),nature:0,besoins:{},manque:0,choix:{type:'debut'},histoire:[]},possede(id)?1500:60))});
  /* la Maison Holt possède les terres de l'est, la Maison Crane celles de l'ouest */
- E.champs=carte.parcelles.map(({T,f},id)=>{const loin=k=>somme(T,t=>dT(t,L[k]))/T.length;return{id,tuiles:T.length,proprio:somme(T,t=>t.x)>0?8:9,ferme:f<0?null:f?'ferme':'hameau',loin:{ferme:loin('ferme'),hameau:loin('hameau')},loyer:0,bail:null,histoire:[]}});
+ E.champs=carte.parcelles.map(({T,f},id)=>{const loin=k=>somme(T,t=>dT(t,L[k]))/T.length;return{id,nom:CHAMPS[id]||'Champ '+(id+1),tuiles:T.length,proprio:somme(T,t=>t.x)>0?8:9,ferme:f<0?null:f?'ferme':'hameau',loin:{ferme:loin('ferme'),hameau:loin('hameau')},loyer:0,bail:null,histoire:[]}});
  for(const c of E.champs){const e=encheres(E,c);if(c.ferme)c.loyer=e.offres[c.ferme];c.bail={type:c.ferme?'loue':'friche',mois:0,offres:e.offres}}
  return E}
 

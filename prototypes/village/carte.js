@@ -43,6 +43,21 @@ function carte(){
    if(P.length<3){const o=P.flatMap(vois).find(u=>u.pc>=0&&u.f===f);if(o){for(const p of P){p.pc=o.pc;S.parcelles[o.pc].T.push(p)}continue}}
    const i=S.parcelles.length,a=H(id(s),22)*PI;S.parcelles.push({f,T:P,sa:Math.sin(a),ca:Math.cos(a),c:Math.floor(H(id(s),21)*(f<0?1:5))});P.forEach(p=>p.pc=i)}}
  return S}
+/* ---------- tracés : un trajet par la route, le tour d'un groupe de tuiles ---------- */
+/* le carrefour d'une tuile, depuis son bord d : une route qui s'embranche suit ensuite celle qu'elle rejoint */
+function versNoeud(t,d){const G=geo(t).road;let i=t.links.findIndex(l=>l.d===d),o=G[i].p.slice();
+ while(i>1){const e=G[i].end;i=G.findIndex((r,j)=>j<i&&r.p.some(z=>Math.hypot(z[0]-e[0],z[1]-e[1])<.01));const p=G[i].p;o=o.concat(p.slice(p.findIndex(z=>Math.hypot(z[0]-e[0],z[1]-e[1])<.01)+1))}
+ return o.map(z=>[z[0],z[1]])}
+/* de carrefour à carrefour, de la tuile a à la tuile b, en points (x, y) espacés d'au moins 1,5 m */
+function trajet(a,b){const E=chemin(a,b),o=[],egal=(p,q)=>p&&q&&Math.hypot(p[0]-q[0],p[1]-q[1])<.01;
+ E.forEach(([t,d],i)=>{const s=versNoeud(t,d);if(i){const e=versNoeud(t,(E[i-1][1]+3)%6);while(e.length>1&&s.length>1&&egal(e[e.length-2],s[s.length-2])){e.pop();s.pop()}o.push(...e)}o.push(...s.reverse())});
+ if(E.length)o.push(...versNoeud(b,(E[E.length-1][1]+3)%6));
+ return o.filter((p,i)=>{if(!i)return true;const q=o.der||o[0];if(Math.hypot(p[0]-q[0],p[1]-q[1])<1.5)return false;o.der=p;return true})}
+/* une boucle de points (x, y, altitude) par morceau du groupe, et par trou */
+function contour(T){const F=new Set(T),vu=new Set(),B=[],dehors=(t,d)=>{const n=nb(t,d);return!n||!F.has(n)};
+ for(const t0 of T)for(let d0=0;d0<6;d0++){if(!dehors(t0,d0)||vu.has(id(t0)*6+d0))continue;const P=[];let t=t0,d=d0;
+  do{vu.add(id(t)*6+d);P.push(...edgePts(t,d,false).slice(0,-1));const e=(d+1)%6;if(dehors(t,e))d=e;else{t=nb(t,e);d=(d+5)%6}}while(t!==t0||d!==d0);B.push(P)}
+ return B}
 /* ---------- arbres, haies et buissons d'une tuile : du décor, jamais lu par la simulation ---------- */
 function semer(t){const A=[],V=[t,...vois(t)],bat=V.flatMap(v=>v.houses);
  const loin=(u,x,y,m)=>!geo(u).road.some((r,i)=>r.p.some(p=>Math.hypot(p[0]-x,p[1]-y)<hw(u,u.links[i].c)+m)),seul=(x,y,m)=>!bat.some(h=>pres(h,x,y,m));
