@@ -347,14 +347,18 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 
 *Conception en cours (conversation ouverte le 2027-01-01). Chiffres de mémoire, à vérifier et à régler.*
 
-**Tranché** : horloge à l'heure et économie au jour (D55) ; marchands propriétaires de leur stock, propriété toujours lisible (D56) ; coût de transport à l'unité, modulé par la qualité de la marchandise, et malus pour qui transporte soi-même (D57).
+**Tranché** :
+
+- **Temps** (D55, D58) : horloge à l'heure, économie au jour. Chaque jour, produire, consommer, transporter ; chaque semaine, paie, achats, prix ; chaque mois, loyers, salaires, embauches ; chaque année, récolte.
+- **Unité** (D58) : la ration, ce qu'une pop ouvrière consomme en un jour. 1 part par mois du §14.1 = 1 ration par jour. On affiche la consommation par jour et le stock, en unités.
+- **Propriété** (D56, D59) : ce qui est dans un bâtiment appartient à son exploitant, ce qui roule appartient à l'expéditeur, la vente a lieu à l'arrivée. Des marchands achètent, stockent et revendent pour leur compte.
+- **Transport** (D57, D60) : un coût à l'unité, compté en jours de travail, modulé en pourcentage par la qualité de la marchandise (volumineuse, légère, périssable…). Qui transporte soi-même y passe son propre travail, avec un malus qui avantage les transporteurs à grande échelle.
 
 **Proposé, pas encore tranché** :
 
-- **Unité** : la ration, ce qu'une pop ouvrière consomme en un jour (1 part du §14.1 = 30 rations).
-- **Rythmes** : chaque jour, produire, consommer, faire avancer les convois ; chaque semaine, paie, achats, prix ; chaque mois, loyers, salaires, embauches ; chaque année, récolte et baux. Les jours d'achat sont répartis entre les pops.
-- **Stock visé** : de quoi tenir jusqu'au prochain approvisionnement, plus une marge. La demande prévue est la moyenne des 30 derniers jours.
-- **Propriété** : ce qui est dans un bâtiment appartient à son exploitant ; ce qui roule appartient à l'expéditeur. La vente a lieu à l'arrivée, et l'expéditeur supporte le transport.
-- **Tarif** : rations × distance × qualité × voie. Base : 100 rations de nourriture sur 10 km, environ 2,6 £. Volumineux +100 %, léger −90 %. Le périssable perd une part par jour, en stock comme en route.
-- **Transporter soi-même** : le double du tarif, payé en marchandise et non en argent (une part de la cargaison n'arrive pas). Un malus en argent que personne ne touche ferait disparaître de la monnaie.
+- **Réserve visée** : une pop garde une semaine, une entreprise un mois (matières et invendus), un marchand ce que contient son entrepôt. Seule exception, la ferme : sa grange garde la récolte, vendue au fil de l'année. Une pop remplit sa semaine dans l'ordre des besoins, puis garde le reste en argent. Seul le marchand spécule.
+- **Valeurs du transport**, en jours d'une pop pour 100 rations sur 10 km, chevaux et charrettes compris : nourriture 2, charbon 4 (+100 %), vêtements 0,2 (−90 %). À comparer à la production : 33, 4 et 2,5 jours. Sans voiturier, le double de jours, pris sur la production. Une pop voiturière sert alors une quinzaine de pops approvisionnées à 10 km.
+- **Marché (détail)** : une place publique, propriété de la commune (§7), sans droits de place au début. Il ne possède aucune marchandise et n'a pas de caisse. Des pops boutiquières y tiennent les étals : elles achètent, possèdent leur stock (une semaine), vivent de la marge et ne sont pas salariées ; une pop pour 20 pops clientes. Un hameau peut y vendre directement. Un seul prix par marchandise et par marché ; les ventes se partagent au prorata de ce que chacun propose. Modifierait D35 et le §14 pour ce lieu.
+- **Entrepôt (gros)** : un bâtiment privé, exploité par un marchand bourgeois. Il achète aux producteurs et fournit les marchés et les usines. Pas de « marché de gros » à part au début.
+- **Qui livre** : le vendeur livre jusqu'à l'entrepôt, à l'usine ou au marché ; le consommateur vient au marché.
 - **Réseau** : chaque tronçon a une charge par jour (pops en trajet et marchandises) et une capacité ; au-delà, durée et coût montent. Pas de trafic calculé à l'heure : l'écran joue les trajets du jour.
