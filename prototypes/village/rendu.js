@@ -12,7 +12,7 @@ const monde=new T.Group();sc.add(monde);monde.matrixWorldAutoUpdate=false;// tou
 const mat=new T.MeshLambertMaterial({vertexColors:true});mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=pow(vColor.rgb,vec3(2.2));')};
 /* toutes les faces sont des carrés : un seul tableau d'indices sert à tous les objets */
 const IX=(()=>{const n=65536,a=new Uint32Array(n*6);for(let i=0;i<n;i++)a.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);return new T.BufferAttribute(a,1)})();
-const objet=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;monde.add(o);return o};
+const objet=(g,m,ombre=true)=>{const o=new T.Mesh(g,m);o.castShadow=ombre;o.receiveShadow=true;monde.add(o);return o};
 /* ---------- tampons de faces ---------- */
 class Buf{// une couleur par face, assombrie dans les angles
  constructor(n=1024){this.n=0;this.p=new Float32Array(n*12);this.m=new Int8Array(n*16);this.c=new Uint8Array(n*16)}
@@ -56,7 +56,7 @@ class Bruit{constructor(pas,k){this.pas=pas;this.k=k;this.v=new Float32Array(BL)
  ligne(y){const{pas,k,v,n,c,f,i0}=this,a=y/pas,j=Math.floor(a),b=dou(a-j);for(let i=0;i<n.length;i++)n[i]=H(i0+i,j,k)*(1-b)+H(i0+i,j+1,k)*b;
   for(let i=0;i<BL;i++){const q=c[i];v[i]=n[q]+(n[q+1]-n[q])*f[i]}}}
 const B1=new Bruit(9,5),B2=new Bruit(9,6),B3=new Bruit(31,15),B4=new Bruit(31,16),B5=new Bruit(13,8),B6=new Bruit(6,9),BR=[B1,B2,B3,B4,B5,B6];
-/* 1. altitude et couleur de chaque case ; les limites de tuiles sont brouillées pour ne pas se voir */
+/* 1. altitude et couleur de chaque case. Les limites de tuiles sont brouillées pour ne pas se voir ; l'altitude ne l'est qu'aux falaises, ailleurs elle reste continue */
 function hauteurs(b){b.h=true;const px=b.px=new Uint8Array(BL*BL*4),x0=X0+b.i*BL,y0=Y0+b.j*BL;for(const B of BR)B.colonnes(x0);
  for(let j=0;j<BL;j++){const y=y0+j+.5;for(const B of BR)B.ligne(y);
   for(let i=0;i<BL;i++){const x=x0+i+.5,t=tuile(x+(B1.v[i]-.5)*9+(B3.v[i]-.5)*16,y+(B2.v[i]-.5)*9+(B4.v[i]-.5)*16);if(!t)continue;
@@ -66,13 +66,14 @@ function hauteurs(b){b.h=true;const px=b.px=new Uint8Array(BL*BL*4),x0=X0+b.i*BL
    else if(t.type==='champ'&&t.sol==='lande')c=C.lande[L>.62?2:L>.4?1:0];
    else if(t.type==='champ'){const p=S.parcelles[t.pc];c=p.f<0?C.pre[L>.5?1:0]:CULT[p.c][Math.floor((x*p.sa+y*p.ca)/3)&1]}
    else c=B6.v[i]*.6+L*.4<(t.type==='travail'?.62:Math.min(.85,(t.pops-1.5)/8))?C.cour:C.jardin[L>.55?1:0];
-   HT[n]=r?RH[n]:Math.round(zAt(t,x,y)*2);const k=.94+H(gi,gj,51)*.12,o=(i+j*BL)*4;px[o]=c[0]*k;px[o+1]=c[1]*k;px[o+2]=c[2]*k;px[o+3]=255}}}
+   const t0=r?t:tuile(x,y);HT[n]=r?RH[n]:Math.round(zAt(t0&&t0!==t&&!rup(t0,t)?t0:t,x,y)*2);const k=.94+H(gi,gj,51)*.12,o=(i+j*BL)*4;px[o]=c[0]*k;px[o+1]=c[1]*k;px[o+2]=c[2]*k;px[o+3]=255}}}
 const image=(d,l,rep)=>{const t=new T.DataTexture(d,l,l,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t};
 const roche=(()=>{const d=new Uint8Array(64*64*4);for(let j=0;j<64;j++)for(let i=0;i<64;i++){const c=(H(i>>1,j,7)<.5?ROCHE:TERRE)[Math.floor(H(i>>1,j,9)*3)],k=.95+.12*H(i,j,2),o=(i+64*j)*4;d[o]=c[0]*k;d[o+1]=c[1]*k;d[o+2]=c[2]*k;d[o+3]=255}return new T.MeshLambertMaterial({map:image(d,64,true)})})();
 const vu=new Uint8Array(BL*BL),VOIS=[[1,0],[-1,0],[0,1],[0,-1]],JEU=.05;// les faces débordent de 5 cm : sans cela, on voit des points clairs à leurs jointures
-/* 2. ombre des angles, puis grands rectangles pour le dessus et longues bandes pour les côtés */
-function dresser(b){const px=b.px,I0=b.i*BL,J0=b.j*BL,x0=X0+I0,y0=Y0+J0,ht=n=>HT[n]===VIDE?SOCLE*2:HT[n],D=new BufSol(),K=new BufSol(256);
- for(let j=0;j<BL;j++)for(let i=0;i<BL;i++){const n=I0+i+NX*(J0+j),h=HT[n];if(h===VIDE)continue;const o=(ht(n+1)>h)+(ht(n-1)>h)+(ht(n+NX)>h)+(ht(n-NX)>h);if(o){const k=1-.13*Math.min(3,o),q=(i+j*BL)*4;px[q]*=k;px[q+1]*=k;px[q+2]*=k}}
+const PAS=2;// en demi-mètres : jusqu'à 1 m, une marche se fond dans la pente (même couleur, même lumière, pas d'ombre) ; au-delà, c'est une falaise
+/* 2. ombre au pied des falaises, puis grands rectangles pour le dessus et longues bandes pour les côtés */
+function dresser(b){const px=b.px,I0=b.i*BL,J0=b.j*BL,x0=X0+I0,y0=Y0+J0,ht=n=>HT[n]===VIDE?SOCLE*2:HT[n],D=new BufSol(),F=new BufSol(64),K=new BufSol(256);// sol, rebord des falaises, roche
+ for(let j=0;j<BL;j++)for(let i=0;i<BL;i++){const n=I0+i+NX*(J0+j),h=HT[n]+PAS;if(HT[n]===VIDE)continue;const o=(ht(n+1)>h)+(ht(n-1)>h)+(ht(n+NX)>h)+(ht(n-NX)>h);if(o){const k=1-.13*Math.min(3,o),q=(i+j*BL)*4;px[q]*=k;px[q+1]*=k;px[q+2]*=k}}
  vu.fill(0);
  for(let j=0;j<BL;j++)for(let i=0;i<BL;i++){const m=i+j*BL,n=I0+i+NX*(J0+j),h=HT[n];if(vu[m]||h===VIDE)continue;let w=1,k=1;while(i+w<BL&&!vu[m+w]&&HT[n+w]===h)w++;
   ext:for(;j+k<BL;k++)for(let a=0;a<w;a++)if(vu[m+a+k*BL]||HT[n+a+k*NX]!==h)break ext;
@@ -82,10 +83,10 @@ function dresser(b){const px=b.px,I0=b.i*BL,J0=b.j*BL,x0=X0+I0,y0=Y0+J0,ht=n=>HT
    let e=v+1;for(let n=de+av;e<BL&&HT[n]===h&&ht(n+pas)===l;n+=av)e++;
    const[s0,s1]=a>0||c<0?[e+JEU,v-JEU]:[v-JEU,e+JEU],f=u+(a>0||c>0?1:0),m=Math.max(l,h-2)/2,zl=l/2,zh=h/2,w=(u+.5)/BL;// une bande d'un mètre de la couleur du sol, puis la roche
    const mur=(z,Z)=>ve?[x0+f,z,y0+s0,x0+f,z,y0+s1,x0+f,Z,y0+s1,x0+f,Z,y0+s0]:[x0+s0,z,y0+f,x0+s1,z,y0+f,x0+s1,Z,y0+f,x0+s0,Z,y0+f];
-   D.quad(mur(m-JEU,zh),ve?[w,s0/BL,w,s1/BL,w,s1/BL,w,s0/BL]:[s0/BL,w,s1/BL,w,s1/BL,w,s0/BL,w],a,0,c,165);
+   const uv=ve?[w,s0/BL,w,s1/BL,w,s1/BL,w,s0/BL]:[s0/BL,w,s1/BL,w,s1/BL,w,s0/BL,w];if(h-l>PAS)F.quad(mur(m-JEU,zh),uv,a,0,c,165);else D.quad(mur(m-JEU,zh),uv,0,1,0,255);
    if(m>zl)K.quad(mur(zl-JEU,m),[s0/64,zl/64,s1/64,zl/64,s1/64,m/64,s0/64,m/64],a,0,c,255);v=e}}
- b.px=null;if(!D.n)return false;ST.sol+=D.n+K.n;
- objet(D.geo(),new T.MeshLambertMaterial({map:image(px,BL),vertexColors:true}));if(K.n)objet(K.geo(),roche);return true}
+ b.px=null;if(!D.n)return false;ST.sol+=D.n+F.n+K.n;const terre=new T.MeshLambertMaterial({map:image(px,BL),vertexColors:true});
+ objet(D.geo(),terre,false);if(F.n)objet(F.geo(),terre);if(K.n)objet(K.geo(),roche);return true}
 /* ---------- bâtiments ---------- */
 const MUR=[[222,206,172],[205,178,140],[170,108,86],[182,128,100]],TOIT={chaume:[186,154,92],tuile:[164,92,70],ardoise:[92,102,118]},V=.75;
 /* l'aspect se déduit du contenu : densité de la tuile pour une maison, genre pour le reste */

@@ -39,7 +39,7 @@ Le joueur ne voit jamais de demi-tuile. Un marais asséché, ce sont des tuiles 
 ### 2.2 Le relief, et les ruptures
 
 - Chaque tuile a une altitude. Entre deux tuiles voisines, **l'écart d'altitude donne la pente**, qui pèse sur le coût des routes, des constructions et des cultures.
-- **Au-delà d'un seuil, l'écart devient une rupture** : falaise, escarpement, berge abrupte, gorge. Une rupture **bloque le passage** (pas de route, pas de chemin direct) et se **dessine** comme telle.
+- **Au-delà d'un seuil, l'écart devient une rupture** : falaise, escarpement, berge abrupte, gorge. Une rupture **bloque le passage** (pas de route, pas de chemin direct) et se **dessine** comme telle. En dessous du seuil, le sol est dessiné en pente continue d'une tuile à l'autre, sans marche ni trait (D51).
 - Les ruptures donnent des **paysages déchirés** et lisibles : une ville haute et une ville basse, une vallée encaissée, un plateau qui ne se franchit qu'en quelques points. Le relief découpe les quartiers et dirige les réseaux.
 
 ### 2.3 Distances et voisinage

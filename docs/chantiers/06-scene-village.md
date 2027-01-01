@@ -40,7 +40,7 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 
 ## Plan
 
-1. Le décor à la vraie échelle, avec caméra libre et compteur d'images par seconde, dans `prototypes/village/` (style de `prototypes/essai-styles`, sol fusionné, voir *Mesures*). **L'auteur l'essaie sur son ordinateur et son téléphone avant la suite.** *Codé le 2027-01-01, en attente de cet essai.*
+1. Le décor à la vraie échelle, avec caméra libre et compteur d'images par seconde, dans `prototypes/village/` (style de `prototypes/essai-styles`, sol fusionné, voir *Mesures*). **L'auteur l'essaie sur son ordinateur et son téléphone avant la suite.** *Fait le 2027-01-01 : « très fluide, même sur mon tél ».*
 2. L'état : pops, lieux, champs, baux, prix, avec les règles de `prototypes/boucle/sim.js` (à simplifier). Test en ligne de commande : argent conservé, même graine même résultat, équilibre sur une dizaine d'années.
 3. Sélection, fiches, surlignages.
 4. Trajets animés.
@@ -60,7 +60,14 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 - **Triangles par image** : de 0,2 à 0,9 million selon la vue (0,5 au village, 0,6 pour toute la scène). La scène est découpée en blocs de 256 m, dessinés seulement s'ils sont dans le champ, et les arbres ont quatre finesses selon la distance.
 - **Préparation** : 1,5 s de calcul, par petits morceaux, du village vers les bords. La page reste utilisable pendant ce temps.
 - **Ombres** : calculées seulement là où on regarde, et refaites au plus une fois sur une centaine d'images quand on se déplace.
-- **Fluidité** : à mesurer par l'auteur avec le bouton « Mesurer la fluidité » (21 s, trois vues, détail plein puis léger). Résultat à reporter ici.
+- **Fluidité, mesurée par l'auteur sur son téléphone** (2027-01-01, puce PowerVR, écran 432×801 ×2,5), en images par seconde ; entre parenthèses, les 5 % d'images les plus lentes :
+
+  | Détail | De près | Village | Toute la scène |
+  |---|---|---|---|
+  | Plein | 60 (37) | 61 (29) | 60 (19) |
+  | Léger | 70 (43) | 59 (48) | 59 (48) |
+
+  Préparation : 3,1 s. À refaire avec le bouton « Mesurer la fluidité ».
 
 **Reproduire** : ouvrir `prototypes/village/index.html` dans un navigateur, avec une connexion (three.js vient d'un CDN). `node prototypes/village/verifier.js` contrôle la carte : même carte à chaque calcul, composition, trajets par la route, bâtiments hors des routes.
 
@@ -68,7 +75,8 @@ Réunir le rendu en voxels et les éléments fonctionnels de base dans une petit
 
 - La branche par défaut de GitHub était restée `ccr-1a5cd842-368mmv` (état du 8 décembre) : une nouvelle conversation partait de là, sans `CLAUDE.md` ni les docs récentes. **Réglé par l'auteur le 2027-01-01** : c'est `main`.
 - Le sol fusionné laisse des fentes d'un pixel aux jointures des rectangles : on voit des points clairs qui scintillent. Les faces débordent donc de 5 cm.
-- Les marches de relief de 50 cm dessinent des traits sombres dans les champs, qu'on peut prendre pour des limites de parcelles. À adoucir si l'auteur le demande.
+- Les marches de relief de 50 cm dessinaient des traits sombres dans les champs, qu'on prenait pour des limites de parcelles. **Réglé** (D51) : jusqu'à 1 m entre deux cases, une marche prend la couleur et la lumière du sol ; au-delà, c'est une falaise, avec sa roche et son ombre. Vérifié aussi sur un relief d'essai cinq fois plus raide.
+- Sans ces traits, rien ne montre plus une pente douce vue d'en haut. Sur une carte aux collines marquées, il faudra éclairer les pentes pour que le relief se lise.
 
 ## Bilan
 
