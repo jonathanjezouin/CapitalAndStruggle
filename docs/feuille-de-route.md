@@ -32,6 +32,7 @@ Seuls les premiers sont détaillés. La liste bougera.
 | 04 | Visionneuse web lisant l'export du moteur | plus tard | — |
 | 05 | Croissance de la ville pilotée par l'économie | plus tard | — |
 | 06 | Un village vivant en voxels : pops, trajets, fiches de sélection | ✅ terminé, sans les trajets animés (D54) | `chantiers/06-scene-village.md` |
+| 07 | L'application V0.0.1 : la vallée du Gier, 1800-1810 | à valider | `chantiers/07-application-v0-0-1.md` |
 
 *Le 00 est une conversation de conception, sans code. Les 02 et 02b traitent les deux grands risques (émergence, performances) : à faire tôt.*
 
@@ -41,7 +42,7 @@ En parallèle, sans limite, depuis le téléphone : voir `domaines/`. Les notion
 
 ## Chantier actif
 
-**Aucun.** Le prochain est la **V0.0.1 de l'application** (D74) : réunir le village et la circulation des marchandises sur un vrai morceau de la région Lyon - Saint-Étienne, 1800-1810 (D75). Fiche à écrire une fois Q15 à Q17 tranchées.
+**Le 07, à valider par l'auteur : la V0.0.1 de l'application** (D74, `chantiers/07-application-v0-0-1.md`) : réunir le village et la circulation des marchandises sur un vrai morceau de la région Lyon - Saint-Étienne, 1800-1810 (D75). Rien n'est codé tant que la fiche n'est pas validée.
 
 - **Le 06 est clos** (2027-01-01, `chantiers/06-scene-village.md`) : une commune en voxels à la vraie échelle, dix pops en équilibre sur dix ans, une fiche pour chaque objet. L'auteur a arrêté là cette première modélisation ; les trajets animés sont au frigo.
 - **Le 02 est clos** (`chantiers/02-boucle-economique.md`) : la boucle de base trouve des équilibres.

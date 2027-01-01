@@ -26,7 +26,7 @@
 
 | Attribut | Contenu |
 |---|---|
-| **Sol** | Un seul type : terre arable, prairie, lande, forêt, marais, roche, sable, eau (mer, lac, grande rivière). |
+| **Sol** | Un seul type : terre arable, prairie, lande, forêt, marais, roche, sable, eau (mer, lac). |
 | **Altitude** | Une seule valeur par tuile. |
 | **Sous-sol** | Gisement éventuel : charbon, minerai, pierre, argile. |
 | **Climat** | Hérité de son groupe (§2.4). |
@@ -132,8 +132,10 @@ Une route est donc nécessaire pour grandir, mais un carrefour loge moins de mon
 
 ### 4.2 Les eaux
 
-- **La mer, les lacs et les grandes rivières** sont des **tuiles d'eau**.
-- **Les rivières plus étroites qu'une tuile** sont, comme les routes, des **suites de liens entre centres de tuiles**, dessinées en courbes, avec un débit. Elles suivent la pente, d'altitude en altitude, et forment des bassins versants.
+- **La mer et les lacs** sont des **tuiles d'eau**.
+- **Tous les cours d'eau** sont, comme les routes, des **suites de liens entre centres de tuiles**, dessinées en courbes, avec un type qui fixe leur largeur et leur trafic (D78) : fleuve, rivière, ruisseau, canal.
+- **Un fleuve remplit sa tuile** : rien ne s'y bâtit, et il faut un pont pour le franchir. Une rivière, un ruisseau ou un canal laisse sa tuile utilisable.
+- Les cours d'eau naturels suivent la pente, d'altitude en altitude, et forment des bassins versants.
 - Une tuile traversée par une rivière peut porter un moulin, un pont, un gué ; ses voisines basses peuvent être inondables.
 
 ## 5. Les territoires
@@ -356,6 +358,10 @@ Charge du réseau, mouvement des pops et des charrettes, densité, classes, chô
 
 - **Propriété** (D59) : ce qui est dans un bâtiment appartient à son exploitant, ce qui roule appartient à l'expéditeur, la vente a lieu à l'arrivée.
 - **Réserves** (D61) : une pop garde une semaine, une entreprise un mois (matières et invendus), un marchand ce que contient son entrepôt. Exception, la ferme : sa grange garde la récolte, vendue au fil de l'année. Une pop remplit sa semaine dans l'ordre des besoins, puis garde le reste en argent. Seul le marchand spécule.
+
+**La laine** (D79)
+
+- Les prairies donnent de la laine, une fois par an ; les ateliers de vêtements la consomment. Quantités à régler (`chantiers/07-application-v0-0-1.md`).
 
 **Les marchés**
 
