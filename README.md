@@ -12,6 +12,10 @@ Simulation historique du capitalisme mondial, 1750–1950.
 - `docs/chantiers/` : une fiche par chantier (`modele.md` pour en créer une).
 - `CLAUDE.md` : consignes pour les agents IA.
 
+## L'application
+
+- `app/` : **la V0.0.1** (chantier 07), la vallée du Gier en voxels, à l'échelle, sur le vrai relief. `python3 -m http.server -d app` pour l'ouvrir, `node app/verifier.mjs` pour vérifier la carte, `python3 app/outils/carte.py` pour la refaire.
+
 ## Le modèle actuel
 
 - `docs/objets.md` : **le modèle de référence**. Tuile d’un hectare, parcelles, relief, réseau, territoires, propriété, pops, classes, personnages, actes, sélection, style visuel, questions ouvertes.

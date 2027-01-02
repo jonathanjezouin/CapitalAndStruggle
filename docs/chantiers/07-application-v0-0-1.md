@@ -1,7 +1,7 @@
 # Chantier 07 : l'application V0.0.1, la vallée du Gier en 1800
 
 - **Jalon** : J1 (première pierre de J4, l'échelle régionale)
-- **Statut** : à valider par l'auteur, rien n'est codé
+- **Statut** : en cours ; étape 1 prête, à l'essai chez l'auteur
 - **Branche** : `claude/determined-bell-bobtw5`
 - **Ouvert le** : 2027-01-01   · **Clos le** :
 
@@ -64,7 +64,7 @@ Réunir le village vivant (chantier 06) et la circulation des marchandises (`obj
 - Lyon et Saint-Étienne simulés, rail, construction de voies, nouveaux bâtiments.
 - Naissances, maladies, classes détaillées, lois, personnages, actions du joueur.
 - Navigation sur les rivières, sens du courant.
-- **Trajets animés** (D72) : proposés pour la V0.0.2. Ici, les stocks, la charge des voies et les chargements se lisent dans les fiches et sur un calque.
+- **Trajets animés** : pour la V0.0.2 (D81). Ici, les stocks, la charge des voies et les chargements se lisent dans les fiches et sur un calque.
 
 ## Choix techniques
 
@@ -85,7 +85,7 @@ Réunir le village vivant (chantier 06) et la circulation des marchandises (`obj
 ## À trancher avant l'étape 3
 
 - **Prix** (Q13) : *proposé*, chaque semaine et sur chaque marché, le prix monte si tout est vendu, baisse s'il reste des invendus.
-- **Manque** (Q14) : *proposé*, une pop qui a faim cherche un autre travail ; après un mois sans manger à sa faim, elle quitte la région. Pas de mort pour l'instant.
+- **Manque** : tranché (D82). Une pop qui a faim cherche un autre travail ; après un mois sans manger à sa faim, elle quitte la région. Pas de mort pour l'instant.
 
 ## Risques
 
@@ -94,9 +94,18 @@ Réunir le village vivant (chantier 06) et la circulation des marchandises (`obj
 - **Dépendance au charbon vendu à Lyon** : au chantier 06, la demande extérieure divisée par deux faisait s'effondrer le village. À essayer ici aussi.
 - **Données de 1800** : populations à relever commune par commune ; eaux et relief actuels, donc sans les changements depuis 1800.
 
+## Étape 1, la vallée vide
+
+- **Où** : `app/` (page `index.html`). Carte préparée par `app/outils/carte.py`, versée dans `app/donnees/carte.json`.
+- **L'ouvrir** : `python3 -m http.server -d app`, puis la page dans un navigateur. **Vérifier la carte** : `node app/verifier.mjs`.
+- **Comment ça tient** : pas de maillage de la vallée. Une grille suit le regard, entourée d'anneaux deux fois plus grossiers à chaque fois. Le nombre de triangles ne dépend donc pas de la taille de la carte.
+- **Reste à mesurer** : la fluidité sur l'ordinateur et le téléphone de l'auteur (Réglages, « Mesurer la fluidité »).
+
 ## Découvertes
 
-- …
+- **Canal et rivière sur les mêmes tuiles** : la vallée du Gier est trop étroite pour deux tracés voisins. Seul sur ses tuiles, le canal grimpait de 347 m en tout. Ils partagent 151 tuiles sur 171, dessinés côte à côte. La règle « une seule voie par lien » ne tient donc pas ici, et la route de la vallée posera la même question à l'étape 2. *Proposé : une voie de chaque sorte par lien (une eau naturelle, un canal, une route). À trancher par l'auteur.*
+- **Hameaux réels** : Overture Maps donne environ 490 lieux nommés dans le cadre, hameaux compris. De quoi placer les vrais à l'étape 2.
+- **Falaises lisibles** : en gradins de 25 m qui suivent les courbes de niveau. 93 % des passages bloqués montrent de la roche, 7 % des passages libres aussi.
 
 ## Bilan
 

@@ -1,0 +1,29 @@
+:root{color-scheme:light;--encre:#2b2722;--papier:#fbf7ec}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe3dc}
+body{font:600 16px/1.25 "Hanken Grotesk",system-ui,sans-serif;color:var(--encre);-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+button{font:inherit;min-height:48px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:#fbf2dd;cursor:pointer;touch-action:manipulation}
+button:hover{background:#4a4034}button[aria-pressed=true]{background:#efb94a;color:var(--encre)}button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#h{position:fixed;left:8px;top:8px;margin:0;padding:9px 16px 10px;border-radius:12px;background:var(--encre);color:#fbf2dd;line-height:1.15}
+#h b{display:block;font-size:20px}#h span{font-size:15px;color:#d9c79a}
+/* les noms, posés sur la carte */
+#l{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#l span{position:fixed;left:0;top:0;padding:3px 8px;border-radius:7px;background:#2b2722d9;color:#fbf2dd;font-size:13px;white-space:nowrap;visibility:hidden;will-change:transform}
+#l .r3{font-size:16px;padding:4px 10px}#l span::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:12px;background:#2b2722d9}
+#p,#a,#t{position:fixed;padding:9px 14px;border-radius:10px;background:#fbf7ecf2;font-size:15px}
+#p{left:8px;top:80px;width:min(300px,calc(100% - 16px))}#p i{display:block;height:5px;margin-top:7px;border-radius:3px;background:linear-gradient(#b0452b,#b0452b) 0/var(--k,0%) 100% no-repeat #d5c9a8}
+#a{left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 24px));text-align:center;pointer-events:none;transition:opacity .5s}
+#t{right:8px;top:8px;max-width:min(300px,calc(100% - 200px))}#t b{display:block;font-size:17px}#t span{font-weight:500}
+nav{position:fixed;left:8px;right:8px;bottom:12px;display:grid;justify-items:center}
+.b{display:flex;gap:3px;background:var(--encre);padding:4px;border-radius:12px;max-width:100%}#ou{display:flex;gap:3px}
+#rb svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
+#rg,#r{position:fixed;padding:16px;border-radius:14px;background:var(--papier);box-shadow:0 8px 40px #0007}
+#rg{right:12px;bottom:76px;width:min(330px,calc(100% - 24px));display:grid;gap:8px}#rg p{margin:0;font-size:15px;font-weight:500}#rg p b{font-size:20px;font-variant-numeric:tabular-nums}#rg #cr{font-size:13px;line-height:1.35;color:#6a604c}
+#rg button,#r button{background:var(--encre)}#rg button:hover,#r button:hover{background:#4a4034}#rg button[aria-pressed=true]{background:#efb94a}#rg button:disabled{opacity:.55}
+#r{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,calc(100% - 24px))}
+#r h2{margin:0 0 4px;font-size:22px}#r p{margin:0 0 12px;font-weight:500}#r table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#r td,#r th{padding:8px 4px;text-align:right;border-top:1px solid #d9cda9;font-weight:500}#r th:first-child{text-align:left}#r thead th{border:0;font-size:14px}#r td{font-size:22px;font-weight:700}
+#r div{display:flex;gap:8px;margin-top:14px}#r button{flex:1}#c2{width:100%;margin-top:10px;padding:8px;border:1px solid #d9cda9;border-radius:8px;background:#fff;font:500 13px/1.35 ui-monospace,monospace;resize:none}
+[hidden]{display:none!important}
+@media(max-width:520px){nav button{padding:6px 8px;font-size:14px}nav #rb{padding:6px 9px}#ou{gap:1px}}
+@media(max-width:380px){nav button{padding:6px 5px;font-size:13px}nav #rb{padding:6px}}
