@@ -9,7 +9,7 @@
 Sources : relief Copernicus DEM 30 m ; bois ESA WorldCover 2021 ; eaux et noms de lieux
 OpenStreetMap, par Overture Maps. Ce sont donc les eaux et les bois d'aujourd'hui.
 """
-import base64, heapq, json, math, os
+import base64, json, math, os
 from pathlib import Path
 import numpy as np, rasterio, shapely
 import pyarrow.compute as pc, pyarrow.dataset as ds, pyarrow.fs as pafs
@@ -20,7 +20,7 @@ SUD, NORD, OUEST, EST = 45.48, 45.615, 4.53, 4.80
 COTE, RANG = 100.0, 100.0 * math.sqrt(3) / 2        # une tuile : 100 m de large, rangs à 86,6 m
 RUPTURE, LABOUR = 25, 15                            # m d'écart entre voisines : falaise (D76), limite du labour
 SOLS = ["labour", "prairie", "bois", "lande", "eau"]
-LARGEUR = {"fleuve": 94, "riviere": 16, "ruisseau": 5, "canal": 12}   # m, dessinée (D78)
+LARGEUR = {"fleuve": 94, "riviere": 16, "ruisseau": 5, "canal": 18}   # m, dessinée (D78)
 LARGEUR_DE = {"Le Gier": 28}
 RIVIERES = ["Le Gier", "Le Mornantet", "Le Bozançon", "Le Couzon", "La Durèze", "Le Garon", "Le Dorlay"]
 RUISSEAU_MIN = 2.8                                  # km dans le cadre pour qu'un ruisseau soit dessiné
@@ -29,7 +29,7 @@ RUISSEAU_MIN = 2.8                                  # km dans le cadre pour qu'u
 LIEUX = {"Rive-de-Gier": 3, "Givors": 3, "Saint-Paul-en-Jarez": 2, "Saint-Martin-la-Plaine": 2, "Longes": 2, "Échalas": 2, "Riverie": 2,
          "Saint-Andéol-le-Château": 2, "Cellieu": 1, "Chagnon": 1, "Farnay": 1, "Châteauneuf": 1, "Tartaras": 1, "Dargoire": 1, "Trèves": 1,
          "Les Haies": 1, "Saint-Romain-en-Jarez": 1, "Saint-Romain-en-Gier": 1, "Saint-Jean-de-Touslas": 1, "Saint-Didier-sous-Riverie": 1,
-         "Saint-Maurice-sur-Dargoire": 1, "Sainte-Catherine": 1, "Chassagny": 1, "Grigny-sur-Rhône": 1}
+         "Saint-Maurice-sur-Dargoire": 1, "Sainte-Catherine": 1, "Chassagny": 1, "Grigny-sur-Rhône": 1, "Saint-Genis-Terrenoire": 1}
 RENOMME = {"Grigny-sur-Rhône": "Grigny"}
 OVERTURE = "overturemaps-us-west-2/release/2026-12-16.0/"
 DEM = "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E004_00_DEM/Copernicus_DSM_COG_10_N45_00_E004_00_DEM.tif"
@@ -82,24 +82,6 @@ def overture(chemin, colonnes):
     f = (pc.field("bbox", "xmin") < EST) & (pc.field("bbox", "xmax") > OUEST) & (pc.field("bbox", "ymin") < NORD) & (pc.field("bbox", "ymax") > SUD)
     L = ds.dataset(OVERTURE + chemin, filesystem=s3, format="parquet").to_table(columns=colonnes, filter=f).to_pylist()
     return [((o["names"] or {}).get("primary") or "", shapely.from_wkb(o["geometry"]), o) for o in sorted(L, key=lambda o: o["id"])]
-
-
-def chemin(depart, arrivee, cout):
-    D, P, Q = {depart: 0}, {}, [(0, depart)]
-    while Q:
-        d, i = heapq.heappop(Q)
-        if i in arrivee:
-            o = [i]
-            while o[-1] != depart:
-                o.append(P[o[-1]])
-            return o[::-1]
-        if d > D[i]:
-            continue
-        for j in VOIS[i]:
-            c = cout(i, j)
-            if c is not None and d + c < D.get(j, 1e18):
-                D[j], P[j] = d + c, i
-                heapq.heappush(Q, (d + c, j))
 
 
 # ---------- relief et bois ----------
@@ -175,30 +157,22 @@ for i, h in niveau.items():
 alt = np.round(alt, 1)
 
 # ---------- lieux ----------
-lieux = []
+lieux, dits = [], []                                # dits : hameaux et lieux-dits, pour outils/peuplement.py
 for nom, g, o in overture("theme=divisions/type=division/", ["id", "geometry", "subtype", "class", "names", "bbox"]):
-    if nom in LIEUX and o["class"] in ("village", "town", "city"):
+    if nom and tuile(*plan(g.x, g.y)) >= 0 and nom not in LIEUX and o["subtype"] in ("locality", "neighborhood"):
+        dits.append([nom, tuile(*plan(g.x, g.y)), 1 if o["class"] == "hamlet" else 0])
+    if nom in LIEUX and (o["class"] in ("village", "town", "city") or nom == "Saint-Genis-Terrenoire"):
         lieux.append({"nom": RENOMME.get(nom, nom), "rang": LIEUX[nom], "tuile": tuile(*plan(g.x, g.y))})
 lieux = sorted((l for l in lieux if l["tuile"] >= 0), key=lambda l: (-l["rang"], l["nom"]))
 ou = {l["nom"]: l["tuile"] for l in lieux}
 
-# ---------- le canal de Givors, du bassin de Rive-de-Gier au Rhône ----------
-# La vallée est trop étroite pour lui laisser partout ses propres tuiles : il y monterait et descendrait de 347 m.
-# Il peut donc partager une tuile avec la rivière ; l'application les dessine alors côte à côte. Tracé supposé, pas celui de 1780.
+# ---------- le canal de Givors : le Gier, aménagé du bassin de Rive-de-Gier au Rhône (D83) ----------
+# Une direction ne porte qu'une voie : aménagée, la rivière devient canal. Le vrai canal longeait le Gier.
 fleuve = {t for e in eaux if e["type"] == "fleuve" for t in e["tuiles"]}
-gier = next(e for e in eaux if e["nom"] == "Le Gier")["tuiles"]
-
-
-def voie_de_vallee(depart, arrivee, partage):
-    def cout(i, j):
-        if abs(alt[i] - alt[j]) > RUPTURE or (j in prises and j not in arrivee and j not in gier):
-            return None
-        return 1 + .3 * abs(alt[i] - alt[j]) + 3 * max(0, alt[j] - alt[i]) + (partage if j in gier else 0)
-    return chemin(depart, arrivee, cout)
-
-
-proche = lambda T, t: min(T, key=lambda i: math.dist(centre(i), centre(t)))
-canal = voie_de_vallee(proche(gier, ou["Rive-de-Gier"]), {t for t in fleuve if math.dist(centre(t), centre(ou["Givors"])) < 2500}, .5)
+gier = next(e for e in eaux if e["nom"] == "Le Gier")
+bassin = min(range(len(gier["tuiles"])), key=lambda k: math.dist(centre(gier["tuiles"][k]), centre(ou["Rive-de-Gier"])))
+canal = gier["tuiles"][bassin:]
+gier["tuiles"] = gier["tuiles"][:bassin + 1]
 eaux.append({"nom": "Canal de Givors", "type": "canal", "largeur": LARGEUR["canal"], "tuiles": canal})
 
 # ---------- sols ----------
@@ -216,13 +190,14 @@ for i in range(NR * NC):
 
 b64 = lambda a: base64.b64encode(a.tobytes()).decode()
 carte = {
-    "version": 1, "nom": "Vallée du Gier", "colonnes": NC, "rangs": NR, "cote": COTE, "rupture": RUPTURE,
+    "version": 2, "nom": "Vallée du Gier", "colonnes": NC, "rangs": NR, "cote": COTE, "rupture": RUPTURE,
     "cadre": {"sud": SUD, "nord": NORD, "ouest": OUEST, "est": EST},
     "sources": "Relief : Copernicus DEM 30 m, © DLR et Airbus, fourni par l'ESA et l'Union européenne. Bois : ESA WorldCover 2021. Eaux et lieux : © les contributeurs d'OpenStreetMap, par Overture Maps.",
     "sols": SOLS, "eaux": eaux, "lieux": lieux,
     "altitude": b64(np.round(alt * 10).astype("<u2")), "sol": b64(sol),
 }
 sortie = Path(__file__).resolve().parent.parent / "donnees" / "carte.json"
+(Path(__file__).resolve().parent / "lieux-dits.json").write_text(json.dumps(sorted(dits, key=lambda d: (d[1], d[0])), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 sortie.write_text(json.dumps(carte, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 print(f"{NC} × {NR} = {NC * NR} tuiles ; altitudes {alt.min():.0f} à {alt.max():.0f} m ; {sortie.stat().st_size // 1024} Ko")
@@ -230,6 +205,5 @@ print("sols :", {s: int((sol == k).sum()) for k, s in enumerate(SOLS)})
 print("passages en falaise : %.1f %%" % (100 * np.mean([abs(alt[i] - alt[j]) > RUPTURE for i in range(NR * NC) for j in VOIS[i]])))
 for e in eaux:
     print(f"  {e['type']:9} {e['nom']:32} {len(e['tuiles']):4} tuiles, {alt[e['tuiles'][0]]:.0f} → {alt[e['tuiles'][-1]]:.0f} m")
-ecarts = [alt[b] - alt[a] for a, b in zip(canal, canal[1:])]
-print(f"canal : {len(canal)} tuiles, dont {len(set(canal) & set(gier))} partagées avec le Gier ; plus grand écart {max(map(abs, ecarts)):.1f} m, remontées {sum(h for h in ecarts if h > 0):.0f} m")
+print(f"canal : {len(canal)} tuiles, plus grande marche {max(alt[a] - alt[b] for a, b in zip(canal, canal[1:])):.1f} m")
 print("lieux :", ", ".join(l["nom"] for l in lieux))

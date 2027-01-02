@@ -14,7 +14,9 @@ button:hover{background:#4a4034}button[aria-pressed=true]{background:#efb94a;col
 #p,#a,#t{position:fixed;padding:9px 14px;border-radius:10px;background:#fbf7ecf2;font-size:15px}
 #p{left:8px;top:80px;width:min(300px,calc(100% - 16px))}#p i{display:block;height:5px;margin-top:7px;border-radius:3px;background:linear-gradient(#b0452b,#b0452b) 0/var(--k,0%) 100% no-repeat #d5c9a8}
 #a{left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 24px));text-align:center;pointer-events:none;transition:opacity .5s}
-#t{right:8px;top:8px;max-width:min(300px,calc(100% - 200px))}#t b{display:block;font-size:17px}#t span{font-weight:500}
+#t{right:8px;top:8px;width:min(330px,calc(100% - 200px));max-height:calc(100% - 180px);overflow:auto}#t b{display:block;font-size:17px}#t p{margin:2px 0 4px}#t span{display:block;font-weight:500;margin-top:3px}
+#l .g{background:#fbf7ece6;color:var(--encre)}#l .g::after{background:#fbf7ec}#l .g::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#8a9a4c}
+#l .mine::before{background:#2b2722}#l .atelier::before{background:#b0452b}#l .depot::before,#l .entrepot::before,#l .quai::before{background:#2f6a8c}#l .maitre::before{background:#8a5aa0}#l .marche::before{background:#efb94a}#l .logement::before{background:#a8927a}
 nav{position:fixed;left:8px;right:8px;bottom:12px;display:grid;justify-items:center}
 .b{display:flex;gap:3px;background:var(--encre);padding:4px;border-radius:12px;max-width:100%}#ou{display:flex;gap:3px}
 #rb svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
@@ -25,5 +27,5 @@ nav{position:fixed;left:8px;right:8px;bottom:12px;display:grid;justify-items:cen
 #r h2{margin:0 0 4px;font-size:22px}#r p{margin:0 0 12px;font-weight:500}#r table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#r td,#r th{padding:8px 4px;text-align:right;border-top:1px solid #d9cda9;font-weight:500}#r th:first-child{text-align:left}#r thead th{border:0;font-size:14px}#r td{font-size:22px;font-weight:700}
 #r div{display:flex;gap:8px;margin-top:14px}#r button{flex:1}#c2{width:100%;margin-top:10px;padding:8px;border:1px solid #d9cda9;border-radius:8px;background:#fff;font:500 13px/1.35 ui-monospace,monospace;resize:none}
 [hidden]{display:none!important}
-@media(max-width:520px){nav button{padding:6px 8px;font-size:14px}nav #rb{padding:6px 9px}#ou{gap:1px}}
+@media(max-width:520px){#t{top:auto;bottom:76px;left:8px;width:auto;max-height:42%}nav button{padding:6px 8px;font-size:14px}nav #rb{padding:6px 9px}#ou{gap:1px}}
 @media(max-width:380px){nav button{padding:6px 5px;font-size:13px}nav #rb{padding:6px}}

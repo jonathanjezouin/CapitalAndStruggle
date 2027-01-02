@@ -135,6 +135,8 @@ Une route est donc nécessaire pour grandir, mais un carrefour loge moins de mon
 - **La mer et les lacs** sont des **tuiles d'eau**.
 - **Tous les cours d'eau** sont, comme les routes, des **suites de liens entre centres de tuiles**, dessinées en courbes, avec un type qui fixe leur largeur et leur trafic (D78) : fleuve, rivière, ruisseau, canal.
 - **Un fleuve remplit sa tuile** : rien ne s'y bâtit, et il faut un pont pour le franchir. Une rivière, un ruisseau ou un canal laisse sa tuile utilisable.
+- **Une direction d'une tuile ne porte qu'une voie** (D83) : rivière, canal, route ou rail. Deux voies d'une même vallée passent sur des tuiles voisines. Aménager une rivière la transforme en canal ; un canal peut aussi être creusé en pleine terre, c'est le même objet.
+- **Croisement** (D84) : une route croise une rivière ou un canal au centre d'une tuile, par un pont.
 - Les cours d'eau naturels suivent la pente, d'altitude en altitude, et forment des bassins versants.
 - Une tuile traversée par une rivière peut porter un moulin, un pont, un gué ; ses voisines basses peuvent être inondables.
 

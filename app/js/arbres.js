@@ -29,7 +29,7 @@ function modele(k, v) {
   return [P, N, C].map(a => new T.Float32BufferAttribute(a, 3));
 }
 
-export function Arbres(M, scene, U) {
+export function Arbres(M, scene, U, maisons) {
   const mat = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U,
     vertexShader: `in vec3 teinte;in vec4 lieu;in vec2 tour;uniform vec3 uF;out vec3 vC,vN,vW;
      void main(){float a=tour.x,k=1.-smoothstep(.86,1.,distance(lieu.xz,uF.xz)/uF.y);mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));vec3 p=position*lieu.w*k;p.xz=r*p.xz;vN=normal;vN.xz=r*normal.xz;vC=teinte*tour.y;vW=p+lieu.xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
@@ -46,9 +46,10 @@ export function Arbres(M, scene, U) {
     for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) {
       const gi = i * m + a, gj = j * m + b, h = hasard(gi, gj, 1); if (h > .86) continue;
       const x = x0 + (a + .15 + .7 * hasard(gi, gj, 2)) * BL / m, y = y0 + (b + .15 + .7 * hasard(gi, gj, 3)) * BL / m; if (!M.dedans(x, y)) continue;
-      const s = M.sol[M.tuileDessinee(x, y)], e = h > .5 && s < 2 ? 99 : M.eau(x, y); // l'eau ne compte que là où un arbre a une chance
-      const part = Math.max([.012, .03, .86, .07, 0][s], e < 9 ? .5 : 0); if (h > part || e < 3 || M.roche(x, y) > .5) continue;
-      const z = M.altitude(x, y), r = hasard(gi, gj, 4), k = s === 3 ? 3 : z > 620 && r < .6 ? 2 : r < .12 ? 3 : r < .58 ? 0 : 1;
+      const T = M.tuileDessinee(x, y), s = M.nature[T], e = h > .5 && s < 2 ? 99 : M.eau(x, y); // l'eau ne compte que là où un arbre a une chance
+      const part = Math.max([.008, .02, .86, .07, 0, .05, .12, .01][s], e < 9 && s < 5 ? .5 : 0, h < .4 && s < 2 && (M.parcelle[T] !== M.parcelle[M.tuileDessinee(x + 7, y)] || M.parcelle[T] !== M.parcelle[M.tuileDessinee(x, y + 7)]) ? .4 : 0); if (h > part || e < 3 || M.roche(x, y) > .5) continue;
+      const r0 = M.route(x, y); if (r0 && r0.d < r0.l + 3 || s > 4 && maisons.occupe(x, y, 3)) continue;
+      const z = M.altitude(x, y), r = hasard(gi, gj, 4), k = s === 3 || s < 2 && e >= 9 && r < .7 ? 3 : z > 620 && r < .6 ? 2 : r < .12 ? 3 : r < .58 ? 0 : 1;
       E[k].push(x, z - .3, y, .75 + .6 * hasard(gi, gj, 5), Math.floor(hasard(gi, gj, 6) * 4) * Math.PI / 2 + .2, .86 + .28 * hasard(gi, gj, 7)); haut = Math.max(haut, z); bas = Math.min(bas, z);
     }
     const n = E.reduce((s, a) => s + a.length, 0) / 6; return { E: E.map(a => new Float32Array(a)), n, x: x0 + BL / 2, y: y0 + BL / 2, z: (haut + bas) / 2, r: n ? Math.hypot(BL * .71, (haut - bas) / 2 + 14) : 0 };

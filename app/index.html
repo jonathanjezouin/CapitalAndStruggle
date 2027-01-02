@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Capital & Struggle</title>
-<meta name="claude:search" content="Capital & Struggle, application V0.0.1 : la vraie vallée du Gier, de Rive-de-Gier à Givors, en voxels et à l’échelle, 21 km sur 15. On vole de la vallée entière jusqu’au ras du sol : relief, falaises, cours d’eau, canal de Givors, bois et prairies. On touche une tuile d’un hectare pour lire sa nature et son altitude. Carte 3D libre, comme dans un jeu de stratégie.">
+<meta name="claude:search" content="Capital & Struggle, application V0.0.1 : la vraie vallée du Gier, de Rive-de-Gier à Givors, en voxels et à l’échelle, 21 km sur 15. On vole de la vallée entière jusqu’au ras du sol : relief, falaises, canal de Givors, bourgs, hameaux, fermes et leurs champs, mines, ateliers et routes en 1800. On touche une tuile pour savoir qui y vit, qui y travaille et à qui elle est. Carte 3D libre, comme dans un jeu de stratégie.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
 <div id="t" hidden></div>
 <div id="a"></div>
 <nav><div class="b"><div id="ou"><button data-v="tout" aria-pressed="true">Vallée</button><button data-v="rive" aria-pressed="false">Rive-de-Gier</button><button data-v="givors" aria-pressed="false">Givors</button><button data-v="hauts" aria-pressed="false">Hauteurs</button><button data-v="pres" aria-pressed="false">Au sol</button></div><button id="rb" aria-expanded="false" aria-controls="rg" aria-label="Réglages"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h8M15 6h5M2 16h4M11 16h9"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></svg></button></div></nav>
-<div id="rg" hidden><p><b id="fp">–</b> images par seconde</p><button id="g" aria-pressed="false">Montrer les tuiles</button><button id="q" aria-pressed="false">Détail léger</button><button id="m" disabled>Mesurer la fluidité</button><p id="cr"></p></div>
+<div id="rg" hidden><p><b id="fp">–</b> images par seconde</p><button id="k" aria-pressed="false">Colorer les fermes</button><button id="g" aria-pressed="false">Montrer les tuiles</button><button id="q" aria-pressed="false">Détail léger</button><button id="m" disabled>Mesurer la fluidité</button><p id="cr"></p></div>
 <section id="r" hidden aria-labelledby="rt"><h2 id="rt">Images par seconde</h2><p id="rn"></p><table><thead><tr><th></th><th>Au sol</th><th>Bourg</th><th>Vallée</th></tr></thead><tbody id="rr"></tbody></table><textarea id="c2" rows="5" readonly aria-label="Résultat à copier"></textarea><div><button id="cp">Copier le résultat</button><button id="fe">Fermer</button></div></section>
 <script type="module" src="js/application.js"></script>
 </body>

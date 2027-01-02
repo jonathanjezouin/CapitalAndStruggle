@@ -14,7 +14,7 @@ Simulation historique du capitalisme mondial, 1750–1950.
 
 ## L'application
 
-- `app/` : **la V0.0.1** (chantier 07), la vallée du Gier en voxels, à l'échelle, sur le vrai relief. `python3 -m http.server -d app` pour l'ouvrir, `node app/verifier.mjs` pour vérifier la carte, `python3 app/outils/carte.py` pour la refaire.
+- `app/` : **la V0.0.1** (chantier 07), la vallée du Gier en voxels, à l'échelle, sur le vrai relief. `python3 -m http.server -d app` pour l'ouvrir, `node app/verifier.mjs` pour vérifier la carte, `python3 app/outils/carte.py` puis `python3 app/outils/peuplement.py` pour la refaire.
 
 ## Le modèle actuel
 

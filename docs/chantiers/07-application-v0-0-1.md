@@ -1,7 +1,7 @@
 # Chantier 07 : l'application V0.0.1, la vallée du Gier en 1800
 
 - **Jalon** : J1 (première pierre de J4, l'échelle régionale)
-- **Statut** : en cours ; étape 1 prête, à l'essai chez l'auteur
+- **Statut** : en cours ; étape 1 validée, étape 2 prête, à l'essai chez l'auteur
 - **Branche** : `claude/determined-bell-bobtw5`
 - **Ouvert le** : 2027-01-01   · **Clos le** :
 
@@ -52,10 +52,10 @@ Réunir le village vivant (chantier 06) et la circulation des marchandises (`obj
   | Fleuve (Rhône) | la tuile entière | le plus fort | rien ne s'y bâtit, pont pour franchir |
   | Rivière (Gier) | 15 à 40 m | aucun pour l'instant | utilisable |
   | Ruisseau | 5 m | aucun | utilisable |
-  | Canal | 10 à 15 m | 100 trajets par jour (D66) | utilisable, quais sur ses bords |
+  | Canal | 18 m | 100 trajets par jour (D66) | utilisable, quais sur ses bords |
 
   La Saône, hors du cadre, sera un fleuve. Le coût du fleuve est celui du canal au départ ; la différence entre descente et remontée attendra.
-- **Une seule voie par lien entre deux tuiles** : rivière, canal et route d'une même vallée passent donc sur des tuiles voisines. À vérifier dès l'étape 1, là où la vallée du Gier est étroite.
+- **Une seule voie par lien entre deux tuiles** (D83) : le Gier est rivière en amont de Rive-de-Gier, canal en aval ; la route passe sur des tuiles voisines et croise l'eau par des ponts (D84).
 - **Pente** : le transport coûte plus cher quand ça monte (accord de l'auteur, valeur à régler). Départ proposé : +10 % par mètre d'écart au-delà de 5 m entre deux tuiles, plafonné à trois fois le prix.
 - **Laine** (D79) : les tuiles de prairie, louées par les fermes et les hameaux comme les champs (D44), donnent de la laine une fois par an, à la tonte, sans pop en plus. Un atelier consomme 1 laine pour 1 vêtement. Départ : 7 par tuile et par an, soit environ deux tiers du besoin ; le reste vient de l'extérieur. Ordre de grandeur de mémoire, à régler.
 
@@ -99,11 +99,22 @@ Réunir le village vivant (chantier 06) et la circulation des marchandises (`obj
 - **Où** : `app/` (page `index.html`). Carte préparée par `app/outils/carte.py`, versée dans `app/donnees/carte.json`.
 - **L'ouvrir** : `python3 -m http.server -d app`, puis la page dans un navigateur. **Vérifier la carte** : `node app/verifier.mjs`.
 - **Comment ça tient** : pas de maillage de la vallée. Une grille suit le regard, entourée d'anneaux deux fois plus grossiers à chaque fois. Le nombre de triangles ne dépend donc pas de la taille de la carte.
-- **Reste à mesurer** : la fluidité sur l'ordinateur et le téléphone de l'auteur (Réglages, « Mesurer la fluidité »).
+- **Fluidité, téléphone de l'auteur** (PowerVR SGX Maca, 432×789 ×2,5) : en détail plein, 61 au sol, 59 au bourg, 60 sur la vallée. Aspect validé. Reste l'ordinateur.
+
+## Étape 2, le peuplement
+
+- **Où** : `app/outils/peuplement.py` lit la carte et écrit `app/donnees/peuplement.json`, la situation de départ que lira aussi la simulation. Aucun hasard.
+- **Vrai** : la place des bourgs et des hameaux (lieux-dits d'aujourd'hui), la population de 14 communes. **Supposé** : métiers, propriétaires (noms inventés), tracé des routes, champs, emplacement exact des puits.
+- **Contenu** : 284 pops, 166 hameaux, 8 grandes fermes, 5 mines, 5 ateliers, 2 dépôts, 2 entrepôts, 2 quais, 56 marchés, 222 km de routes, 3 900 parcelles.
+- **À l'écran** : on touche une tuile, la fiche dit qui y vit, où il travaille, à qui c'est ; ses liens se colorent. Calque « Colorer les fermes ».
+- **Vérifié** (`node app/verifier.mjs`) : chaque pop a un logement, un travail à une heure au plus et un marché à 20 tuiles ; aucune direction ne porte deux voies.
 
 ## Découvertes
 
-- **Canal et rivière sur les mêmes tuiles** : la vallée du Gier est trop étroite pour deux tracés voisins. Seul sur ses tuiles, le canal grimpait de 347 m en tout. Ils partagent 151 tuiles sur 171, dessinés côte à côte. La règle « une seule voie par lien » ne tient donc pas ici, et la route de la vallée posera la même question à l'étape 2. *Proposé : une voie de chaque sorte par lien (une eau naturelle, un canal, une route). À trancher par l'auteur.*
+- **Canal et rivière** : la vallée du Gier est trop étroite pour deux tracés voisins ; seul sur ses tuiles, le canal grimpait de 347 m en tout. Tranché par D83 : le Gier devient canal en aval de Rive-de-Gier. La route, elle, trouve ses propres passages. Un rail aussi, mais avec des pentes de 16 % par endroits : il lui faudra des ouvrages.
+- **Marchés** : avec 20 tuiles de portée (D65), il en faut 56 pour 284 pops ; 42 avec 30 tuiles, 36 avec 40. Le relief allonge les routes. À trancher par l'auteur.
+- **Population** : 284 pops en 1800, et non 250. Chiffres de 14 communes connus (Geneawiki, d'après EHESS et INSEE), les autres estimés d'après leur étendue ; les secteurs des Haies et de Sainte-Catherine comprennent des communes voisines.
+- **Nourriture** : 271 rations par jour pour 299 consommées, soit 91 %. 51 exploitations sur 174 ont moins de 80 % des terres voulues, alors que 5 000 tuiles labourables restent libres, loin des hameaux.
 - **Hameaux réels** : Overture Maps donne environ 490 lieux nommés dans le cadre, hameaux compris. De quoi placer les vrais à l'étape 2.
 - **Falaises lisibles** : en gradins de 25 m qui suivent les courbes de niveau. 93 % des passages bloqués montrent de la roche, 7 % des passages libres aussi.
 
